@@ -33,12 +33,4 @@ class RentalServiceProvider extends ServiceProvider
         $this->app->bind(CarMileageQueryInterface::class, EloquentCarMileageQuery::class);
         $this->app->bind(ClientDriverLicenseQueryInterface::class, EloquentClientDriverLicenseQuery::class);
     }
-
-    /**
-     * Bootstrap services.
-     */
-    public function boot(): void
-    {
-        //
-    }
 }

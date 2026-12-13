@@ -56,11 +56,11 @@ it('appends a rental and returns the same collection', function () {
 
 it('rejects a non-rental item in the constructor', function () {
     new RentalCollection([$this->firstRental, 'not a rental']);
-})->throws(InvalidArgumentException::class, 'A RentalCollection so aceita instancias de '.Rental::class);
+})->throws(InvalidArgumentException::class, 'A RentalCollection só aceita instâncias de '.Rental::class);
 
 it('rejects a non-rental item when adding', function () {
     (new RentalCollection())->add(new stdClass());
-})->throws(InvalidArgumentException::class, 'A RentalCollection so aceita instancias de '.Rental::class);
+})->throws(InvalidArgumentException::class, 'A RentalCollection só aceita instâncias de '.Rental::class);
 
 it('iterates over the rentals in order', function () {
     $collection = new RentalCollection([$this->firstRental, $this->secondRental]);

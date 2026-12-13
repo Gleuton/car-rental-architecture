@@ -20,12 +20,4 @@ class ClientServiceProvider extends ServiceProvider
             EloquentClientRepository::class
         );
     }
-
-    /**
-     * Bootstrap services.
-     */
-    public function boot(): void
-    {
-        //
-    }
 }

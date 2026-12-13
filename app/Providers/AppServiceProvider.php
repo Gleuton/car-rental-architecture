@@ -34,12 +34,4 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(ClockInterface::class, LaravelClock::class);
         $this->app->bind(DomainEventDispatcherInterface::class, LaravelDomainEventDispatcher::class);
     }
-
-    /**
-     * Bootstrap any application services.
-     */
-    public function boot(): void
-    {
-        //
-    }
 }

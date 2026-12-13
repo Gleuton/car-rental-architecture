@@ -72,7 +72,7 @@ final class RentalCollection implements DomainCollectionInterface, JsonSerializa
     {
         if (! $rental instanceof Rental) {
             throw new InvalidArgumentException(
-                sprintf('A RentalCollection so aceita instancias de %s.', Rental::class)
+                sprintf('A RentalCollection só aceita instâncias de %s.', Rental::class)
             );
         }
     }
