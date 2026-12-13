@@ -55,8 +55,9 @@ class EloquentRentalRepository implements RentalRepositoryInterface
     {
         return EloquentRental::query()
             ->where('car_uuid', $carUuid)
+            ->where('status', '!=', RentalStatus::CANCELED->value)
             ->where('start_date', '<', $window->endDate())
-            ->where('end_date', '>', $window->startDate())
+            ->whereRaw('COALESCE(returned_at, end_date) > ?', [$window->startDate()])
             ->when($ignoredRentalUuid, fn ($query) => $query->whereKeyNot($ignoredRentalUuid))
             ->exists();
     }
