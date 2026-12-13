@@ -7,6 +7,8 @@ import { useClientList } from '@modules/client/composables/useClientList.js';
 import { useClientCreate } from '@modules/client/composables/useClientCreate.js';
 import { useClientDetails } from '@modules/client/composables/useClientDetails.js';
 import { useClientEdit } from '@modules/client/composables/useClientEdit.js';
+import { useClientDelete } from '@modules/client/composables/useClientDelete.js';
+import DeleteModal from '@shared/components/DeleteModal.vue';
 import SearchInput from '@shared/components/SearchInput.vue';
 import Pagination from '@shared/components/Pagination.vue';
 
@@ -42,6 +44,15 @@ const {
 } = useClientEdit({
     onSuccess: () => loadClientList(),
 });
+
+const {
+    deleteInfo,
+    getDeleteInfo,
+    deleteSubmit,
+    resetDeleteInfo,
+} = useClientDelete({
+    onSuccess: () => loadClientList(),
+});
 </script>
 
 <template>
@@ -59,6 +70,7 @@ const {
                             :clients="clientList"
                             @details="getDetailsInfo"
                             @edit="getEditInfo"
+                            @delete="getDeleteInfo"
                         />
                     </div>
 
@@ -88,5 +100,13 @@ const {
         :alerts="alertsEditForm"
         @confirm="submitUpdate"
         @close="resetEditInfo"
+    />
+    <DeleteModal
+        :delete-info="deleteInfo"
+        title="Excluir Cliente"
+        entity-label="o cliente"
+        modal-id="deleteClient"
+        @confirm="deleteSubmit"
+        @close="resetDeleteInfo"
     />
 </template>
