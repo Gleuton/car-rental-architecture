@@ -42,16 +42,3 @@ it('rejects an expiration that is not a real Y-m-d date', function (string $expi
     ClientError::INVALID_DRIVER_LICENSE_EXPIRATION->message(),
     ClientError::INVALID_DRIVER_LICENSE_EXPIRATION->value,
 );
-
-it('is valid until the end of the expiration day', function (string $moment, bool $expectedValidity) {
-    $driverLicense = DriverLicense::from('12345678901', '2030-05-20');
-
-    expect($driverLicense->isValidOn(new DateTimeImmutable($moment)))->toBe($expectedValidity);
-})->with([
-    'day before' => ['2030-05-19 23:59:59 UTC', true],
-    'start of expiration day' => ['2030-05-20 00:00:00 UTC', true],
-    'end of expiration day' => ['2030-05-20 23:59:59 UTC', true],
-    'start of next day' => ['2030-05-21 00:00:00 UTC', false],
-    'next day in another timezone' => ['2030-05-20 22:00:00 -03:00', false],
-    'same day in another timezone' => ['2030-05-21 01:00:00 +03:00', true],
-]);

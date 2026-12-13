@@ -28,13 +28,6 @@ final readonly class DriverLicense
         return new self(self::parseNumber($number), self::parseExpiration($expiresAt));
     }
 
-    public function isValidOn(DateTimeImmutable $moment): bool
-    {
-        $momentDate = $moment->setTimezone(new DateTimeZone('UTC'))->format(self::DATE_FORMAT);
-
-        return $momentDate <= $this->expirationDate;
-    }
-
     public function expiresAt(): string
     {
         return $this->expirationDate;

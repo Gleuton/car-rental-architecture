@@ -8,6 +8,7 @@ use App\Http\Controllers\CarController;
 use App\Http\Controllers\CarModelController;
 use App\Http\Controllers\ClientController;
 use App\Http\Controllers\RentalController;
+use App\Http\Controllers\RentalLifecycleController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/login', [AuthController::class, 'login']);
@@ -16,6 +17,7 @@ Route::group(['middleware' => 'auth:api'], static function () {
     Route::apiResource('clients', ClientController::class);
     Route::apiResource('cars', CarController::class);
     Route::apiResource('rentals', RentalController::class);
+    Route::post('rentals/{rental}/pick-up', [RentalLifecycleController::class, 'pickUp']);
     Route::apiResource('brands', BrandController::class);
     Route::apiResource('car-models', CarModelController::class);
 
