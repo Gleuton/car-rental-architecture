@@ -87,6 +87,8 @@ class RentalController extends Controller
 
     /**
      * Remove the specified resource from storage.
+     *
+     * @throws RentalDomainException
      */
     public function destroy(string $rental): JsonResponse
     {

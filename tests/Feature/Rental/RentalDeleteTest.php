@@ -34,3 +34,15 @@ it('returns 401 when deleting a rental without authentication', function () {
     $response = $this->deleteJson('/api/rentals/'.$rental->uuid);
     $response->assertStatus(401);
 });
+
+it('does not delete an active rental', function () {
+    authenticateApi();
+    $rental = Rental::factory()->active()->create();
+
+    $response = $this->deleteJson("/api/rentals/{$rental->uuid}");
+
+    $response->assertStatus(409)
+        ->assertJsonPath('code', 'CANNOT_DELETE_ACTIVE')
+        ->assertJsonPath('app_code', 7015);
+    $this->assertDatabaseHas('rentals', ['uuid' => $rental->uuid]);
+});
