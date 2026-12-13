@@ -6,6 +6,7 @@ const BRAND_CODE_MESSAGES = {
     NAME_TOO_SHORT: 'O nome da marca precisa ter pelo menos 3 caracteres.',
     NAME_TOO_LONG: 'O nome da marca deve ter no máximo 120 caracteres.',
     NOT_FOUND: 'Marca não encontrada.',
+    HAS_MODELS: 'A marca tem modelos cadastrados e não pode ser excluída.',
 };
 
 const BRAND_APP_CODE_MESSAGES = {
@@ -14,6 +15,7 @@ const BRAND_APP_CODE_MESSAGES = {
     4003: BRAND_CODE_MESSAGES.NAME_TOO_SHORT,
     4004: BRAND_CODE_MESSAGES.NAME_TOO_LONG,
     4005: BRAND_CODE_MESSAGES.NOT_FOUND,
+    4008: BRAND_CODE_MESSAGES.HAS_MODELS,
 };
 
 export function mapBrandDomainError(data) {
