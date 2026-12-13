@@ -18,6 +18,7 @@ Route::group(['middleware' => 'auth:api'], static function () {
     Route::apiResource('cars', CarController::class);
     Route::apiResource('rentals', RentalController::class);
     Route::post('rentals/{rental}/pick-up', [RentalLifecycleController::class, 'pickUp']);
+    Route::post('rentals/{rental}/return', [RentalLifecycleController::class, 'returnCar']);
     Route::apiResource('brands', BrandController::class);
     Route::apiResource('car-models', CarModelController::class);
 
