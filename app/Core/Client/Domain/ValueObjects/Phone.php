@@ -28,4 +28,16 @@ final readonly class Phone
 
         return new self($digits);
     }
+
+    /**
+     * @throws ClientDomainException
+     */
+    public static function fromOptionalString(?string $value): ?self
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        return self::fromString($value);
+    }
 }

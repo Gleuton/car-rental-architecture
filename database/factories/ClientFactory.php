@@ -19,11 +19,16 @@ class ClientFactory extends Factory
      */
     public function definition(): array
     {
-        $name = $this->faker->name();
+        $brazilianFaker = fake('pt_BR');
 
         return [
             'uuid' => $this->faker->uuid(),
-            'name' => $name,
+            'name' => $this->faker->name(),
+            'cpf' => $brazilianFaker->unique()->cpf(false),
+            'email' => $this->faker->unique()->safeEmail(),
+            'phone' => $brazilianFaker->numerify('119########'),
+            'driver_license_number' => $this->faker->numerify('###########'),
+            'driver_license_expires_at' => $this->faker->dateTimeBetween('+1 year', '+5 years')->format('Y-m-d'),
         ];
     }
 }

@@ -28,3 +28,19 @@ it('rejects a phone without ten or eleven digits', function (string $input) {
     ClientError::INVALID_PHONE->message(),
     ClientError::INVALID_PHONE->value,
 );
+
+it('returns no phone when the optional value is absent', function () {
+    expect(Phone::fromOptionalString(null))->toBeNull();
+});
+
+it('builds a phone when the optional value is present', function () {
+    expect(Phone::fromOptionalString('(11) 98765-4321')?->value)->toBe('11987654321');
+});
+
+it('rejects an invalid optional phone', function () {
+    Phone::fromOptionalString('123');
+})->throws(
+    ClientDomainException::class,
+    ClientError::INVALID_PHONE->message(),
+    ClientError::INVALID_PHONE->value,
+);

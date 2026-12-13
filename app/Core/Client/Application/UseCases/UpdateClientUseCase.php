@@ -9,6 +9,10 @@ use App\Core\Client\Domain\Entity\Client;
 use App\Core\Client\Domain\Exceptions\ClientDomainException;
 use App\Core\Client\Domain\Repositories\ClientRepositoryInterface;
 use App\Core\Client\Domain\ValueObjects\ClientName;
+use App\Core\Client\Domain\ValueObjects\Cpf;
+use App\Core\Client\Domain\ValueObjects\DriverLicense;
+use App\Core\Client\Domain\ValueObjects\Email;
+use App\Core\Client\Domain\ValueObjects\Phone;
 
 readonly class UpdateClientUseCase
 {
@@ -22,7 +26,15 @@ readonly class UpdateClientUseCase
     public function execute(UpdateClientDTO $dto): Client
     {
         $client = $this->repository->findByUuid($dto->uuid);
-        $updatedClient = $client->update($this->resolveName($dto));
+
+        $updatedClient = Client::restore(
+            name: ClientName::fromString($dto->name ?? $client->name->value),
+            cpf: Cpf::fromString($dto->cpf ?? $client->cpf->value),
+            email: Email::fromString($dto->email ?? $client->email->value),
+            phone: Phone::fromOptionalString($dto->phone ?? $client->phone?->value),
+            driverLicense: $this->resolveDriverLicense($dto, $client),
+            uuid: $client->uuid,
+        );
 
         return $this->repository->update($updatedClient);
     }
@@ -30,12 +42,13 @@ readonly class UpdateClientUseCase
     /**
      * @throws ClientDomainException
      */
-    private function resolveName(UpdateClientDTO $dto): ?ClientName
+    private function resolveDriverLicense(UpdateClientDTO $dto, Client $client): DriverLicense
     {
-        if ($dto->name === null) {
-            return null;
-        }
+        $currentDriverLicense = $client->driverLicense;
 
-        return ClientName::fromString($dto->name);
+        return DriverLicense::from(
+            $dto->driverLicenseNumber ?? $currentDriverLicense->number,
+            $dto->driverLicenseExpiresAt ?? $currentDriverLicense->expiresAt(),
+        );
     }
 }

@@ -18,7 +18,7 @@ it('can list clients', function () {
     $response->assertStatus(200)
         ->assertJsonStructure([
             'data' => [
-                '*' => ['uuid', 'name'],
+                '*' => ['uuid', 'name', 'cpf', 'email', 'phone', 'driverLicenseNumber', 'driverLicenseExpiresAt'],
             ],
             'meta' => [
                 'current_page',

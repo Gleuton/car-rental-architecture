@@ -13,6 +13,11 @@ class ClientResource
         return [
             'uuid' => $client->uuid,
             'name' => $client->name->value,
+            'cpf' => $client->cpf->value,
+            'email' => $client->email->value,
+            'phone' => $client->phone?->value,
+            'driverLicenseNumber' => $client->driverLicense->number,
+            'driverLicenseExpiresAt' => $client->driverLicense->expiresAt(),
         ];
     }
 }

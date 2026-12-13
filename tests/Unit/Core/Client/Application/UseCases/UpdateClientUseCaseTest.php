@@ -5,58 +5,113 @@ declare(strict_types=1);
 use App\Core\Client\Application\DTOs\UpdateClientDTO;
 use App\Core\Client\Application\UseCases\UpdateClientUseCase;
 use App\Core\Client\Domain\Entity\Client;
+use App\Core\Client\Domain\Errors\ClientError;
+use App\Core\Client\Domain\Exceptions\ClientDomainException;
 use App\Core\Client\Domain\Repositories\ClientRepositoryInterface;
 use App\Core\Client\Domain\ValueObjects\ClientName;
+use App\Core\Client\Domain\ValueObjects\Cpf;
+use App\Core\Client\Domain\ValueObjects\DriverLicense;
+use App\Core\Client\Domain\ValueObjects\Email;
+use App\Core\Client\Domain\ValueObjects\Phone;
 use App\Http\Requests\Client\UpdateClientRequest;
-use Illuminate\Support\Str;
 
-it('updates a client name successfully', function () {
-    $request = Mockery::mock(UpdateClientRequest::class);
+const UPDATED_CLIENT_UUID = '22222222-2222-4222-8222-222222222222';
 
-    $request->shouldReceive('input')->with('name')->andReturn('John Updated');
+beforeEach(function () {
+    $this->currentClient = Client::restore(
+        ClientName::fromString('John Doe'),
+        Cpf::fromString('529.982.247-25'),
+        Email::fromString('john@example.com'),
+        Phone::fromString('1134567890'),
+        DriverLicense::from('12345678901', '2030-05-20'),
+        UPDATED_CLIENT_UUID,
+    );
 
-    $uuid = (string) Str::uuid();
-    $dto = UpdateClientDTO::fromRequest($request, $uuid);
+    $this->repository = Mockery::mock(ClientRepositoryInterface::class);
+    $this->repository->shouldReceive('findByUuid')
+        ->with(UPDATED_CLIENT_UUID)
+        ->andReturn($this->currentClient);
 
-    $repository = Mockery::mock(ClientRepositoryInterface::class);
-    $existingClient = Client::restore(ClientName::fromString('John Doe'), $uuid);
-    $updatedClient = Client::restore(ClientName::fromString('John Updated'), $uuid);
-
-    $repository->shouldReceive('findByUuid')
-        ->with($uuid)
-        ->once()
-        ->andReturn($existingClient);
-
-    $repository->shouldReceive('update')
-        ->with(Mockery::on(static function (Client $client) {
-            return $client->name->value === 'John Updated';
-        }))
-        ->once()
-        ->andReturn($updatedClient);
-
-    $useCase = new UpdateClientUseCase($repository);
-    $result = $useCase->execute($dto);
-
-    expect($result->name->value)->toBe('John Updated')
-        ->and($result->uuid)->toBe($uuid);
+    $this->useCase = new UpdateClientUseCase($this->repository);
 });
+
+/**
+ * @param  array<string, string|null>  $payload
+ */
+function updateClientDTO(array $payload): UpdateClientDTO
+{
+    $request = Mockery::mock(UpdateClientRequest::class);
+    $request->shouldReceive('input')->andReturnUsing(static fn (string $key) => $payload[$key] ?? null);
+
+    return UpdateClientDTO::fromRequest($request, UPDATED_CLIENT_UUID);
+}
+
+it('applies every field sent', function () {
+    $this->repository->shouldReceive('update')
+        ->once()
+        ->with(Mockery::on(static fn (Client $client) => $client->uuid === UPDATED_CLIENT_UUID
+            && $client->name->value === 'John Updated'
+            && $client->cpf->value === '11144477735'
+            && $client->email->value === 'updated@example.com'
+            && $client->phone?->value === '11987654321'
+            && $client->driverLicense->number === '10987654321'
+            && $client->driverLicense->expiresAt() === '2031-01-10'))
+        ->andReturnArg(0);
+
+    $this->useCase->execute(updateClientDTO([
+        'name' => 'John Updated',
+        'cpf' => '111.444.777-35',
+        'email' => 'Updated@Example.com',
+        'phone' => '(11) 98765-4321',
+        'driver_license_number' => '10987654321',
+        'driver_license_expires_at' => '2031-01-10',
+    ]));
+});
+
+it('keeps every field that is not sent', function () {
+    $this->repository->shouldReceive('update')
+        ->once()
+        ->with(Mockery::on(static fn (Client $client) => $client->uuid === UPDATED_CLIENT_UUID
+            && $client->name->value === 'John Doe'
+            && $client->cpf->value === '52998224725'
+            && $client->email->value === 'john@example.com'
+            && $client->phone?->value === '1134567890'
+            && $client->driverLicense->number === '12345678901'
+            && $client->driverLicense->expiresAt() === '2030-05-20'))
+        ->andReturnArg(0);
+
+    $this->useCase->execute(updateClientDTO([]));
+});
+
+it('keeps a client without phone when no phone is sent', function () {
+    $clientWithoutPhone = Client::restore(
+        ClientName::fromString('John Doe'),
+        Cpf::fromString('529.982.247-25'),
+        Email::fromString('john@example.com'),
+        null,
+        DriverLicense::from('12345678901', '2030-05-20'),
+        UPDATED_CLIENT_UUID,
+    );
+    $repository = Mockery::mock(ClientRepositoryInterface::class);
+    $repository->shouldReceive('findByUuid')->andReturn($clientWithoutPhone);
+    $repository->shouldReceive('update')
+        ->once()
+        ->with(Mockery::on(static fn (Client $client) => $client->phone === null))
+        ->andReturnArg(0);
+
+    (new UpdateClientUseCase($repository))->execute(updateClientDTO(['name' => 'John Updated']));
+});
+
+it('does not update the client when a field is invalid', function () {
+    $this->repository->shouldNotReceive('update');
+
+    $this->useCase->execute(updateClientDTO(['email' => 'not-an-email']));
+})->throws(ClientDomainException::class, ClientError::INVALID_EMAIL->message());
 
 it('propagates exception when client is not found during update', function () {
-    $request = Mockery::mock(UpdateClientRequest::class);
-
-    $request->shouldReceive('input')->with('name')->andReturn('John Updated');
-
-    $uuid = (string) Str::uuid();
-    $dto = UpdateClientDTO::fromRequest($request, $uuid);
-
     $repository = Mockery::mock(ClientRepositoryInterface::class);
-    $repository->shouldReceive('findByUuid')
-        ->with($uuid)
-        ->once()
-        ->andThrow(new RuntimeException('Client not found'));
+    $repository->shouldReceive('findByUuid')->andThrow(new RuntimeException('Client not found'));
+    $repository->shouldNotReceive('update');
 
-    $useCase = new UpdateClientUseCase($repository);
-
-    expect(fn () => $useCase->execute($dto))
-        ->toThrow(RuntimeException::class);
-});
+    (new UpdateClientUseCase($repository))->execute(updateClientDTO(['name' => 'John Updated']));
+})->throws(RuntimeException::class);

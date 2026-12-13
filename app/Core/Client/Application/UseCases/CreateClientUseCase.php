@@ -9,6 +9,10 @@ use App\Core\Client\Domain\Entity\Client;
 use App\Core\Client\Domain\Exceptions\ClientDomainException;
 use App\Core\Client\Domain\Repositories\ClientRepositoryInterface;
 use App\Core\Client\Domain\ValueObjects\ClientName;
+use App\Core\Client\Domain\ValueObjects\Cpf;
+use App\Core\Client\Domain\ValueObjects\DriverLicense;
+use App\Core\Client\Domain\ValueObjects\Email;
+use App\Core\Client\Domain\ValueObjects\Phone;
 use App\Core\Shared\Domain\Identity\UuidGeneratorInterface;
 
 readonly class CreateClientUseCase
@@ -26,6 +30,10 @@ readonly class CreateClientUseCase
         $client = Client::new(
             $this->uuidGenerator->generate(),
             ClientName::fromString($dto->name),
+            Cpf::fromString($dto->cpf),
+            Email::fromString($dto->email),
+            Phone::fromOptionalString($dto->phone),
+            DriverLicense::from($dto->driverLicenseNumber, $dto->driverLicenseExpiresAt),
         );
 
         return $this->repository->save($client);

@@ -10,6 +10,10 @@ use App\Core\Client\Domain\Entity\ClientFilter;
 use App\Core\Client\Domain\Exceptions\ClientDomainException;
 use App\Core\Client\Domain\Repositories\ClientRepositoryInterface;
 use App\Core\Client\Domain\ValueObjects\ClientName;
+use App\Core\Client\Domain\ValueObjects\Cpf;
+use App\Core\Client\Domain\ValueObjects\DriverLicense;
+use App\Core\Client\Domain\ValueObjects\Email;
+use App\Core\Client\Domain\ValueObjects\Phone;
 use App\Core\Shared\Application\Pagination\PaginatedResult;
 use App\Core\Shared\Infra\Adapters\LaravelPaginatorAdapter;
 use App\Models\Client as EloquentClient;
@@ -20,7 +24,7 @@ class EloquentClientRepository implements ClientRepositoryInterface
     {
         $model = EloquentClient::create([
             'uuid' => $client->uuid,
-            'name' => $client->name->value,
+            ...$this->toAttributes($client),
         ]);
 
         return $this->toDomainClient($model);
@@ -57,9 +61,7 @@ class EloquentClientRepository implements ClientRepositoryInterface
     {
         $model = EloquentClient::query()->where('uuid', $client->uuid)->firstOrFail();
 
-        $model->update([
-            'name' => $client->name->value,
-        ]);
+        $model->update($this->toAttributes($client));
 
         return $this->toDomainClient($model);
     }
@@ -77,7 +79,26 @@ class EloquentClientRepository implements ClientRepositoryInterface
     {
         return DomainClient::restore(
             ClientName::fromString($model->name),
+            Cpf::fromString($model->cpf),
+            Email::fromString($model->email),
+            Phone::fromOptionalString($model->phone),
+            DriverLicense::from($model->driver_license_number, $model->driver_license_expires_at),
             $model->uuid,
         );
+    }
+
+    /**
+     * @return array<string, string|null>
+     */
+    private function toAttributes(DomainClient $client): array
+    {
+        return [
+            'name' => $client->name->value,
+            'cpf' => $client->cpf->value,
+            'email' => $client->email->value,
+            'phone' => $client->phone?->value,
+            'driver_license_number' => $client->driverLicense->number,
+            'driver_license_expires_at' => $client->driverLicense->expiresAt(),
+        ];
     }
 }

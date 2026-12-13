@@ -16,6 +16,11 @@ return new class() extends Migration
         Schema::create('clients', static function (Blueprint $table) {
             $table->uuid('uuid')->primary();
             $table->string('name');
+            $table->string('cpf', 11)->unique();
+            $table->string('email', 254);
+            $table->string('phone', 11)->nullable();
+            $table->string('driver_license_number', 11);
+            $table->date('driver_license_expires_at');
             $table->timestamps();
         });
     }

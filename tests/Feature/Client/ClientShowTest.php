@@ -19,7 +19,7 @@ it('can show a client by uuid', function () {
 
     $response->assertStatus(200)
         ->assertJsonStructure([
-            'data' => ['uuid', 'name'],
+            'data' => ['uuid', 'name', 'cpf', 'email', 'phone', 'driverLicenseNumber', 'driverLicenseExpiresAt'],
         ])
         ->assertJsonPath('data.uuid', $client->uuid)
         ->assertJsonPath('data.name', 'John Doe')
