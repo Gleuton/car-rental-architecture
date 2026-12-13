@@ -116,11 +116,11 @@ Todas as rotas abaixo exigem autenticação e seguem o padrão REST: `GET` (list
 | Marcas | `/api/brands` | `name`, `image` | `search`; `order_by`: `name`, `created_at` |
 | Modelos | `/api/car-models` | `brand_uuid`, `name`, `image`, `doors_number` (2–5), `seats_number` (2–7), `airbags`, `abs` | `search`, `brand_uuid`; `order_by`: `name`, `created_at` |
 | Carros | `/api/cars` | `car_model_uuid`, `license_plate`, `color`, `is_available`, `km` | `license_plate`; `order_by`: `license_plate`, `created_at`, `uuid` |
-| Clientes | `/api/clients` | `name` | `search`; `order_by`: `name`, `created_at` |
+| Clientes | `/api/clients` | `name`, `cpf`, `email`, `phone` (opcional), `driver_license_number`, `driver_license_expires_at` | `search` (nome ou CPF); `order_by`: `name`, `created_at` |
 | Locações | `/api/rentals` | `client_uuid`, `car_uuid`, `start_date`, `end_date`, `day_price_cents`, `initial_km`, `final_km` | `start_date_from`, `start_date_to`, `end_date_from`, `end_date_to`; `order_by`: `start_date`, `end_date`, `created_at` |
 
 - Todas as listagens são paginadas e aceitam `direction` (`asc`, `desc`), `per_page` (1–100) e `page`.
-- Datas no formato `Y-m-d H:i:s`. Valores monetários em centavos (`day_price_cents`; a resposta traz `totalPriceCents`).
+- Datas no formato `Y-m-d H:i:s`; a validade da CNH em `Y-m-d`. CPF, telefone e CNH aceitam máscara e são devolvidos só com os dígitos. Valores monetários em centavos (`day_price_cents`; a resposta traz `totalPriceCents`).
 - Regras de locação: o carro e o cliente precisam existir, o carro precisa estar disponível e deve haver pelo menos 2h entre duas locações do mesmo carro. Cada diária iniciada é cobrada, com mínimo de 1.
 
 ### Erros
