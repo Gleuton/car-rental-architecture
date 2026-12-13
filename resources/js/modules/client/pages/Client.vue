@@ -47,6 +47,7 @@ const {
 
 const {
     deleteInfo,
+    alertsDelete,
     getDeleteInfo,
     deleteSubmit,
     resetDeleteInfo,
@@ -103,6 +104,7 @@ const {
     />
     <DeleteModal
         :delete-info="deleteInfo"
+        :alerts="alertsDelete"
         title="Excluir Cliente"
         entity-label="o cliente"
         modal-id="deleteClient"
