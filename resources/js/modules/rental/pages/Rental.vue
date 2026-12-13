@@ -1,6 +1,8 @@
 <script setup>
+import RentalCreateModal from '@modules/rental/components/RentalCreateModal.vue';
 import RentalFilters from '@modules/rental/components/RentalFilters.vue';
 import TableRentals from '@modules/rental/components/TableRentals.vue';
+import { useRentalCreate } from '@modules/rental/composables/useRentalCreate.js';
 import { useRentalList } from '@modules/rental/composables/useRentalList.js';
 import { useRentalLookups } from '@modules/rental/composables/useRentalLookups.js';
 import Pagination from '@shared/components/Pagination.vue';
@@ -20,6 +22,17 @@ const {
     carLabel,
     carLabelOf,
 } = useRentalLookups();
+
+const {
+    createModalId,
+    createFormPayload,
+    submitCreateForm,
+    isSubmittingCreateForm,
+    resetCreateForm,
+    alertsCreateForm,
+} = useRentalCreate({
+    onSuccess: () => loadRentalList(),
+});
 </script>
 
 <template>
@@ -49,6 +62,18 @@ const {
 
                     <div class="card-footer d-flex justify-content-between align-items-center">
                         <Pagination :load-list="loadRentalList" :pagination="paginationRental" />
+
+                        <RentalCreateModal
+                            :modal-id="createModalId"
+                            :form-payload="createFormPayload"
+                            :submit-form="submitCreateForm"
+                            :is-submitting="isSubmittingCreateForm"
+                            :reset-form="resetCreateForm"
+                            :alerts="alertsCreateForm"
+                            :clients="clients"
+                            :cars="cars"
+                            :car-label-of="carLabelOf"
+                        />
                     </div>
                 </div>
             </div>
