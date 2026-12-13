@@ -16,7 +16,7 @@ O projeto sofre propositalmente de **over-engineering**. Dado o contexto de um C
 
 ## 🛠️ Tecnologias Utilizadas
 
-- **Backend:** Laravel 12 (PHP 8.5+)
+- **Backend:** Laravel 12 (PHP 8.4+; Docker e CI usam 8.5)
 - **Frontend:** Vue.js
 - **Banco de Dados:** PostgreSQL / SQLite (suporte via Docker)
 - **Testes:** Pest PHP
