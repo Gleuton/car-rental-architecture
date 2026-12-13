@@ -27,7 +27,7 @@ it('returns 404 when deleting a non-existent car', function () {
     authenticateApi();
     $response = $this->deleteJson('/api/cars/'.(string) Str::uuid());
 
-    $response->assertStatus(404);
+    assertDomainNotFound($response, 'car', 6008);
 });
 
 it('returns 401 when deleting a car without authentication', function () {

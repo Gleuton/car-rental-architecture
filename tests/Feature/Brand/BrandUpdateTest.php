@@ -128,7 +128,7 @@ it('returns 404 when updating non-existent brand', function () {
 
     $response = $this->putJson('/api/brands/'.(string) Str::uuid(), $data);
 
-    $response->assertStatus(404);
+    assertDomainNotFound($response, 'brand', 4005);
 });
 
 it('returns 401 when updating a brand without authentication', function () {

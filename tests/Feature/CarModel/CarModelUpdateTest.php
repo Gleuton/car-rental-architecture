@@ -230,7 +230,7 @@ it('returns 404 when updating non-existent model car', function () {
 
     $response = $this->putJson('/api/car-models/999', $data);
 
-    $response->assertStatus(404);
+    assertDomainNotFound($response, 'car_model', 5004);
 });
 
 it('returns 401 when updating a car model without authentication', function () {

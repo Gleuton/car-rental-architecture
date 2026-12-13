@@ -142,7 +142,7 @@ A resposta traz `status`, `initialKm`, `pickedUpAt`, `finalKm` e `returnedAt`; o
 | Status | Quando | Corpo |
 |---|---|---|
 | `401` | Token ausente, inválido ou credenciais erradas | `message` |
-| `404` | Recurso não encontrado | `type: NOT_FOUND`, `message` |
+| `404` | Recurso não encontrado | `type: NOT_FOUND`, `domain`, `code: NOT_FOUND`, `app_code`, `message` (rotas fora dos contextos devolvem só `type` e `message`) |
 | `409` | Regra de negócio violada | `type: DOMAIN_ERROR`, `domain`, `code`, `app_code`, `message` |
 | `422` | Formato inválido no request | `message`, `errors` por campo |
 

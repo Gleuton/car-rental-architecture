@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Core\Car\Application\DTOs\Car\CarUuidDTO;
 use App\Core\Car\Application\UseCases\Car\DeleteCarByUuidUseCase;
 use App\Core\Car\Domain\Exceptions\CarDomainException;
+use App\Core\Car\Domain\Exceptions\CarNotFoundException;
 use App\Core\Car\Domain\Queries\CarRentalsQueryInterface;
 use App\Core\Car\Domain\Repositories\CarRepositoryInterface;
 use App\Core\Car\Domain\Roles\CarWithoutRentalsRole;
@@ -32,7 +33,7 @@ it('does not delete a car with rentals', function () {
 
 it('propagates the error when the car is not found', function () {
     $this->rentalsQuery->shouldReceive('hasRentals')->andReturn(false);
-    $this->repository->shouldReceive('deleteByUuid')->andThrow(new RuntimeException('Car not found'));
+    $this->repository->shouldReceive('deleteByUuid')->andThrow(new CarNotFoundException());
 
     $this->useCase->execute(CarUuidDTO::fromUuid($this->carUuid));
-})->throws(RuntimeException::class);
+})->throws(CarNotFoundException::class);

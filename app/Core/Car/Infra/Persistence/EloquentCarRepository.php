@@ -7,6 +7,7 @@ namespace App\Core\Car\Infra\Persistence;
 use App\Core\Car\Domain\Collection\CarCollection;
 use App\Core\Car\Domain\Entity\Car;
 use App\Core\Car\Domain\Exceptions\CarDomainException;
+use App\Core\Car\Domain\Exceptions\CarNotFoundException;
 use App\Core\Car\Domain\Filters\CarFilter;
 use App\Core\Car\Domain\Repositories\CarRepositoryInterface;
 use App\Core\Shared\Application\Pagination\PaginatedResult;
@@ -42,12 +43,7 @@ class EloquentCarRepository implements CarRepositoryInterface
      */
     public function findByUuid(string $uuid): Car
     {
-        $eloquentCar = EloquentCar::query()
-            ->with('carModel.brand')
-            ->where('uuid', $uuid)
-            ->firstOrFail();
-
-        return $this->toDomainCar($eloquentCar);
+        return $this->toDomainCar($this->findModel($uuid)->load('carModel.brand'));
     }
 
     /**
@@ -74,7 +70,7 @@ class EloquentCarRepository implements CarRepositoryInterface
 
     public function deleteByUuid(string $uuid): void
     {
-        EloquentCar::query()->where('uuid', $uuid)->firstOrFail()->delete();
+        $this->findModel($uuid)->delete();
     }
 
     /**
@@ -99,7 +95,7 @@ class EloquentCarRepository implements CarRepositoryInterface
      */
     public function update(Car $car): Car
     {
-        $eloquentCar = EloquentCar::query()->where('uuid', $car->uuid)->firstOrFail();
+        $eloquentCar = $this->findModel($car->uuid);
 
         $eloquentCar->update([
             'car_model_uuid' => $car->carModelUuid,
@@ -110,5 +106,13 @@ class EloquentCarRepository implements CarRepositoryInterface
         ]);
 
         return $this->toDomainCar($eloquentCar->load('carModel.brand'));
+    }
+
+    /**
+     * @throws CarNotFoundException
+     */
+    private function findModel(string $uuid): EloquentCar
+    {
+        return EloquentCar::query()->where('uuid', $uuid)->first() ?? throw new CarNotFoundException();
     }
 }

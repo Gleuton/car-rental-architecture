@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Core\Car\Application\DTOs\CarModel\CarModelUuidDTO;
 use App\Core\Car\Application\UseCases\CarModel\FindCarModelByUuidUseCase;
 use App\Core\Car\Domain\Entity\CarModel;
+use App\Core\Car\Domain\Exceptions\CarModelNotFoundException;
 use App\Core\Car\Domain\Repositories\CarModelRepositoryInterface;
 
 it('find Model Car successfully', function () {
@@ -43,11 +44,11 @@ it('propagates exception when model car is not found', function () {
         ->with($uuid)
         ->once()
         ->andThrow(
-            new RuntimeException('Car Model not found')
+            new CarModelNotFoundException()
         );
 
     $useCase = new FindCarModelByUuidUseCase($repository);
 
     expect(static fn () => $useCase->execute($dto))
-        ->toThrow(RuntimeException::class);
+        ->toThrow(CarModelNotFoundException::class);
 });

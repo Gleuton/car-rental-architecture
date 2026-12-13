@@ -6,6 +6,7 @@ namespace App\Core\Car\Domain\Repositories;
 
 use App\Core\Car\Domain\Collection\CarCollection;
 use App\Core\Car\Domain\Entity\Car;
+use App\Core\Car\Domain\Exceptions\CarNotFoundException;
 use App\Core\Car\Domain\Filters\CarFilter;
 use App\Core\Shared\Application\Pagination\PaginatedResult;
 
@@ -15,6 +16,9 @@ interface CarRepositoryInterface
 
     public function existsByLicensePlate(string $licensePlate): bool;
 
+    /**
+     * @throws CarNotFoundException
+     */
     public function findByUuid(string $uuid): Car;
 
     /**
@@ -22,7 +26,13 @@ interface CarRepositoryInterface
      */
     public function listCars(CarFilter $filter): PaginatedResult;
 
+    /**
+     * @throws CarNotFoundException
+     */
     public function deleteByUuid(string $uuid): void;
 
+    /**
+     * @throws CarNotFoundException
+     */
     public function update(Car $car): Car;
 }

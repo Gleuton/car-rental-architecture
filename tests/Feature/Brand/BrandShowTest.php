@@ -28,7 +28,7 @@ it('returns 404 when showing non-existent brand', function () {
 
     $response = $this->getJson('/api/brands/invalid-uuid');
 
-    $response->assertStatus(404);
+    assertDomainNotFound($response, 'brand', 4005);
 });
 
 it('returns 401 when showing a brand without authentication', function () {

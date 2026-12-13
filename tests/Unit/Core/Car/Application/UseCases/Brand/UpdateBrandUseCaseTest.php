@@ -8,6 +8,7 @@ use App\Core\Car\Application\UseCases\Brand\UpdateBrandUseCase;
 use App\Core\Car\Domain\Entity\Brand;
 use App\Core\Car\Domain\Errors\BrandError;
 use App\Core\Car\Domain\Exceptions\BrandDomainException;
+use App\Core\Car\Domain\Exceptions\BrandNotFoundException;
 use App\Core\Car\Domain\Repositories\BrandRepositoryInterface;
 use App\Core\Car\Domain\Roles\UniqueBrandNameRole;
 use App\Http\Requests\Brand\UpdateBrandRequest;
@@ -159,8 +160,8 @@ it('propagates exception when brand is not found during update', function () {
     $this->repository->shouldReceive('findByUuid')
         ->with('99999999-9999-4999-8999-999999999999')
         ->once()
-        ->andThrow(new RuntimeException('Brand not found'));
+        ->andThrow(new BrandNotFoundException());
 
     expect(fn () => $this->useCase->execute($dto))
-        ->toThrow(RuntimeException::class);
+        ->toThrow(BrandNotFoundException::class);
 });

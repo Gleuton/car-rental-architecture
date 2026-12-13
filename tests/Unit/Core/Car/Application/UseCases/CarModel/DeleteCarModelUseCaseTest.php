@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Core\Car\Application\DTOs\CarModel\CarModelUuidDTO;
 use App\Core\Car\Application\UseCases\CarModel\DeleteCarModelUseCase;
 use App\Core\Car\Domain\Entity\CarModel;
+use App\Core\Car\Domain\Exceptions\CarModelNotFoundException;
 use App\Core\Car\Domain\Repositories\CarModelRepositoryInterface;
 use App\Core\Shared\Domain\Storage\FileStorageInterface;
 
@@ -52,12 +53,12 @@ it('propagates exception when car model is not found during delete', function ()
     $repository->shouldReceive('findByUuid')
         ->with($uuid)
         ->once()
-        ->andThrow(new RuntimeException('Car model not found'));
+        ->andThrow(new CarModelNotFoundException());
 
     $storage = Mockery::mock(FileStorageInterface::class);
 
     $useCase = new DeleteCarModelUseCase($repository, $storage);
 
     expect(fn () => $useCase->execute($dto))
-        ->toThrow(RuntimeException::class);
+        ->toThrow(CarModelNotFoundException::class);
 });

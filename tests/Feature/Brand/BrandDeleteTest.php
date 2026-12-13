@@ -37,7 +37,7 @@ it('returns 404 when deleting non-existent brand', function () {
 
     $response = $this->deleteJson('/api/brands/invalid-uuid');
 
-    $response->assertStatus(404);
+    assertDomainNotFound($response, 'brand', 4005);
 });
 
 it('returns 401 when deleting a brand without authentication', function () {

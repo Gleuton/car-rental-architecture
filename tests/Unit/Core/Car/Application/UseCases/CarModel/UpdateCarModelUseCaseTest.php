@@ -9,6 +9,7 @@ use App\Core\Car\Domain\Errors\BrandError;
 use App\Core\Car\Domain\Errors\CarModelError;
 use App\Core\Car\Domain\Exceptions\BrandDomainException;
 use App\Core\Car\Domain\Exceptions\CarModelDomainException;
+use App\Core\Car\Domain\Exceptions\CarModelNotFoundException;
 use App\Core\Car\Domain\Repositories\CarModelRepositoryInterface;
 use App\Core\Car\Domain\Roles\CarModelAlreadyExistsRole;
 use App\Core\Car\Domain\Roles\ExistsBrandRole;
@@ -290,8 +291,8 @@ it('propagates exception when car model is not found during update', function ()
     $this->repository->shouldReceive('findByUuid')
         ->with('99999999-9999-4999-8999-999999999999')
         ->once()
-        ->andThrow(new RuntimeException('Car model not found'));
+        ->andThrow(new CarModelNotFoundException());
 
     expect(fn () => $this->useCase->execute($dto))
-        ->toThrow(RuntimeException::class);
+        ->toThrow(CarModelNotFoundException::class);
 });
