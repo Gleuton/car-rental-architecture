@@ -7,7 +7,11 @@ namespace App\Core\Rental\Infra\Persistence;
 use App\Core\Rental\Domain\Entity\Rental as DomainRental;
 use App\Core\Rental\Domain\Entity\RentalCollection;
 use App\Core\Rental\Domain\Entity\RentalFilter;
+use App\Core\Rental\Domain\Enums\RentalStatus;
+use App\Core\Rental\Domain\Exceptions\RentalDomainException;
 use App\Core\Rental\Domain\Repositories\RentalRepositoryInterface;
+use App\Core\Rental\Domain\ValueObjects\DropOff;
+use App\Core\Rental\Domain\ValueObjects\PickUp;
 use App\Core\Rental\Domain\ValueObjects\RentalPeriod;
 use App\Core\Shared\Application\Pagination\PaginatedResult;
 use App\Core\Shared\Domain\ValueObjects\Money;
@@ -20,13 +24,7 @@ class EloquentRentalRepository implements RentalRepositoryInterface
     {
         $model = EloquentRental::create([
             'uuid' => $rental->uuid,
-            'car_uuid' => $rental->carUuid,
-            'client_uuid' => $rental->clientUuid,
-            'day_price_cents' => $rental->dayPrice->cents,
-            'start_date' => $rental->period->startDate(),
-            'end_date' => $rental->period->endDate(),
-            'initial_km' => $rental->initialKm,
-            'final_km' => $rental->finalKm,
+            ...$this->toAttributes($rental),
         ]);
 
         return $this->toDomain($model);
@@ -48,15 +46,7 @@ class EloquentRentalRepository implements RentalRepositoryInterface
     {
         $model = EloquentRental::query()->where('uuid', $rental->uuid)->firstOrFail();
 
-        $model->update([
-            'car_uuid' => $rental->carUuid,
-            'client_uuid' => $rental->clientUuid,
-            'day_price_cents' => $rental->dayPrice->cents,
-            'start_date' => $rental->period->startDate(),
-            'end_date' => $rental->period->endDate(),
-            'initial_km' => $rental->initialKm,
-            'final_km' => $rental->finalKm,
-        ]);
+        $model->update($this->toAttributes($rental));
 
         return $this->toDomain($model);
     }
@@ -101,9 +91,53 @@ class EloquentRentalRepository implements RentalRepositoryInterface
                 $model->start_date->format('Y-m-d H:i:s'),
                 $model->end_date->format('Y-m-d H:i:s'),
             ),
-            $model->initial_km,
-            $model->final_km,
+            RentalStatus::from($model->status),
+            $this->toPickUp($model),
+            $this->toDropOff($model),
             $model->uuid,
         );
+    }
+
+    /**
+     * @throws RentalDomainException
+     */
+    private function toPickUp(EloquentRental $model): ?PickUp
+    {
+        if ($model->picked_up_at === null || $model->initial_km === null) {
+            return null;
+        }
+
+        return PickUp::at($model->initial_km, $model->picked_up_at->toDateTimeImmutable());
+    }
+
+    /**
+     * @throws RentalDomainException
+     */
+    private function toDropOff(EloquentRental $model): ?DropOff
+    {
+        if ($model->returned_at === null || $model->final_km === null) {
+            return null;
+        }
+
+        return DropOff::at($model->final_km, $model->returned_at->toDateTimeImmutable());
+    }
+
+    /**
+     * @return array<string, int|string|null>
+     */
+    private function toAttributes(DomainRental $rental): array
+    {
+        return [
+            'car_uuid' => $rental->carUuid,
+            'client_uuid' => $rental->clientUuid,
+            'day_price_cents' => $rental->dayPrice->cents,
+            'start_date' => $rental->period->startDate(),
+            'end_date' => $rental->period->endDate(),
+            'status' => $rental->status->value,
+            'initial_km' => $rental->pickUp?->km,
+            'picked_up_at' => $rental->pickUp?->moment(),
+            'final_km' => $rental->dropOff?->km,
+            'returned_at' => $rental->dropOff?->moment(),
+        ];
     }
 }

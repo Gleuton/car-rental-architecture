@@ -14,8 +14,6 @@ readonly class CreateRentalDTO
         public int $dayPriceCents,
         public string $startDate,
         public string $endDate,
-        public int $initialKm,
-        public int $finalKm,
     ) {}
 
     public static function fromRequest(StoreRentalRequest $request): self
@@ -26,8 +24,6 @@ readonly class CreateRentalDTO
             $request->integer('day_price_cents'),
             $request->input('start_date'),
             $request->input('end_date'),
-            $request->integer('initial_km'),
-            $request->integer('final_km'),
         );
     }
 }

@@ -18,11 +18,9 @@ class RentalFactory extends Factory
     {
         $startDate = $this->faker->dateTimeBetween('-30 days', '+30 days');
         $endDate = (clone $startDate)->modify('+1 day');
-        $initialKm = $this->faker->numberBetween(0, 200000);
         $car = Car::factory()->create();
         $client = Client::factory()->create();
         $dayPriceCents = $this->faker->numberBetween(1000, 10000);
-        $finalKm = $initialKm + $this->faker->numberBetween(0, 1000);
 
         return [
             'uuid' => $this->faker->uuid(),
@@ -31,8 +29,32 @@ class RentalFactory extends Factory
             'start_date' => $startDate,
             'end_date' => $endDate,
             'day_price_cents' => $dayPriceCents,
-            'initial_km' => $initialKm,
-            'final_km' => $finalKm,
+            'status' => 'reserved',
         ];
+    }
+
+    public function active(int $initialKm = 1000): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'status' => 'active',
+            'initial_km' => $initialKm,
+            'picked_up_at' => $attributes['start_date'],
+        ]);
+    }
+
+    public function returned(int $initialKm = 1000, int $finalKm = 1500): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'status' => 'returned',
+            'initial_km' => $initialKm,
+            'picked_up_at' => $attributes['start_date'],
+            'final_km' => $finalKm,
+            'returned_at' => $attributes['end_date'],
+        ]);
+    }
+
+    public function canceled(): static
+    {
+        return $this->state(['status' => 'canceled']);
     }
 }

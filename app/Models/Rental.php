@@ -17,8 +17,11 @@ use Illuminate\Support\Str;
  * @property Carbon $start_date
  * @property Carbon $end_date
  * @property int $day_price_cents
- * @property int $initial_km
- * @property int $final_km
+ * @property string $status
+ * @property int|null $initial_km
+ * @property Carbon|null $picked_up_at
+ * @property int|null $final_km
+ * @property Carbon|null $returned_at
  * @property Carbon $created_at
  * @property Carbon $updated_at
  */
@@ -39,8 +42,11 @@ class Rental extends Model
         'start_date',
         'end_date',
         'day_price_cents',
+        'status',
         'initial_km',
+        'picked_up_at',
         'final_km',
+        'returned_at',
     ];
 
     protected static function booted(): void
@@ -62,6 +68,8 @@ class Rental extends Model
     protected $casts = [
         'start_date' => 'datetime',
         'end_date' => 'datetime',
+        'picked_up_at' => 'datetime',
+        'returned_at' => 'datetime',
     ];
 
     public function car(): BelongsTo

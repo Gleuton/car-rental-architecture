@@ -8,7 +8,6 @@ use App\Core\Rental\Application\DTOs\UpdateRentalDTO;
 use App\Core\Rental\Domain\Entity\Rental;
 use App\Core\Rental\Domain\Exceptions\RentalDomainException;
 use App\Core\Rental\Domain\Repositories\RentalRepositoryInterface;
-use App\Core\Rental\Domain\Roles\CarIsAvailableRole;
 use App\Core\Rental\Domain\Roles\ExistsCarRole;
 use App\Core\Rental\Domain\Roles\ExistsClientRole;
 use App\Core\Rental\Domain\Roles\NoOverlappingRentalRole;
@@ -22,7 +21,6 @@ readonly class UpdateRentalUseCase
         private RentalRepositoryInterface $repository,
         private ExistsClientRole $existsClientRole,
         private ExistsCarRole $existsCarRole,
-        private CarIsAvailableRole $carIsAvailableRole,
         private NoOverlappingRentalRole $noOverlappingRentalRole,
     ) {}
 
@@ -34,14 +32,11 @@ readonly class UpdateRentalUseCase
     {
         $rental = $this->repository->findByUuid($dto->uuid);
 
-        $updatedRental = Rental::restore(
+        $updatedRental = $rental->changeReservation(
             carUuid: $dto->carUuid ?? $rental->carUuid,
             clientUuid: $dto->clientUuid ?? $rental->clientUuid,
             dayPrice: $this->resolveDayPrice($dto, $rental),
             period: $this->resolvePeriod($dto, $rental),
-            initialKm: $dto->initialKm ?? $rental->initialKm,
-            finalKm: $dto->finalKm ?? $rental->finalKm,
-            uuid: $rental->uuid,
         );
 
         $this->validateChangedClient($rental, $updatedRental);
@@ -73,7 +68,6 @@ readonly class UpdateRentalUseCase
         }
 
         $this->existsCarRole->validate($updatedRental->carUuid);
-        $this->carIsAvailableRole->validate($updatedRental->carUuid);
     }
 
     /**

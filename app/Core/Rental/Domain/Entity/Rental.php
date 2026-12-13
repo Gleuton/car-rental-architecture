@@ -4,74 +4,104 @@ declare(strict_types=1);
 
 namespace App\Core\Rental\Domain\Entity;
 
+use App\Core\Rental\Domain\Enums\RentalStatus;
 use App\Core\Rental\Domain\Errors\RentalError;
 use App\Core\Rental\Domain\Exceptions\RentalDomainException;
+use App\Core\Rental\Domain\ValueObjects\DropOff;
+use App\Core\Rental\Domain\ValueObjects\PickUp;
 use App\Core\Rental\Domain\ValueObjects\RentalPeriod;
 use App\Core\Shared\Domain\Exceptions\SharedDomainException;
 use App\Core\Shared\Domain\ValueObjects\Money;
 use App\Core\Shared\Domain\ValueObjects\Uuid;
 
-class Rental
+readonly class Rental
 {
-    /**
-     * @throws RentalDomainException
-     */
     private function __construct(
-        public readonly string $uuid,
-        public readonly string $carUuid,
-        public readonly string $clientUuid,
-        public readonly Money $dayPrice,
-        public readonly RentalPeriod $period,
-        public readonly int $initialKm,
-        public readonly int $finalKm,
-    ) {
-        $this->validateMileage();
-    }
+        public string $uuid,
+        public string $carUuid,
+        public string $clientUuid,
+        public Money $dayPrice,
+        public RentalPeriod $period,
+        public RentalStatus $status,
+        public ?PickUp $pickUp,
+        public ?DropOff $dropOff,
+    ) {}
 
-    /**
-     * @throws RentalDomainException
-     */
     public static function new(
         Uuid $uuid,
         string $carUuid,
         string $clientUuid,
         Money $dayPrice,
         RentalPeriod $period,
-        int $initialKm,
-        int $finalKm,
     ): self {
-        return new self(
-            $uuid->value,
-            $carUuid,
-            $clientUuid,
-            $dayPrice,
-            $period,
-            $initialKm,
-            $finalKm,
-        );
+        return new self($uuid->value, $carUuid, $clientUuid, $dayPrice, $period, RentalStatus::RESERVED, null, null);
     }
 
-    /**
-     * @throws RentalDomainException
-     */
     public static function restore(
         string $carUuid,
         string $clientUuid,
         Money $dayPrice,
         RentalPeriod $period,
-        int $initialKm,
-        int $finalKm,
+        RentalStatus $status,
+        ?PickUp $pickUp,
+        ?DropOff $dropOff,
         string $uuid,
     ): self {
-        return new self(
-            $uuid,
-            $carUuid,
-            $clientUuid,
-            $dayPrice,
-            $period,
-            $initialKm,
-            $finalKm
-        );
+        return new self($uuid, $carUuid, $clientUuid, $dayPrice, $period, $status, $pickUp, $dropOff);
+    }
+
+    /**
+     * @throws RentalDomainException
+     */
+    public function pickUp(PickUp $pickUp): self
+    {
+        $this->ensureStatus(RentalStatus::RESERVED, RentalError::CANNOT_PICK_UP);
+
+        return $this->withLifecycle(RentalStatus::ACTIVE, $pickUp, null);
+    }
+
+    /**
+     * @throws RentalDomainException
+     */
+    public function returnCar(DropOff $dropOff): self
+    {
+        $pickUp = $this->activePickUp();
+
+        if ($dropOff->km < $pickUp->km) {
+            throw new RentalDomainException(RentalError::FINAL_KM_LESS_THAN_INITIAL);
+        }
+
+        return $this->withLifecycle(RentalStatus::RETURNED, $pickUp, $dropOff);
+    }
+
+    /**
+     * @throws RentalDomainException
+     */
+    public function cancel(): self
+    {
+        $this->ensureStatus(RentalStatus::RESERVED, RentalError::CANNOT_CANCEL);
+
+        return $this->withLifecycle(RentalStatus::CANCELED, null, null);
+    }
+
+    /**
+     * @throws RentalDomainException
+     */
+    public function changeReservation(string $carUuid, string $clientUuid, Money $dayPrice, RentalPeriod $period): self
+    {
+        $this->ensureStatus(RentalStatus::RESERVED, RentalError::CANNOT_EDIT);
+
+        return new self($this->uuid, $carUuid, $clientUuid, $dayPrice, $period, $this->status, null, null);
+    }
+
+    /**
+     * @throws RentalDomainException
+     */
+    public function ensureCanBeDeleted(): void
+    {
+        if ($this->status === RentalStatus::ACTIVE) {
+            throw new RentalDomainException(RentalError::CANNOT_DELETE_ACTIVE);
+        }
     }
 
     /**
@@ -79,24 +109,42 @@ class Rental
      */
     public function totalPrice(): Money
     {
-        return $this->dayPrice->multiply($this->period->days());
+        return $this->dayPrice->multiply($this->chargedPeriod()->days());
+    }
+
+    private function chargedPeriod(): RentalPeriod
+    {
+        if ($this->dropOff === null) {
+            return $this->period;
+        }
+
+        return $this->dropOff->extendPeriod($this->period);
     }
 
     /**
      * @throws RentalDomainException
      */
-    private function validateMileage(): void
+    private function activePickUp(): PickUp
     {
-        if ($this->initialKm < 0) {
-            throw new RentalDomainException(RentalError::INVALID_INITIAL_KM);
+        if ($this->status !== RentalStatus::ACTIVE || $this->pickUp === null) {
+            throw new RentalDomainException(RentalError::CANNOT_RETURN);
         }
 
-        if ($this->finalKm < 0) {
-            throw new RentalDomainException(RentalError::INVALID_FINAL_KM);
-        }
+        return $this->pickUp;
+    }
 
-        if ($this->finalKm < $this->initialKm) {
-            throw new RentalDomainException(RentalError::FINAL_KM_LESS_THAN_INITIAL);
+    /**
+     * @throws RentalDomainException
+     */
+    private function ensureStatus(RentalStatus $expectedStatus, RentalError $error): void
+    {
+        if ($this->status !== $expectedStatus) {
+            throw new RentalDomainException($error);
         }
+    }
+
+    private function withLifecycle(RentalStatus $status, ?PickUp $pickUp, ?DropOff $dropOff): self
+    {
+        return new self($this->uuid, $this->carUuid, $this->clientUuid, $this->dayPrice, $this->period, $status, $pickUp, $dropOff);
     }
 }

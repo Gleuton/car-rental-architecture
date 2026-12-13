@@ -30,6 +30,11 @@ final readonly class DropOff
         return new self($km, $moment->setTimezone(new DateTimeZone('UTC')));
     }
 
+    public function extendPeriod(RentalPeriod $period): RentalPeriod
+    {
+        return $period->extendedUntil($this->moment);
+    }
+
     public function moment(): string
     {
         return $this->moment->format(self::DATE_FORMAT);

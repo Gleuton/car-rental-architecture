@@ -25,8 +25,11 @@ return new class() extends Migration
             $table->dateTime('start_date');
             $table->dateTime('end_date');
             $table->unsignedInteger('day_price_cents')->default(0);
-            $table->unsignedInteger('initial_km')->default(0);
-            $table->unsignedInteger('final_km')->default(0);
+            $table->string('status', 20)->default('reserved');
+            $table->unsignedInteger('initial_km')->nullable();
+            $table->dateTime('picked_up_at')->nullable();
+            $table->unsignedInteger('final_km')->nullable();
+            $table->dateTime('returned_at')->nullable();
 
             $table->timestamps();
 
@@ -34,6 +37,7 @@ return new class() extends Migration
             $table->index('client_uuid');
             $table->index('start_date');
             $table->index('end_date');
+            $table->index('status');
         });
     }
 

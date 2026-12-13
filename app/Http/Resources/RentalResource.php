@@ -23,8 +23,11 @@ class RentalResource
             'dayPriceCents' => $rental->dayPrice->cents,
             'startDate' => $rental->period->startDate(),
             'endDate' => $rental->period->endDate(),
-            'initialKm' => $rental->initialKm,
-            'finalKm' => $rental->finalKm,
+            'status' => $rental->status->value,
+            'initialKm' => $rental->pickUp?->km,
+            'pickedUpAt' => $rental->pickUp?->moment(),
+            'finalKm' => $rental->dropOff?->km,
+            'returnedAt' => $rental->dropOff?->moment(),
             'totalPriceCents' => $rental->totalPrice()->cents,
         ];
     }

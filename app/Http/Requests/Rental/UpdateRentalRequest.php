@@ -25,8 +25,6 @@ class UpdateRentalRequest extends FormRequest
             'start_date' => ['nullable', 'date_format:Y-m-d H:i:s'],
             'end_date' => ['nullable', 'date_format:Y-m-d H:i:s'],
             'day_price_cents' => ['nullable', 'integer', 'min:0'],
-            'initial_km' => ['nullable', 'integer', 'min:0'],
-            'final_km' => ['nullable', 'integer', 'min:0'],
         ];
     }
 }

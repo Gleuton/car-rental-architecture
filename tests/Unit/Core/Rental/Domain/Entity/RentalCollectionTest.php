@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Core\Rental\Domain\Entity\Rental;
 use App\Core\Rental\Domain\Entity\RentalCollection;
+use App\Core\Rental\Domain\Enums\RentalStatus;
 use App\Core\Rental\Domain\ValueObjects\RentalPeriod;
 use App\Core\Shared\Domain\ValueObjects\Money;
 
@@ -13,8 +14,9 @@ beforeEach(function () {
         clientUuid: '55555555-5555-4555-8555-555555555555',
         dayPrice: Money::fromCents(5000),
         period: RentalPeriod::fromStrings('2026-03-09 10:00:00', '2026-03-19 10:00:00'),
-        initialKm: 1000,
-        finalKm: 1500,
+        status: RentalStatus::RESERVED,
+        pickUp: null,
+        dropOff: null,
         uuid: $uuid,
     );
 

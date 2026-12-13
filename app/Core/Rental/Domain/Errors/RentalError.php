@@ -15,6 +15,12 @@ enum RentalError: int
     case CLIENT_NOT_FOUND = 7008;
     case CAR_UNAVAILABLE = 7009;
     case CAR_ALREADY_RENTED_IN_PERIOD = 7010;
+    case CANNOT_PICK_UP = 7011;
+    case CANNOT_RETURN = 7012;
+    case CANNOT_CANCEL = 7013;
+    case CANNOT_EDIT = 7014;
+    case CANNOT_DELETE_ACTIVE = 7015;
+    case DRIVER_LICENSE_EXPIRED = 7016;
 
     public function message(): string
     {
@@ -28,6 +34,12 @@ enum RentalError: int
             self::CLIENT_NOT_FOUND => 'Client not found',
             self::CAR_UNAVAILABLE => 'Car is not available for rental',
             self::CAR_ALREADY_RENTED_IN_PERIOD => 'Car is already rented or in preparation in this period (minimum 2 hours between rentals)',
+            self::CANNOT_PICK_UP => 'Only reserved rentals can be picked up',
+            self::CANNOT_RETURN => 'Only active rentals can be returned',
+            self::CANNOT_CANCEL => 'Only reserved rentals can be canceled',
+            self::CANNOT_EDIT => 'Only reserved rentals can be edited',
+            self::CANNOT_DELETE_ACTIVE => 'Active rentals cannot be deleted',
+            self::DRIVER_LICENSE_EXPIRED => 'Client driver license is expired',
         };
     }
 }

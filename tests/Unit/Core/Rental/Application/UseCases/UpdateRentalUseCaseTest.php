@@ -5,12 +5,12 @@ declare(strict_types=1);
 use App\Core\Rental\Application\DTOs\UpdateRentalDTO;
 use App\Core\Rental\Application\UseCases\UpdateRentalUseCase;
 use App\Core\Rental\Domain\Entity\Rental;
+use App\Core\Rental\Domain\Enums\RentalStatus;
 use App\Core\Rental\Domain\Errors\RentalError;
 use App\Core\Rental\Domain\Exceptions\RentalDomainException;
 use App\Core\Rental\Domain\Queries\CarAvailabilityQueryInterface;
 use App\Core\Rental\Domain\Queries\ClientExistsQueryInterface;
 use App\Core\Rental\Domain\Repositories\RentalRepositoryInterface;
-use App\Core\Rental\Domain\Roles\CarIsAvailableRole;
 use App\Core\Rental\Domain\Roles\ExistsCarRole;
 use App\Core\Rental\Domain\Roles\ExistsClientRole;
 use App\Core\Rental\Domain\Roles\NoOverlappingRentalRole;
@@ -30,8 +30,9 @@ beforeEach(function () {
         TEST_CURRENT_CLIENT_UUID,
         Money::fromCents(5000),
         RentalPeriod::fromStrings('2026-03-01 08:00:00', '2026-03-05 08:00:00'),
-        1000,
-        1500,
+        RentalStatus::RESERVED,
+        null,
+        null,
         TEST_UPDATED_RENTAL_UUID,
     );
 
@@ -47,7 +48,6 @@ beforeEach(function () {
 
     $this->carQuery = Mockery::mock(CarAvailabilityQueryInterface::class);
     $this->carQuery->shouldReceive('exists')->andReturn(true)->byDefault();
-    $this->carQuery->shouldReceive('isAvailable')->andReturn(true)->byDefault();
     $this->clientQuery = Mockery::mock(ClientExistsQueryInterface::class);
     $this->clientQuery->shouldReceive('exists')->andReturn(true)->byDefault();
 
@@ -55,7 +55,6 @@ beforeEach(function () {
         $this->repository,
         new ExistsClientRole($this->clientQuery),
         new ExistsCarRole($this->carQuery),
-        new CarIsAvailableRole($this->carQuery),
         new NoOverlappingRentalRole($this->repository),
     );
 });
@@ -85,8 +84,7 @@ it('updates a rental successfully', function () {
         ->and($result->period->startDate())->toBe('2026-03-10 08:00:00')
         ->and($result->period->endDate())->toBe('2026-03-12 08:00:00')
         ->and($result->totalPrice()->cents)->toBe(14000)
-        ->and($result->initialKm)->toBe(1000)
-        ->and($result->finalKm)->toBe(1500)
+        ->and($result->status)->toBe(RentalStatus::RESERVED)
         ->and($result->carUuid)->toBe(TEST_CURRENT_CAR_UUID)
         ->and($result->clientUuid)->toBe(TEST_CURRENT_CLIENT_UUID)
         ->and($result->uuid)->toBe(TEST_UPDATED_RENTAL_UUID);
@@ -112,20 +110,28 @@ it('keeps the current values of absent fields and recalculates the total', funct
     'nothing' => [[], 5000, '2026-03-01 08:00:00', '2026-03-05 08:00:00', 20000],
 ]);
 
-it('applies the new mileage and keeps the current one when absent', function (
-    array $changedFields,
-    int $expectedInitialKm,
-    int $expectedFinalKm,
-) {
-    $result = $this->useCase->execute(updateRentalDTO($changedFields));
+it('does not update a rental that is no longer reserved', function (RentalStatus $status) {
+    $this->repository->shouldReceive('findByUuid')->andReturn(Rental::restore(
+        TEST_CURRENT_CAR_UUID,
+        TEST_CURRENT_CLIENT_UUID,
+        Money::fromCents(5000),
+        RentalPeriod::fromStrings('2026-03-01 08:00:00', '2026-03-05 08:00:00'),
+        $status,
+        null,
+        null,
+        TEST_UPDATED_RENTAL_UUID,
+    ));
+    $this->clientQuery->shouldNotReceive('exists');
+    $this->carQuery->shouldNotReceive('exists');
+    $this->repository->shouldNotReceive('existsOverlapping');
+    $this->repository->shouldNotReceive('update');
 
-    expect($result->initialKm)->toBe($expectedInitialKm)
-        ->and($result->finalKm)->toBe($expectedFinalKm);
+    $this->useCase->execute(updateRentalDTO(['client_uuid' => TEST_OTHER_CLIENT_UUID, 'car_uuid' => TEST_OTHER_CAR_UUID]));
 })->with([
-    'both' => [['initial_km' => 1100, 'final_km' => 1600], 1100, 1600],
-    'only initial' => [['initial_km' => 1100], 1100, 1500],
-    'only final' => [['final_km' => 1600], 1000, 1600],
-]);
+    'active' => RentalStatus::ACTIVE,
+    'returned' => RentalStatus::RETURNED,
+    'canceled' => RentalStatus::CANCELED,
+])->throws(RentalDomainException::class, RentalError::CANNOT_EDIT->message(), RentalError::CANNOT_EDIT->value);
 
 it('propagates exception when rental is not found during update', function () {
     $this->repository->shouldReceive('findByUuid')
@@ -140,7 +146,6 @@ it('propagates exception when rental is not found during update', function () {
 it('does not validate business rules for fields that did not change', function (array $changedFields) {
     $this->clientQuery->shouldNotReceive('exists');
     $this->carQuery->shouldNotReceive('exists');
-    $this->carQuery->shouldNotReceive('isAvailable');
     $this->repository->shouldNotReceive('existsOverlapping');
     $this->repository->shouldReceive('update')
         ->once()
@@ -149,7 +154,6 @@ it('does not validate business rules for fields that did not change', function (
     $this->useCase->execute(updateRentalDTO($changedFields));
 })->with([
     'nothing' => [[]],
-    'only mileage' => [['initial_km' => 1100, 'final_km' => 1600]],
     'only day price' => [['day_price_cents' => 7000]],
     'same client' => [['client_uuid' => TEST_CURRENT_CLIENT_UUID]],
     'same car' => [['car_uuid' => TEST_CURRENT_CAR_UUID]],
@@ -166,9 +170,9 @@ it('accepts a new client that exists without checking the car', function () {
     expect($result->clientUuid)->toBe(TEST_OTHER_CLIENT_UUID);
 });
 
-it('checks the new car and its schedule ignoring the rental itself', function () {
+it('checks the new car and its schedule ignoring the rental itself, without requiring it in the yard', function () {
     $this->carQuery->shouldReceive('exists')->with(TEST_OTHER_CAR_UUID)->once()->andReturn(true);
-    $this->carQuery->shouldReceive('isAvailable')->with(TEST_OTHER_CAR_UUID)->once()->andReturn(true);
+    $this->carQuery->shouldNotReceive('isAvailable');
     $this->repository->shouldReceive('existsOverlapping')
         ->with(TEST_OTHER_CAR_UUID, Mockery::type(RentalPeriod::class), TEST_UPDATED_RENTAL_UUID)
         ->once()
@@ -191,7 +195,6 @@ it('checks the schedule of the current car ignoring the rental itself when the p
         ->once()
         ->andReturn(false);
     $this->carQuery->shouldNotReceive('exists');
-    $this->carQuery->shouldNotReceive('isAvailable');
 
     $this->useCase->execute(updateRentalDTO([
         'start_date' => '2026-03-10 08:00:00',
@@ -219,11 +222,6 @@ it('does not update a rental that breaks a business rule', function (
         fn ($test) => $test->carQuery->shouldReceive('exists')->with(TEST_OTHER_CAR_UUID)->andReturn(false),
         ['car_uuid' => TEST_OTHER_CAR_UUID],
         RentalError::CAR_NOT_FOUND,
-    ],
-    'new car is not available' => [
-        fn ($test) => $test->carQuery->shouldReceive('isAvailable')->with(TEST_OTHER_CAR_UUID)->andReturn(false),
-        ['car_uuid' => TEST_OTHER_CAR_UUID],
-        RentalError::CAR_UNAVAILABLE,
     ],
     'new car is already rented in the period' => [
         fn ($test) => $test->repository->shouldReceive('existsOverlapping')->andReturn(true),
