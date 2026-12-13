@@ -7,7 +7,9 @@ namespace App\Core\Rental\Application\UseCases;
 use App\Core\Rental\Application\DTOs\CreateRentalDTO;
 use App\Core\Rental\Domain\Entity\Rental;
 use App\Core\Rental\Domain\Repositories\RentalRepositoryInterface;
+use App\Core\Rental\Domain\ValueObjects\RentalPeriod;
 use App\Core\Shared\Domain\Identity\UuidGeneratorInterface;
+use App\Core\Shared\Domain\ValueObjects\Money;
 use Exception;
 
 readonly class CreateRentalUseCase
@@ -26,9 +28,8 @@ readonly class CreateRentalUseCase
             $this->uuidGenerator->generate(),
             $dto->carUuid,
             $dto->clientUuid,
-            $dto->dayPriceCents,
-            $dto->startDate,
-            $dto->endDate,
+            Money::fromCents($dto->dayPriceCents),
+            RentalPeriod::fromStrings($dto->startDate, $dto->endDate),
             $dto->initialKm,
             $dto->finalKm,
         );

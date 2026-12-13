@@ -8,7 +8,9 @@ use App\Core\Rental\Domain\Entity\Rental as DomainRental;
 use App\Core\Rental\Domain\Entity\RentalCollection;
 use App\Core\Rental\Domain\Entity\RentalFilter;
 use App\Core\Rental\Domain\Repositories\RentalRepositoryInterface;
+use App\Core\Rental\Domain\ValueObjects\RentalPeriod;
 use App\Core\Shared\Application\Pagination\PaginatedResult;
+use App\Core\Shared\Domain\ValueObjects\Money;
 use App\Core\Shared\Infra\Adapters\LaravelPaginatorAdapter;
 use App\Models\Rental as EloquentRental;
 
@@ -20,9 +22,9 @@ class EloquentRentalRepository implements RentalRepositoryInterface
             'uuid' => $rental->uuid,
             'car_uuid' => $rental->carUuid,
             'client_uuid' => $rental->clientUuid,
-            'day_price_cents' => $rental->dayPriceCents,
-            'start_date' => $rental->startDate,
-            'end_date' => $rental->endDate,
+            'day_price_cents' => $rental->dayPrice->cents,
+            'start_date' => $rental->period->startDate(),
+            'end_date' => $rental->period->endDate(),
             'initial_km' => $rental->initialKm,
             'final_km' => $rental->finalKm,
         ]);
@@ -49,9 +51,9 @@ class EloquentRentalRepository implements RentalRepositoryInterface
         $model->update([
             'car_uuid' => $rental->carUuid,
             'client_uuid' => $rental->clientUuid,
-            'day_price_cents' => $rental->dayPriceCents,
-            'start_date' => $rental->startDate,
-            'end_date' => $rental->endDate,
+            'day_price_cents' => $rental->dayPrice->cents,
+            'start_date' => $rental->period->startDate(),
+            'end_date' => $rental->period->endDate(),
             'initial_km' => $rental->initialKm,
             'final_km' => $rental->finalKm,
         ]);
@@ -84,9 +86,11 @@ class EloquentRentalRepository implements RentalRepositoryInterface
         return DomainRental::restore(
             $model->car_uuid,
             $model->client_uuid,
-            $model->day_price_cents,
-            $model->start_date->format('Y-m-d H:i:s'),
-            $model->end_date->format('Y-m-d H:i:s'),
+            Money::fromCents($model->day_price_cents),
+            RentalPeriod::fromStrings(
+                $model->start_date->format('Y-m-d H:i:s'),
+                $model->end_date->format('Y-m-d H:i:s'),
+            ),
             $model->initial_km,
             $model->final_km,
             $model->uuid,

@@ -107,3 +107,45 @@ it('returns 401 when creating a rental without authentication', function () {
     ]);
     $response->assertStatus(401);
 });
+
+it('returns the total charging every started day of the period', function (string $endDate, int $expectedTotalCents) {
+    authenticateApi();
+
+    $response = $this->postJson('/api/rentals', [
+        'client_uuid' => Client::factory()->create()->uuid,
+        'car_uuid' => Car::factory()->create()->uuid,
+        'start_date' => '2026-03-09 10:00:00',
+        'end_date' => $endDate,
+        'day_price_cents' => 5000,
+        'initial_km' => 1000,
+        'final_km' => 1500,
+    ]);
+
+    $response->assertStatus(201)
+        ->assertJsonPath('data.totalPriceCents', $expectedTotalCents);
+})->with([
+    'two days and one hour' => ['2026-03-11 11:00:00', 15000],
+    'same start and end' => ['2026-03-09 10:00:00', 5000],
+    'ten exact days' => ['2026-03-19 10:00:00', 50000],
+]);
+
+it('rejects a negative day price with a domain error', function () {
+    authenticateApi();
+
+    $response = $this->postJson('/api/rentals', [
+        'client_uuid' => Client::factory()->create()->uuid,
+        'car_uuid' => Car::factory()->create()->uuid,
+        'start_date' => '2026-03-09 10:00:00',
+        'end_date' => '2026-03-10 10:00:00',
+        'day_price_cents' => -1,
+        'initial_km' => 1000,
+        'final_km' => 1500,
+    ]);
+
+    $response->assertStatus(409)
+        ->assertJsonPath('domain', 'shared')
+        ->assertJsonPath('code', 'NEGATIVE_MONEY')
+        ->assertJsonPath('app_code', 1002);
+
+    $this->assertDatabaseCount('rentals', 0);
+});

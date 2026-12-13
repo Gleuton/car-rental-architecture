@@ -7,26 +7,32 @@ namespace App\Http\Resources;
 use App\Core\Rental\Domain\Entity\Rental;
 use App\Core\Rental\Domain\Entity\RentalCollection;
 use App\Core\Shared\Application\Pagination\PaginatedResult;
+use App\Core\Shared\Domain\Exceptions\SharedDomainException;
 
 class RentalResource
 {
+    /**
+     * @throws SharedDomainException
+     */
     public static function toArray(Rental $rental): array
     {
         return [
             'uuid' => $rental->uuid,
             'carUuid' => $rental->carUuid,
             'clientUuid' => $rental->clientUuid,
-            'dayPriceCents' => $rental->dayPriceCents,
-            'startDate' => $rental->startDate,
-            'endDate' => $rental->endDate,
+            'dayPriceCents' => $rental->dayPrice->cents,
+            'startDate' => $rental->period->startDate(),
+            'endDate' => $rental->period->endDate(),
             'initialKm' => $rental->initialKm,
             'finalKm' => $rental->finalKm,
-            'totalPrice' => $rental->totalPrice,
+            'totalPriceCents' => $rental->totalPrice()->cents,
         ];
     }
 
     /**
      * @param PaginatedResult<RentalCollection> $rentals
+     *
+     * @throws SharedDomainException
      */
     public static function PaginatedToArray(PaginatedResult $rentals): array
     {

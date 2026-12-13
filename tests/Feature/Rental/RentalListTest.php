@@ -28,7 +28,7 @@ it('can list all rentals returning with price calculated', function () {
         ->assertJsonCount(2, 'data')
         ->assertJsonStructure([
             'data' => [
-                '*' => ['uuid', 'carUuid', 'clientUuid', 'dayPriceCents', 'startDate', 'endDate', 'totalPrice', 'initialKm', 'finalKm'],
+                '*' => ['uuid', 'carUuid', 'clientUuid', 'dayPriceCents', 'startDate', 'endDate', 'totalPriceCents', 'initialKm', 'finalKm'],
             ],
             'meta' => [
                 'current_page',
@@ -40,8 +40,9 @@ it('can list all rentals returning with price calculated', function () {
 
     expect($response->json('data.0.uuid'))->not->toBeNull();
 
-    $response->assertJsonPath('data.0.totalPrice', 200);
-    $response->assertJsonPath('data.1.totalPrice', 100);
+    $response->assertJsonPath('data.0.totalPriceCents', 20000);
+    $response->assertJsonPath('data.1.totalPriceCents', 10000);
+    $response->assertJsonMissingPath('data.0.totalPrice');
     $response->assertJsonMissingPath('data.0.id');
 });
 

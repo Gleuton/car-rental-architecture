@@ -4,14 +4,15 @@ declare(strict_types=1);
 
 use App\Core\Rental\Domain\Entity\Rental;
 use App\Core\Rental\Domain\Entity\RentalCollection;
+use App\Core\Rental\Domain\ValueObjects\RentalPeriod;
+use App\Core\Shared\Domain\ValueObjects\Money;
 
 beforeEach(function () {
     $this->makeRental = static fn (string $uuid): Rental => Rental::restore(
         carUuid: '44444444-4444-4444-8444-444444444444',
         clientUuid: '55555555-5555-4555-8555-555555555555',
-        dayPriceCents: 5000,
-        startDate: '2026-03-09 10:00:00',
-        endDate: '2026-03-19 10:00:00',
+        dayPrice: Money::fromCents(5000),
+        period: RentalPeriod::fromStrings('2026-03-09 10:00:00', '2026-03-19 10:00:00'),
         initialKm: 1000,
         finalKm: 1500,
         uuid: $uuid,
