@@ -65,6 +65,11 @@
         "mutate:unit": [
             "@php ./vendor/bin/pest --mutate --testsuite=Unit --everything --covered-only --min=0"
         ],
+        "ide-helper": [
+            "@php artisan ide-helper:generate",
+            "@php artisan ide-helper:models --nowrite",
+            "@php artisan ide-helper:meta"
+        ],
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
             "@php artisan package:discover --ansi"
