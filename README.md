@@ -16,7 +16,7 @@ O projeto sofre propositalmente de **over-engineering**. Dado o contexto de um C
 
 ## 🛠️ Tecnologias Utilizadas
 
-- **Backend:** Laravel 12 (PHP 8.5+)
+- **Backend:** Laravel 12 (PHP 8.4+; Docker e CI usam 8.5)
 - **Frontend:** Vue.js
 - **Banco de Dados:** PostgreSQL / SQLite (suporte via Docker)
 - **Testes:** Pest PHP
@@ -193,4 +193,9 @@ docker compose -f docker-compose.dev.yml exec locadora-app composer mutate:unit
 Os arquivos do [laravel-ide-helper](https://github.com/barryvdh/laravel-ide-helper) (`_ide_helper.php`, `_ide_helper_models.php` e `.phpstorm.meta.php`) não são versionados. Para gerá-los localmente (o banco precisa estar no ar, por isso dentro do container):
 ```bash
 docker compose -f docker-compose.dev.yml exec locadora-app composer ide-helper
+```
+
+O [Laravel Boost](https://github.com/laravel/boost) também é opcional e não roda mais no `composer update`. A configuração dele (`boost.json`) é de cada desenvolvedor e não é versionada:
+```bash
+docker compose -f docker-compose.dev.yml exec locadora-app php artisan boost:install
 ```
