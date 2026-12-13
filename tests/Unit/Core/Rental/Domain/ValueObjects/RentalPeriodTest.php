@@ -128,3 +128,17 @@ it('compares periods by start and end', function (string $otherStart, string $ot
     'start one second later' => ['2026-01-10 10:00:01', '2026-01-10 12:00:00', false],
     'end one second later' => ['2026-01-10 10:00:00', '2026-01-10 12:00:01', false],
 ]);
+
+it('extends the end until a later moment', function (string $moment, string $expectedEnd) {
+    $period = RentalPeriod::fromStrings('2030-05-20 10:00:00', '2030-05-22 10:00:00');
+
+    $extended = $period->extendedUntil(new DateTimeImmutable($moment));
+
+    expect($extended->startDate())->toBe('2030-05-20 10:00:00')
+        ->and($extended->endDate())->toBe($expectedEnd);
+})->with([
+    'moment before the end keeps the end' => ['2030-05-21 09:00:00 UTC', '2030-05-22 10:00:00'],
+    'moment equal to the end keeps the end' => ['2030-05-22 10:00:00 UTC', '2030-05-22 10:00:00'],
+    'moment one second after the end' => ['2030-05-22 10:00:01 UTC', '2030-05-22 10:00:01'],
+    'moment in another timezone is converted to UTC' => ['2030-05-22 08:00:00 -03:00', '2030-05-22 11:00:00'],
+]);

@@ -58,6 +58,13 @@ final readonly class RentalPeriod
         return new self($this->startAt->sub($expansion), $this->endAt->add($expansion));
     }
 
+    public function extendedUntil(DateTimeImmutable $moment): self
+    {
+        $momentInUtc = $moment->setTimezone(new DateTimeZone('UTC'));
+
+        return new self($this->startAt, max($this->endAt, $momentInUtc));
+    }
+
     public function equals(self $other): bool
     {
         return $this->startAt == $other->startAt && $this->endAt == $other->endAt;
