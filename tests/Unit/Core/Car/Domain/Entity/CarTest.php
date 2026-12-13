@@ -320,3 +320,19 @@ it('validates color when changing color', function () {
 
     $car->changeColor('AB');
 })->throws(CarDomainException::class, 'Color must have at least 3 characters');
+
+it('comes back from a rental available and with the new km', function () {
+    $car = Car::new(Uuid::fromString(TEST_CAR_UUID), TEST_CAR_MODEL_UUID, 'ABC-1234', 'Red', false, 10000);
+
+    $returnedCar = $car->returnFromRental(10350);
+
+    expect($returnedCar->isAvailable())->toBeTrue()
+        ->and($returnedCar->km())->toBe(10350)
+        ->and($returnedCar->uuid)->toBe(TEST_CAR_UUID);
+});
+
+it('does not come back from a rental with less km than it had', function () {
+    $car = Car::new(Uuid::fromString(TEST_CAR_UUID), TEST_CAR_MODEL_UUID, 'ABC-1234', 'Red', false, 10000);
+
+    $car->returnFromRental(9999);
+})->throws(CarDomainException::class, 'Car km cannot decrease');

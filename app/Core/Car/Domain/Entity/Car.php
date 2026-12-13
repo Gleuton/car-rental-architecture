@@ -20,7 +20,7 @@ class Car
         private LicensePlate $licensePlate,
         private Color $color,
         private bool $available,
-        private readonly Mileage $km
+        private Mileage $km
     ) {}
 
     /**
@@ -97,6 +97,16 @@ class Car
         $this->available = false;
 
         return $this;
+    }
+
+    /**
+     * @throws CarDomainException
+     */
+    public function returnFromRental(int $km): self
+    {
+        $this->km = $this->km->advanceTo($km);
+
+        return $this->markAsAvailable();
     }
 
     public function licensePlate(): string

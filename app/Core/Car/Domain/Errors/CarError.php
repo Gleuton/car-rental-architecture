@@ -16,6 +16,7 @@ enum CarError: int
     case NOT_FOUND = 6008;
     case ALREADY_EXISTS = 6009;
     case MODEL_NOT_FOUND = 6010;
+    case KM_CANNOT_DECREASE = 6011;
 
     public function message(): string
     {
@@ -30,6 +31,7 @@ enum CarError: int
             self::NOT_FOUND => 'Car not found',
             self::ALREADY_EXISTS => 'Car with this license plate already exists',
             self::MODEL_NOT_FOUND => 'Car model not found',
+            self::KM_CANNOT_DECREASE => 'Car km cannot decrease',
         };
     }
 }
