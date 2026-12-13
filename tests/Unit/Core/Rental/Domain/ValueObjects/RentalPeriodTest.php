@@ -118,3 +118,13 @@ it('rejects a negative expansion', function () {
 
     $period->expandedBy(-1);
 })->throws(InvalidArgumentException::class);
+
+it('compares periods by start and end', function (string $otherStart, string $otherEnd, bool $expectedEquality) {
+    $period = RentalPeriod::fromStrings('2026-01-10 10:00:00', '2026-01-10 12:00:00');
+
+    expect($period->equals(RentalPeriod::fromStrings($otherStart, $otherEnd)))->toBe($expectedEquality);
+})->with([
+    'same start and end' => ['2026-01-10 10:00:00', '2026-01-10 12:00:00', true],
+    'start one second later' => ['2026-01-10 10:00:01', '2026-01-10 12:00:00', false],
+    'end one second later' => ['2026-01-10 10:00:00', '2026-01-10 12:00:01', false],
+]);

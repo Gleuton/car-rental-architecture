@@ -58,6 +58,11 @@ final readonly class RentalPeriod
         return new self($this->startAt->sub($expansion), $this->endAt->add($expansion));
     }
 
+    public function equals(self $other): bool
+    {
+        return $this->startAt == $other->startAt && $this->endAt == $other->endAt;
+    }
+
     public function startDate(): string
     {
         return $this->startAt->format(self::DATE_FORMAT);
