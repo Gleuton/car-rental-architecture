@@ -7,7 +7,12 @@ use App\Core\Rental\Application\UseCases\CreateRentalUseCase;
 use App\Core\Rental\Domain\Entity\Rental;
 use App\Core\Rental\Domain\Errors\RentalError;
 use App\Core\Rental\Domain\Exceptions\RentalDomainException;
+use App\Core\Rental\Domain\Queries\CarAvailabilityQueryInterface;
+use App\Core\Rental\Domain\Queries\ClientExistsQueryInterface;
 use App\Core\Rental\Domain\Repositories\RentalRepositoryInterface;
+use App\Core\Rental\Domain\Roles\CarIsAvailableRole;
+use App\Core\Rental\Domain\Roles\ExistsCarRole;
+use App\Core\Rental\Domain\Roles\ExistsClientRole;
 use App\Core\Rental\Domain\ValueObjects\RentalPeriod;
 use App\Core\Shared\Domain\Errors\SharedError;
 use App\Core\Shared\Domain\Exceptions\SharedDomainException;
@@ -26,7 +31,19 @@ beforeEach(function () {
     $this->uuidGenerator->shouldReceive('generate')
         ->andReturn(Uuid::fromString(TEST_CREATED_RENTAL_UUID));
 
-    $this->useCase = new CreateRentalUseCase($this->repository, $this->uuidGenerator);
+    $this->carQuery = Mockery::mock(CarAvailabilityQueryInterface::class);
+    $this->carQuery->shouldReceive('exists')->with(TEST_RENTAL_CAR_UUID)->andReturn(true)->byDefault();
+    $this->carQuery->shouldReceive('isAvailable')->with(TEST_RENTAL_CAR_UUID)->andReturn(true)->byDefault();
+    $this->clientQuery = Mockery::mock(ClientExistsQueryInterface::class);
+    $this->clientQuery->shouldReceive('exists')->with(TEST_RENTAL_CLIENT_UUID)->andReturn(true)->byDefault();
+
+    $this->useCase = new CreateRentalUseCase(
+        $this->repository,
+        $this->uuidGenerator,
+        new ExistsClientRole($this->clientQuery),
+        new ExistsCarRole($this->carQuery),
+        new CarIsAvailableRole($this->carQuery),
+    );
 });
 
 /**
@@ -102,3 +119,45 @@ it('does not save the rental when the day price is negative', function () {
     SharedDomainException::class,
     SharedError::NEGATIVE_MONEY->message(),
 );
+
+it('does not save the rental when the client does not exist', function () {
+    $this->clientQuery->shouldReceive('exists')->with(TEST_RENTAL_CLIENT_UUID)->andReturn(false);
+    $this->repository->shouldNotReceive('save');
+
+    $this->useCase->execute(createRentalDTO());
+})->throws(
+    RentalDomainException::class,
+    RentalError::CLIENT_NOT_FOUND->message(),
+    RentalError::CLIENT_NOT_FOUND->value,
+);
+
+it('does not save the rental when the car does not exist', function () {
+    $this->carQuery->shouldReceive('exists')->with(TEST_RENTAL_CAR_UUID)->andReturn(false);
+    $this->carQuery->shouldReceive('isAvailable')->with(TEST_RENTAL_CAR_UUID)->andReturn(false);
+    $this->repository->shouldNotReceive('save');
+
+    $this->useCase->execute(createRentalDTO());
+})->throws(
+    RentalDomainException::class,
+    RentalError::CAR_NOT_FOUND->message(),
+    RentalError::CAR_NOT_FOUND->value,
+);
+
+it('does not save the rental when the car is not available', function () {
+    $this->carQuery->shouldReceive('isAvailable')->with(TEST_RENTAL_CAR_UUID)->andReturn(false);
+    $this->repository->shouldNotReceive('save');
+
+    $this->useCase->execute(createRentalDTO());
+})->throws(
+    RentalDomainException::class,
+    RentalError::CAR_UNAVAILABLE->message(),
+    RentalError::CAR_UNAVAILABLE->value,
+);
+
+it('does not query car and client when the rental data is invalid', function () {
+    $this->clientQuery->shouldNotReceive('exists');
+    $this->carQuery->shouldNotReceive('exists');
+    $this->carQuery->shouldNotReceive('isAvailable');
+
+    $this->useCase->execute(createRentalDTO(['end_date' => '2026-03-01 10:00:00']));
+})->throws(RentalDomainException::class, RentalError::INVALID_DATE_INTERVAL->message());
