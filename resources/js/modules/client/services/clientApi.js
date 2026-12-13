@@ -4,11 +4,12 @@ export function createClient(payload) {
     return httpClient.post('/api/clients', payload);
 }
 
-export function listClients({page = 1, search = ''} = {}) {
+export function listClients({page = 1, search = '', perPage} = {}) {
     return httpClient.get('/api/clients', {
         params: {
             page,
             search,
+            per_page: perPage,
         },
     });
 }
