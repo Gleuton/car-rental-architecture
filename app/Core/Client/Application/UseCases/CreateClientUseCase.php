@@ -8,6 +8,7 @@ use App\Core\Client\Application\DTOs\CreateClientDTO;
 use App\Core\Client\Domain\Entity\Client;
 use App\Core\Client\Domain\Exceptions\ClientDomainException;
 use App\Core\Client\Domain\Repositories\ClientRepositoryInterface;
+use App\Core\Client\Domain\ValueObjects\ClientName;
 use App\Core\Shared\Domain\Identity\UuidGeneratorInterface;
 
 readonly class CreateClientUseCase
@@ -22,7 +23,10 @@ readonly class CreateClientUseCase
      */
     public function execute(CreateClientDTO $dto): Client
     {
-        $client = Client::new($this->uuidGenerator->generate(), $dto->name);
+        $client = Client::new(
+            $this->uuidGenerator->generate(),
+            ClientName::fromString($dto->name),
+        );
 
         return $this->repository->save($client);
     }

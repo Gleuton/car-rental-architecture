@@ -7,7 +7,9 @@ namespace App\Core\Client\Infra\Persistence;
 use App\Core\Client\Domain\Entity\Client as DomainClient;
 use App\Core\Client\Domain\Entity\ClientCollection;
 use App\Core\Client\Domain\Entity\ClientFilter;
+use App\Core\Client\Domain\Exceptions\ClientDomainException;
 use App\Core\Client\Domain\Repositories\ClientRepositoryInterface;
+use App\Core\Client\Domain\ValueObjects\ClientName;
 use App\Core\Shared\Application\Pagination\PaginatedResult;
 use App\Core\Shared\Infra\Adapters\LaravelPaginatorAdapter;
 use App\Models\Client as EloquentClient;
@@ -18,7 +20,7 @@ class EloquentClientRepository implements ClientRepositoryInterface
     {
         $model = EloquentClient::create([
             'uuid' => $client->uuid,
-            'name' => $client->name,
+            'name' => $client->name->value,
         ]);
 
         return $this->toDomainClient($model);
@@ -56,7 +58,7 @@ class EloquentClientRepository implements ClientRepositoryInterface
         $model = EloquentClient::query()->where('uuid', $client->uuid)->firstOrFail();
 
         $model->update([
-            'name' => $client->name,
+            'name' => $client->name->value,
         ]);
 
         return $this->toDomainClient($model);
@@ -68,10 +70,13 @@ class EloquentClientRepository implements ClientRepositoryInterface
         $model->delete();
     }
 
+    /**
+     * @throws ClientDomainException
+     */
     private function toDomainClient(EloquentClient $model): DomainClient
     {
         return DomainClient::restore(
-            $model->name,
+            ClientName::fromString($model->name),
             $model->uuid,
         );
     }

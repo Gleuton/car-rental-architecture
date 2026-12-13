@@ -8,6 +8,7 @@ use App\Core\Client\Application\DTOs\UpdateClientDTO;
 use App\Core\Client\Domain\Entity\Client;
 use App\Core\Client\Domain\Exceptions\ClientDomainException;
 use App\Core\Client\Domain\Repositories\ClientRepositoryInterface;
+use App\Core\Client\Domain\ValueObjects\ClientName;
 
 readonly class UpdateClientUseCase
 {
@@ -21,8 +22,20 @@ readonly class UpdateClientUseCase
     public function execute(UpdateClientDTO $dto): Client
     {
         $client = $this->repository->findByUuid($dto->uuid);
-        $updatedClient = $client->update($dto->name);
+        $updatedClient = $client->update($this->resolveName($dto));
 
         return $this->repository->update($updatedClient);
+    }
+
+    /**
+     * @throws ClientDomainException
+     */
+    private function resolveName(UpdateClientDTO $dto): ?ClientName
+    {
+        if ($dto->name === null) {
+            return null;
+        }
+
+        return ClientName::fromString($dto->name);
     }
 }

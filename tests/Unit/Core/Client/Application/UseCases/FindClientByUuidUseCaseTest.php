@@ -6,6 +6,7 @@ use App\Core\Client\Application\DTOs\ClientUuidDTO;
 use App\Core\Client\Application\UseCases\FindClientByUuidUseCase;
 use App\Core\Client\Domain\Entity\Client;
 use App\Core\Client\Domain\Repositories\ClientRepositoryInterface;
+use App\Core\Client\Domain\ValueObjects\ClientName;
 use Illuminate\Support\Str;
 
 it('finds a client by UUID successfully', function () {
@@ -14,7 +15,7 @@ it('finds a client by UUID successfully', function () {
 
     $repository = Mockery::mock(ClientRepositoryInterface::class);
 
-    $expectedClient = Client::restore('John Doe', $uuid);
+    $expectedClient = Client::restore(ClientName::fromString('John Doe'), $uuid);
     $repository->shouldReceive('findByUuid')
         ->with($uuid)
         ->once()

@@ -7,6 +7,7 @@ use App\Core\Client\Application\UseCases\CreateClientUseCase;
 use App\Core\Client\Domain\Entity\Client;
 use App\Core\Client\Domain\Exceptions\ClientDomainException;
 use App\Core\Client\Domain\Repositories\ClientRepositoryInterface;
+use App\Core\Client\Domain\ValueObjects\ClientName;
 use App\Core\Shared\Domain\Identity\UuidGeneratorInterface;
 use App\Core\Shared\Domain\ValueObjects\Uuid;
 use App\Http\Requests\Client\StoreClientRequest;
@@ -33,11 +34,11 @@ it('creates a client with a generated uuid', function () {
         ->once()
         ->andReturn(Uuid::fromString($this->generatedUuid));
 
-    $expectedClient = Client::restore('John Doe', $this->generatedUuid);
+    $expectedClient = Client::restore(ClientName::fromString('John Doe'), $this->generatedUuid);
 
     $this->repository->shouldReceive('save')
         ->once()
-        ->with(Mockery::on(fn (Client $client) => $client->name === 'John Doe'
+        ->with(Mockery::on(fn (Client $client) => $client->name->value === 'John Doe'
             && $client->uuid === $this->generatedUuid))
         ->andReturn($expectedClient);
 

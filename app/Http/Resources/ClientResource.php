@@ -12,7 +12,7 @@ class ClientResource
     {
         return [
             'uuid' => $client->uuid,
-            'name' => $client->name,
+            'name' => $client->name->value,
         ];
     }
 }

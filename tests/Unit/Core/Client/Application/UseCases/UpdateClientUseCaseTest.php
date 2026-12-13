@@ -6,6 +6,7 @@ use App\Core\Client\Application\DTOs\UpdateClientDTO;
 use App\Core\Client\Application\UseCases\UpdateClientUseCase;
 use App\Core\Client\Domain\Entity\Client;
 use App\Core\Client\Domain\Repositories\ClientRepositoryInterface;
+use App\Core\Client\Domain\ValueObjects\ClientName;
 use App\Http\Requests\Client\UpdateClientRequest;
 use Illuminate\Support\Str;
 
@@ -18,8 +19,8 @@ it('updates a client name successfully', function () {
     $dto = UpdateClientDTO::fromRequest($request, $uuid);
 
     $repository = Mockery::mock(ClientRepositoryInterface::class);
-    $existingClient = Client::restore('John Doe', $uuid);
-    $updatedClient = Client::restore('John Updated', $uuid);
+    $existingClient = Client::restore(ClientName::fromString('John Doe'), $uuid);
+    $updatedClient = Client::restore(ClientName::fromString('John Updated'), $uuid);
 
     $repository->shouldReceive('findByUuid')
         ->with($uuid)
@@ -28,7 +29,7 @@ it('updates a client name successfully', function () {
 
     $repository->shouldReceive('update')
         ->with(Mockery::on(static function (Client $client) {
-            return $client->name === 'John Updated';
+            return $client->name->value === 'John Updated';
         }))
         ->once()
         ->andReturn($updatedClient);
@@ -36,7 +37,7 @@ it('updates a client name successfully', function () {
     $useCase = new UpdateClientUseCase($repository);
     $result = $useCase->execute($dto);
 
-    expect($result->name)->toBe('John Updated')
+    expect($result->name->value)->toBe('John Updated')
         ->and($result->uuid)->toBe($uuid);
 });
 
