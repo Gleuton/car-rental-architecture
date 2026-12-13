@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Core\Rental\Domain\Entity;
+namespace App\Core\Rental\Domain\Filters;
 
 use App\Core\Rental\Domain\Enums\RentalStatus;
 

@@ -7,7 +7,7 @@ namespace App\Core\Car\Infra\Persistence;
 use App\Core\Car\Domain\Collection\BrandCollection;
 use App\Core\Car\Domain\Entity\Brand as DomainBrand;
 use App\Core\Car\Domain\Exceptions\BrandDomainException;
-use App\Core\Car\Domain\Queries\BrandQueryFilter;
+use App\Core\Car\Domain\Filters\BrandFilter;
 use App\Core\Car\Domain\Repositories\BrandRepositoryInterface;
 use App\Core\Shared\Application\Pagination\PaginatedResult;
 use App\Core\Shared\Domain\Exceptions\SharedDomainException;
@@ -27,7 +27,7 @@ class EloquentBrandRepository implements BrandRepositoryInterface
     /**
      * @return PaginatedResult<BrandCollection>
      */
-    public function findByFilters(BrandQueryFilter $filters): PaginatedResult
+    public function findByFilters(BrandFilter $filters): PaginatedResult
     {
         $paginator = EloquentBrand::query()
             ->when(

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Core\Client\Application\UseCases;
 
 use App\Core\Client\Application\DTOs\FilterClientDTO;
-use App\Core\Client\Domain\Entity\ClientCollection;
-use App\Core\Client\Domain\Entity\ClientFilter;
+use App\Core\Client\Domain\Collection\ClientCollection;
+use App\Core\Client\Domain\Filters\ClientFilter;
 use App\Core\Client\Domain\Repositories\ClientRepositoryInterface;
 use App\Core\Shared\Application\Pagination\PaginatedResult;
 

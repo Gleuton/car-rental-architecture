@@ -7,7 +7,7 @@ namespace App\Core\Car\Infra\Persistence;
 use App\Core\Car\Domain\Collection\CarCollection;
 use App\Core\Car\Domain\Entity\Car;
 use App\Core\Car\Domain\Exceptions\CarDomainException;
-use App\Core\Car\Domain\Queries\CarQueryFilter;
+use App\Core\Car\Domain\Filters\CarFilter;
 use App\Core\Car\Domain\Repositories\CarRepositoryInterface;
 use App\Core\Shared\Application\Pagination\PaginatedResult;
 use App\Core\Shared\Infra\Adapters\LaravelPaginatorAdapter;
@@ -53,7 +53,7 @@ class EloquentCarRepository implements CarRepositoryInterface
     /**
      * @return PaginatedResult<CarCollection>
      */
-    public function listCars(CarQueryFilter $filter): PaginatedResult
+    public function listCars(CarFilter $filter): PaginatedResult
     {
         $query = EloquentCar::query()->with('carModel.brand');
 

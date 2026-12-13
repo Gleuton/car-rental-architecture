@@ -2,42 +2,43 @@
 
 declare(strict_types=1);
 
-namespace App\Core\Client\Domain\Entity;
+namespace App\Core\Rental\Domain\Collection;
 
+use App\Core\Rental\Domain\Entity\Rental;
 use App\Core\Shared\Domain\Collection\DomainCollectionInterface;
 use ArrayIterator;
 use InvalidArgumentException;
 use JsonSerializable;
 
 /**
- * @implements DomainCollectionInterface<Client>
+ * @implements DomainCollectionInterface<Rental>
  */
-final class ClientCollection implements DomainCollectionInterface, JsonSerializable
+final class RentalCollection implements DomainCollectionInterface, JsonSerializable
 {
-    /** @var list<Client> */
+    /** @var list<Rental> */
     private array $items = [];
 
     /**
-     * @param list<Client> $items
+     * @param list<Rental> $items
      */
     public function __construct(array $items = [])
     {
         foreach ($items as $item) {
-            $this->validateClient($item);
+            $this->validateRental($item);
             $this->items[] = $item;
         }
     }
 
     public function add(mixed $item): self
     {
-        $this->validateClient($item);
+        $this->validateRental($item);
         $this->items[] = $item;
 
         return $this;
     }
 
     /**
-     * @return list<Client>
+     * @return list<Rental>
      */
     public function all(): array
     {
@@ -54,26 +55,25 @@ final class ClientCollection implements DomainCollectionInterface, JsonSerializa
         return count($this->items);
     }
 
-    /**
-     * @return ArrayIterator<int, Client>
-     */
-    public function getIterator(): ArrayIterator
+    public function getIterator(): \Traversable
     {
         return new ArrayIterator($this->items);
     }
 
     /**
-     * @return list<Client>
+     * @return list<Rental>
      */
     public function jsonSerialize(): array
     {
         return $this->items;
     }
 
-    private function validateClient(mixed $item): void
+    private function validateRental(mixed $rental): void
     {
-        if (! $item instanceof Client) {
-            throw new InvalidArgumentException('Invalid client');
+        if (! $rental instanceof Rental) {
+            throw new InvalidArgumentException(
+                sprintf('A RentalCollection so aceita instancias de %s.', Rental::class)
+            );
         }
     }
 }

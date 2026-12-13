@@ -6,7 +6,7 @@ namespace App\Core\Car\Domain\Repositories;
 
 use App\Core\Car\Domain\Collection\CarModelCollection;
 use App\Core\Car\Domain\Entity\CarModel;
-use App\Core\Car\Domain\Queries\CarModelQueryFilter;
+use App\Core\Car\Domain\Filters\CarModelFilter;
 use App\Core\Shared\Application\Pagination\PaginatedResult;
 
 interface CarModelRepositoryInterface
@@ -18,7 +18,7 @@ interface CarModelRepositoryInterface
     /**
      * @return PaginatedResult<CarModelCollection>
      */
-    public function findByFilters(CarModelQueryFilter $filters): PaginatedResult;
+    public function findByFilters(CarModelFilter $filters): PaginatedResult;
 
     public function findByBrandUuid(string $brandUuid): CarModelCollection;
 

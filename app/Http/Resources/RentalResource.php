@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Resources;
 
+use App\Core\Rental\Domain\Collection\RentalCollection;
 use App\Core\Rental\Domain\Entity\Rental;
-use App\Core\Rental\Domain\Entity\RentalCollection;
 use App\Core\Shared\Application\Pagination\PaginatedResult;
 use App\Core\Shared\Domain\Exceptions\SharedDomainException;
 

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Core\Rental\Infra\Persistence;
 
+use App\Core\Rental\Domain\Collection\RentalCollection;
 use App\Core\Rental\Domain\Entity\Rental as DomainRental;
-use App\Core\Rental\Domain\Entity\RentalCollection;
-use App\Core\Rental\Domain\Entity\RentalFilter;
 use App\Core\Rental\Domain\Enums\RentalStatus;
 use App\Core\Rental\Domain\Exceptions\RentalDomainException;
+use App\Core\Rental\Domain\Filters\RentalFilter;
 use App\Core\Rental\Domain\Repositories\RentalRepositoryInterface;
 use App\Core\Rental\Domain\ValueObjects\DropOff;
 use App\Core\Rental\Domain\ValueObjects\PickUp;

@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Core\Rental\Domain\Collection\RentalCollection;
 use App\Core\Rental\Domain\Entity\Rental;
-use App\Core\Rental\Domain\Entity\RentalCollection;
 use App\Core\Rental\Domain\Enums\RentalStatus;
 use App\Core\Rental\Domain\ValueObjects\RentalPeriod;
 use App\Core\Shared\Domain\ValueObjects\Money;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use App\Core\Car\Application\DTOs\ListCarDTO;
 use App\Core\Car\Application\UseCases\ListCarUseCase;
-use App\Core\Car\Domain\Queries\CarQueryFilter;
+use App\Core\Car\Domain\Filters\CarFilter;
 use App\Core\Car\Domain\Repositories\CarRepositoryInterface;
 use App\Core\Shared\Application\Pagination\PaginatedResult;
 use App\Http\Requests\Car\IndexCarRequest;
@@ -30,7 +30,7 @@ it('lists cars successfully', function () {
 
     $repository->shouldReceive('listCars')
         ->once()
-        ->with(Mockery::on(static function (CarQueryFilter $filter) {
+        ->with(Mockery::on(static function (CarFilter $filter) {
             return $filter->licensePlate === 'ABC-1234' &&
                    $filter->orderBy === 'license_plate' &&
                    $filter->direction === 'asc' &&
@@ -71,7 +71,7 @@ it('lists cars successfully with page', function () {
 
     $repository->shouldReceive('listCars')
         ->once()
-        ->with(Mockery::on(static function (CarQueryFilter $filter) {
+        ->with(Mockery::on(static function (CarFilter $filter) {
             return $filter->licensePlate === null &&
                    $filter->orderBy === 'created_at' &&
                    $filter->direction === 'desc' &&

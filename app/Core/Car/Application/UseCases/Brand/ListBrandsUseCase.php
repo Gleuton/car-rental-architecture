@@ -6,7 +6,7 @@ namespace App\Core\Car\Application\UseCases\Brand;
 
 use App\Core\Car\Application\DTOs\Brand\FilterBrandDTO;
 use App\Core\Car\Domain\Collection\BrandCollection;
-use App\Core\Car\Domain\Queries\BrandQueryFilter;
+use App\Core\Car\Domain\Filters\BrandFilter;
 use App\Core\Car\Domain\Repositories\BrandRepositoryInterface;
 use App\Core\Shared\Application\Pagination\PaginatedResult;
 
@@ -21,7 +21,7 @@ readonly class ListBrandsUseCase
      */
     public function execute(FilterBrandDTO $filters): PaginatedResult
     {
-        $brandQueryFilter = BrandQueryFilter::create(
+        $brandFilter = BrandFilter::create(
             $filters->search,
             $filters->orderBy,
             $filters->direction,
@@ -29,6 +29,6 @@ readonly class ListBrandsUseCase
             $filters->page
         );
 
-        return $this->repository->findByFilters($brandQueryFilter);
+        return $this->repository->findByFilters($brandFilter);
     }
 }

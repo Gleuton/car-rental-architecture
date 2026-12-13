@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Core\Car\Domain\Queries;
+namespace App\Core\Car\Domain\Filters;
 
-readonly class CarModelQueryFilter
+readonly class CarModelFilter
 {
     private function __construct(
         public ?string $search,

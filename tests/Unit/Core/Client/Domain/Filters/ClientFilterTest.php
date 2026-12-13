@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Core\Client\Domain\Entity\ClientFilter;
+use App\Core\Client\Domain\Filters\ClientFilter;
 
 it('extracts the cpf digits from the search term', function (?string $search, ?string $expectedCpfDigits) {
     $filter = ClientFilter::create($search, 'name', 'asc', 15, 1);

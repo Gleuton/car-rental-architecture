@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 use App\Core\Rental\Application\DTOs\FilterRentalDTO;
 use App\Core\Rental\Application\UseCases\ListRentalsUseCase;
-use App\Core\Rental\Domain\Entity\RentalCollection;
-use App\Core\Rental\Domain\Entity\RentalFilter;
+use App\Core\Rental\Domain\Collection\RentalCollection;
 use App\Core\Rental\Domain\Enums\RentalStatus;
+use App\Core\Rental\Domain\Filters\RentalFilter;
 use App\Core\Rental\Domain\Repositories\RentalRepositoryInterface;
 use App\Core\Shared\Application\Pagination\PaginatedResult;
 use App\Http\Requests\Rental\IndexRentalRequest;

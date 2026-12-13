@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Core\Client\Infra\Persistence;
 
+use App\Core\Client\Domain\Collection\ClientCollection;
 use App\Core\Client\Domain\Entity\Client as DomainClient;
-use App\Core\Client\Domain\Entity\ClientCollection;
-use App\Core\Client\Domain\Entity\ClientFilter;
 use App\Core\Client\Domain\Exceptions\ClientDomainException;
+use App\Core\Client\Domain\Filters\ClientFilter;
 use App\Core\Client\Domain\Repositories\ClientRepositoryInterface;
 use App\Core\Client\Domain\ValueObjects\ClientName;
 use App\Core\Client\Domain\ValueObjects\Cpf;

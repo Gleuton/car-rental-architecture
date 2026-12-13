@@ -2,9 +2,11 @@
 
 declare(strict_types=1);
 
-namespace App\Core\Car\Domain\Queries;
+namespace App\Core\Client\Domain\Filters;
 
-readonly class BrandQueryFilter
+use App\Core\Client\Domain\ValueObjects\Digits;
+
+readonly class ClientFilter
 {
     private function __construct(
         public ?string $search,
@@ -17,5 +19,16 @@ readonly class BrandQueryFilter
     public static function create(?string $search, string $orderBy, string $direction, int $perPage, int $page): self
     {
         return new self($search, $orderBy, $direction, $perPage, $page);
+    }
+
+    public function cpfDigits(): ?string
+    {
+        $digits = Digits::extract((string) $this->search);
+
+        if ($digits === '') {
+            return null;
+        }
+
+        return $digits;
     }
 }

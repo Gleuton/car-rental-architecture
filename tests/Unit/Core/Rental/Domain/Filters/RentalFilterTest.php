@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use App\Core\Rental\Domain\Entity\RentalFilter;
 use App\Core\Rental\Domain\Enums\RentalStatus;
+use App\Core\Rental\Domain\Filters\RentalFilter;
 
 it('creates a filter keeping every criterion in its own field', function () {
     $filter = RentalFilter::create(
