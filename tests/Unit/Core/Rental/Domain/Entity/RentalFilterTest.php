@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Core\Rental\Domain\Entity\RentalFilter;
+use App\Core\Rental\Domain\Enums\RentalStatus;
 
 it('creates a filter keeping every criterion in its own field', function () {
     $filter = RentalFilter::create(
@@ -10,6 +11,7 @@ it('creates a filter keeping every criterion in its own field', function () {
         startDateTo: '2026-01-31',
         endDateFrom: '2026-02-01',
         endDateTo: '2026-02-28',
+        status: RentalStatus::ACTIVE,
         orderBy: 'start_date',
         direction: 'desc',
         perPage: 10,
@@ -20,6 +22,7 @@ it('creates a filter keeping every criterion in its own field', function () {
         ->and($filter->startDateTo)->toBe('2026-01-31')
         ->and($filter->endDateFrom)->toBe('2026-02-01')
         ->and($filter->endDateTo)->toBe('2026-02-28')
+        ->and($filter->status)->toBe(RentalStatus::ACTIVE)
         ->and($filter->orderBy)->toBe('start_date')
         ->and($filter->direction)->toBe('desc')
         ->and($filter->perPage)->toBe(10)
@@ -32,6 +35,7 @@ it('creates a filter without date criteria', function () {
         startDateTo: null,
         endDateFrom: null,
         endDateTo: null,
+        status: null,
         orderBy: 'created_at',
         direction: 'asc',
         perPage: 15,
@@ -42,6 +46,7 @@ it('creates a filter without date criteria', function () {
         ->and($filter->startDateTo)->toBeNull()
         ->and($filter->endDateFrom)->toBeNull()
         ->and($filter->endDateTo)->toBeNull()
+        ->and($filter->status)->toBeNull()
         ->and($filter->orderBy)->toBe('created_at')
         ->and($filter->direction)->toBe('asc')
         ->and($filter->perPage)->toBe(15)

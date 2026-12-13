@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Core\Rental\Domain\Entity;
 
+use App\Core\Rental\Domain\Enums\RentalStatus;
+
 readonly class RentalFilter
 {
     private function __construct(
@@ -11,6 +13,7 @@ readonly class RentalFilter
         public ?string $startDateTo,
         public ?string $endDateFrom,
         public ?string $endDateTo,
+        public ?RentalStatus $status,
         public string $orderBy,
         public string $direction,
         public int $perPage,
@@ -22,6 +25,7 @@ readonly class RentalFilter
         ?string $startDateTo,
         ?string $endDateFrom,
         ?string $endDateTo,
+        ?RentalStatus $status,
         string $orderBy,
         string $direction,
         int $perPage,
@@ -32,6 +36,7 @@ readonly class RentalFilter
             $startDateTo,
             $endDateFrom,
             $endDateTo,
+            $status,
             $orderBy,
             $direction,
             $perPage,

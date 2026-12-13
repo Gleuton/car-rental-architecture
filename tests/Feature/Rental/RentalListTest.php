@@ -105,6 +105,28 @@ it('can paginate rentals', function () {
         ->assertJsonPath('meta.last_page', 4);
 });
 
+it('filters rentals by status', function () {
+    authenticateApi();
+    $activeRental = Rental::factory()->active()->create();
+    Rental::factory()->create();
+    Rental::factory()->canceled()->create();
+
+    $response = $this->getJson('/api/rentals?status=active');
+
+    $response->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.uuid', $activeRental->uuid)
+        ->assertJsonPath('data.0.status', 'active');
+});
+
+it('rejects an unknown status filter', function () {
+    authenticateApi();
+
+    $this->getJson('/api/rentals?status=lost')
+        ->assertStatus(422)
+        ->assertJsonValidationErrors(['status']);
+});
+
 it('validates index filters', function () {
     authenticateApi();
 

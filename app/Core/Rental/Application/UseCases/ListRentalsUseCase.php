@@ -26,6 +26,7 @@ readonly class ListRentalsUseCase
             $filters->startDateTo,
             $filters->endDateFrom,
             $filters->endDateTo,
+            $filters->status,
             $filters->orderBy,
             $filters->direction,
             $filters->perPage,

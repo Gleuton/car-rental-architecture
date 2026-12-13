@@ -6,6 +6,7 @@ use App\Core\Rental\Application\DTOs\FilterRentalDTO;
 use App\Core\Rental\Application\UseCases\ListRentalsUseCase;
 use App\Core\Rental\Domain\Entity\RentalCollection;
 use App\Core\Rental\Domain\Entity\RentalFilter;
+use App\Core\Rental\Domain\Enums\RentalStatus;
 use App\Core\Rental\Domain\Repositories\RentalRepositoryInterface;
 use App\Core\Shared\Application\Pagination\PaginatedResult;
 use App\Http\Requests\Rental\IndexRentalRequest;
@@ -31,6 +32,7 @@ it('maps every filter from the DTO to the domain filter', function () {
         'start_date_to' => '2026-01-31',
         'end_date_from' => '2026-02-01',
         'end_date_to' => '2026-02-28',
+        'status' => 'returned',
         'order_by' => 'start_date',
         'direction' => 'desc',
         'per_page' => '10',
@@ -45,6 +47,7 @@ it('maps every filter from the DTO to the domain filter', function () {
             && $filter->startDateTo === '2026-01-31'
             && $filter->endDateFrom === '2026-02-01'
             && $filter->endDateTo === '2026-02-28'
+            && $filter->status === RentalStatus::RETURNED
             && $filter->orderBy === 'start_date'
             && $filter->direction === 'desc'
             && $filter->perPage === 10
@@ -62,6 +65,7 @@ it('lists rentals without date filters and defaults to the first page', function
         'start_date_to' => null,
         'end_date_from' => null,
         'end_date_to' => null,
+        'status' => null,
         'order_by' => 'created_at',
         'direction' => 'asc',
         'per_page' => '15',
@@ -76,6 +80,7 @@ it('lists rentals without date filters and defaults to the first page', function
             && $filter->startDateTo === null
             && $filter->endDateFrom === null
             && $filter->endDateTo === null
+            && $filter->status === null
             && $filter->orderBy === 'created_at'
             && $filter->direction === 'asc'
             && $filter->perPage === 15
