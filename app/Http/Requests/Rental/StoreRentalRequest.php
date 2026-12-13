@@ -27,11 +27,11 @@ class StoreRentalRequest extends FormRequest
         return [
             'client_uuid' => 'required|uuid',
             'car_uuid' => 'required|uuid',
-            'start_date' => 'required|string',
-            'end_date' => 'required|string',
-            'day_price_cents' => 'required|integer',
-            'initial_km' => 'required|integer',
-            'final_km' => 'required|integer',
+            'start_date' => 'required|date_format:Y-m-d H:i:s',
+            'end_date' => 'required|date_format:Y-m-d H:i:s',
+            'day_price_cents' => 'required|integer|min:0',
+            'initial_km' => 'required|integer|min:0',
+            'final_km' => 'required|integer|min:0',
         ];
     }
 }

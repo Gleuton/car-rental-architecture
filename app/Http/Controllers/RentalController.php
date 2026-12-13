@@ -13,6 +13,8 @@ use App\Core\Rental\Application\UseCases\DeleteRentalUseCase;
 use App\Core\Rental\Application\UseCases\FindRentalByUuidUseCase;
 use App\Core\Rental\Application\UseCases\ListRentalsUseCase;
 use App\Core\Rental\Application\UseCases\UpdateRentalUseCase;
+use App\Core\Rental\Domain\Exceptions\RentalDomainException;
+use App\Core\Shared\Domain\Exceptions\SharedDomainException;
 use App\Http\Requests\Rental\IndexRentalRequest;
 use App\Http\Requests\Rental\StoreRentalRequest;
 use App\Http\Requests\Rental\UpdateRentalRequest;
@@ -31,6 +33,8 @@ class RentalController extends Controller
 
     /**
      * Display a listing of the resource.
+     *
+     * @throws SharedDomainException
      */
     public function index(IndexRentalRequest $request): JsonResponse
     {
@@ -42,6 +46,9 @@ class RentalController extends Controller
 
     /**
      * Store a newly created resource in storage.
+     *
+     * @throws SharedDomainException
+     * @throws RentalDomainException
      */
     public function store(StoreRentalRequest $request): JsonResponse
     {
@@ -53,6 +60,8 @@ class RentalController extends Controller
 
     /**
      * Display the specified resource.
+     *
+     * @throws SharedDomainException
      */
     public function show(string $rental): JsonResponse
     {
@@ -64,6 +73,9 @@ class RentalController extends Controller
 
     /**
      * Update the specified resource in storage.
+     *
+     * @throws SharedDomainException
+     * @throws RentalDomainException
      */
     public function update(UpdateRentalRequest $request, string $rental): JsonResponse
     {

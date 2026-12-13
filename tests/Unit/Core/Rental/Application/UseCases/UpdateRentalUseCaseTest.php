@@ -5,46 +5,81 @@ declare(strict_types=1);
 use App\Core\Rental\Application\DTOs\UpdateRentalDTO;
 use App\Core\Rental\Application\UseCases\UpdateRentalUseCase;
 use App\Core\Rental\Domain\Entity\Rental;
+use App\Core\Rental\Domain\Errors\RentalError;
+use App\Core\Rental\Domain\Exceptions\RentalDomainException;
+use App\Core\Rental\Domain\Queries\CarAvailabilityQueryInterface;
+use App\Core\Rental\Domain\Queries\ClientExistsQueryInterface;
 use App\Core\Rental\Domain\Repositories\RentalRepositoryInterface;
+use App\Core\Rental\Domain\Roles\CarIsAvailableRole;
+use App\Core\Rental\Domain\Roles\ExistsCarRole;
+use App\Core\Rental\Domain\Roles\ExistsClientRole;
+use App\Core\Rental\Domain\Roles\NoOverlappingRentalRole;
 use App\Core\Rental\Domain\ValueObjects\RentalPeriod;
 use App\Core\Shared\Domain\ValueObjects\Money;
 use App\Http\Requests\Rental\UpdateRentalRequest;
-use Illuminate\Support\Str;
 
-it('updates a rental successfully', function () {
-    $uuid = (string) Str::uuid();
-    $request = UpdateRentalRequest::create('/api/rentals/1', 'PUT', [
-        'day_price_cents' => 7000,
-        'start_date' => '2026-03-10 08:00:00',
-        'end_date' => '2026-03-12 08:00:00',
-    ]);
+const TEST_UPDATED_RENTAL_UUID = '77777777-7777-4777-8777-777777777777';
+const TEST_CURRENT_CAR_UUID = '55555555-5555-4555-8555-555555555555';
+const TEST_CURRENT_CLIENT_UUID = '66666666-6666-4666-8666-666666666666';
+const TEST_OTHER_CAR_UUID = '88888888-8888-4888-8888-888888888888';
+const TEST_OTHER_CLIENT_UUID = '99999999-9999-4999-8999-999999999999';
 
-    $dto = UpdateRentalDTO::fromRequest($request, $uuid);
-
-    $existingRental = Rental::restore(
-        (string) Str::uuid(),
-        (string) Str::uuid(),
+beforeEach(function () {
+    $this->existingRental = Rental::restore(
+        TEST_CURRENT_CAR_UUID,
+        TEST_CURRENT_CLIENT_UUID,
         Money::fromCents(5000),
         RentalPeriod::fromStrings('2026-03-01 08:00:00', '2026-03-05 08:00:00'),
         1000,
         1500,
-        $uuid,
+        TEST_UPDATED_RENTAL_UUID,
     );
 
-    $repository = Mockery::mock(RentalRepositoryInterface::class);
-    $repository->shouldReceive('findByUuid')
-        ->with($uuid)
-        ->once()
-        ->andReturn($existingRental);
+    $this->repository = Mockery::mock(RentalRepositoryInterface::class);
+    $this->repository->shouldReceive('findByUuid')
+        ->with(TEST_UPDATED_RENTAL_UUID)
+        ->andReturn($this->existingRental)
+        ->byDefault();
+    $this->repository->shouldReceive('existsOverlapping')->andReturn(false)->byDefault();
+    $this->repository->shouldReceive('update')
+        ->andReturnUsing(static fn (Rental $rental): Rental => $rental)
+        ->byDefault();
 
-    $repository->shouldReceive('update')
-        ->once()
-        ->andReturnUsing(function (Rental $rental): Rental {
-            return $rental;
-        });
+    $this->carQuery = Mockery::mock(CarAvailabilityQueryInterface::class);
+    $this->carQuery->shouldReceive('exists')->andReturn(true)->byDefault();
+    $this->carQuery->shouldReceive('isAvailable')->andReturn(true)->byDefault();
+    $this->clientQuery = Mockery::mock(ClientExistsQueryInterface::class);
+    $this->clientQuery->shouldReceive('exists')->andReturn(true)->byDefault();
 
-    $useCase = new UpdateRentalUseCase($repository);
-    $result = $useCase->execute($dto);
+    $this->useCase = new UpdateRentalUseCase(
+        $this->repository,
+        new ExistsClientRole($this->clientQuery),
+        new ExistsCarRole($this->carQuery),
+        new CarIsAvailableRole($this->carQuery),
+        new NoOverlappingRentalRole($this->repository),
+    );
+});
+
+/**
+ * @param  array<string, int|string>  $changedFields
+ */
+function updateRentalDTO(array $changedFields): UpdateRentalDTO
+{
+    $request = UpdateRentalRequest::create('/api/rentals/'.TEST_UPDATED_RENTAL_UUID, 'PUT', $changedFields);
+
+    return UpdateRentalDTO::fromRequest($request, TEST_UPDATED_RENTAL_UUID);
+}
+
+it('updates a rental successfully', function () {
+    $this->repository->shouldReceive('update')
+        ->once()
+        ->andReturnUsing(static fn (Rental $rental): Rental => $rental);
+
+    $result = $this->useCase->execute(updateRentalDTO([
+        'day_price_cents' => 7000,
+        'start_date' => '2026-03-10 08:00:00',
+        'end_date' => '2026-03-12 08:00:00',
+    ]));
 
     expect($result->dayPrice->cents)->toBe(7000)
         ->and($result->period->startDate())->toBe('2026-03-10 08:00:00')
@@ -52,8 +87,9 @@ it('updates a rental successfully', function () {
         ->and($result->totalPrice()->cents)->toBe(14000)
         ->and($result->initialKm)->toBe(1000)
         ->and($result->finalKm)->toBe(1500)
-        ->and($result->uuid)->toBe($existingRental->uuid)
-        ->and(Str::isUuid($result->uuid))->toBeTrue();
+        ->and($result->carUuid)->toBe(TEST_CURRENT_CAR_UUID)
+        ->and($result->clientUuid)->toBe(TEST_CURRENT_CLIENT_UUID)
+        ->and($result->uuid)->toBe(TEST_UPDATED_RENTAL_UUID);
 });
 
 it('keeps the current values of absent fields and recalculates the total', function (
@@ -63,25 +99,7 @@ it('keeps the current values of absent fields and recalculates the total', funct
     string $expectedEndDate,
     int $expectedTotalCents,
 ) {
-    $uuid = (string) Str::uuid();
-    $request = UpdateRentalRequest::create('/api/rentals/1', 'PUT', $changedFields);
-    $dto = UpdateRentalDTO::fromRequest($request, $uuid);
-
-    $existingRental = Rental::restore(
-        (string) Str::uuid(),
-        (string) Str::uuid(),
-        Money::fromCents(5000),
-        RentalPeriod::fromStrings('2026-03-01 08:00:00', '2026-03-05 08:00:00'),
-        1000,
-        1500,
-        $uuid,
-    );
-
-    $repository = Mockery::mock(RentalRepositoryInterface::class);
-    $repository->shouldReceive('findByUuid')->with($uuid)->once()->andReturn($existingRental);
-    $repository->shouldReceive('update')->once()->andReturnUsing(static fn (Rental $rental): Rental => $rental);
-
-    $result = (new UpdateRentalUseCase($repository))->execute($dto);
+    $result = $this->useCase->execute(updateRentalDTO($changedFields));
 
     expect($result->dayPrice->cents)->toBe($expectedDayPriceCents)
         ->and($result->period->startDate())->toBe($expectedStartDate)
@@ -94,22 +112,127 @@ it('keeps the current values of absent fields and recalculates the total', funct
     'nothing' => [[], 5000, '2026-03-01 08:00:00', '2026-03-05 08:00:00', 20000],
 ]);
 
+it('applies the new mileage and keeps the current one when absent', function (
+    array $changedFields,
+    int $expectedInitialKm,
+    int $expectedFinalKm,
+) {
+    $result = $this->useCase->execute(updateRentalDTO($changedFields));
+
+    expect($result->initialKm)->toBe($expectedInitialKm)
+        ->and($result->finalKm)->toBe($expectedFinalKm);
+})->with([
+    'both' => [['initial_km' => 1100, 'final_km' => 1600], 1100, 1600],
+    'only initial' => [['initial_km' => 1100], 1100, 1500],
+    'only final' => [['final_km' => 1600], 1000, 1600],
+]);
+
 it('propagates exception when rental is not found during update', function () {
-    $uuid = (string) Str::uuid();
-    $request = UpdateRentalRequest::create('/api/rentals/999', 'PUT', [
-        'day_price_cents' => 7000,
-    ]);
-
-    $dto = UpdateRentalDTO::fromRequest($request, $uuid);
-
-    $repository = Mockery::mock(RentalRepositoryInterface::class);
-    $repository->shouldReceive('findByUuid')
-        ->with($uuid)
+    $this->repository->shouldReceive('findByUuid')
+        ->with(TEST_UPDATED_RENTAL_UUID)
         ->once()
         ->andThrow(new RuntimeException('Rental not found'));
+    $this->repository->shouldNotReceive('update');
 
-    $useCase = new UpdateRentalUseCase($repository);
+    $this->useCase->execute(updateRentalDTO(['day_price_cents' => 7000]));
+})->throws(RuntimeException::class);
 
-    expect(static fn () => $useCase->execute($dto))
-        ->toThrow(RuntimeException::class);
+it('does not validate business rules for fields that did not change', function (array $changedFields) {
+    $this->clientQuery->shouldNotReceive('exists');
+    $this->carQuery->shouldNotReceive('exists');
+    $this->carQuery->shouldNotReceive('isAvailable');
+    $this->repository->shouldNotReceive('existsOverlapping');
+    $this->repository->shouldReceive('update')
+        ->once()
+        ->andReturnUsing(static fn (Rental $rental): Rental => $rental);
+
+    $this->useCase->execute(updateRentalDTO($changedFields));
+})->with([
+    'nothing' => [[]],
+    'only mileage' => [['initial_km' => 1100, 'final_km' => 1600]],
+    'only day price' => [['day_price_cents' => 7000]],
+    'same client' => [['client_uuid' => TEST_CURRENT_CLIENT_UUID]],
+    'same car' => [['car_uuid' => TEST_CURRENT_CAR_UUID]],
+    'same period' => [['start_date' => '2026-03-01 08:00:00', 'end_date' => '2026-03-05 08:00:00']],
+]);
+
+it('accepts a new client that exists without checking the car', function () {
+    $this->clientQuery->shouldReceive('exists')->with(TEST_OTHER_CLIENT_UUID)->once()->andReturn(true);
+    $this->carQuery->shouldNotReceive('exists');
+    $this->repository->shouldNotReceive('existsOverlapping');
+
+    $result = $this->useCase->execute(updateRentalDTO(['client_uuid' => TEST_OTHER_CLIENT_UUID]));
+
+    expect($result->clientUuid)->toBe(TEST_OTHER_CLIENT_UUID);
 });
+
+it('checks the new car and its schedule ignoring the rental itself', function () {
+    $this->carQuery->shouldReceive('exists')->with(TEST_OTHER_CAR_UUID)->once()->andReturn(true);
+    $this->carQuery->shouldReceive('isAvailable')->with(TEST_OTHER_CAR_UUID)->once()->andReturn(true);
+    $this->repository->shouldReceive('existsOverlapping')
+        ->with(TEST_OTHER_CAR_UUID, Mockery::type(RentalPeriod::class), TEST_UPDATED_RENTAL_UUID)
+        ->once()
+        ->andReturn(false);
+    $this->clientQuery->shouldNotReceive('exists');
+
+    $result = $this->useCase->execute(updateRentalDTO(['car_uuid' => TEST_OTHER_CAR_UUID]));
+
+    expect($result->carUuid)->toBe(TEST_OTHER_CAR_UUID);
+});
+
+it('checks the schedule of the current car ignoring the rental itself when the period changes', function () {
+    $this->repository->shouldReceive('existsOverlapping')
+        ->with(
+            TEST_CURRENT_CAR_UUID,
+            Mockery::on(static fn (RentalPeriod $window): bool => $window->startDate() === '2026-03-10 06:00:00'
+                && $window->endDate() === '2026-03-12 10:00:00'),
+            TEST_UPDATED_RENTAL_UUID,
+        )
+        ->once()
+        ->andReturn(false);
+    $this->carQuery->shouldNotReceive('exists');
+    $this->carQuery->shouldNotReceive('isAvailable');
+
+    $this->useCase->execute(updateRentalDTO([
+        'start_date' => '2026-03-10 08:00:00',
+        'end_date' => '2026-03-12 08:00:00',
+    ]));
+});
+
+it('does not update a rental that breaks a business rule', function (
+    Closure $breakRule,
+    array $changedFields,
+    RentalError $expectedError,
+) {
+    $breakRule($this);
+    $this->repository->shouldNotReceive('update');
+
+    expect(fn () => $this->useCase->execute(updateRentalDTO($changedFields)))
+        ->toThrow(RentalDomainException::class, $expectedError->message());
+})->with([
+    'new client does not exist' => [
+        fn ($test) => $test->clientQuery->shouldReceive('exists')->with(TEST_OTHER_CLIENT_UUID)->andReturn(false),
+        ['client_uuid' => TEST_OTHER_CLIENT_UUID],
+        RentalError::CLIENT_NOT_FOUND,
+    ],
+    'new car does not exist' => [
+        fn ($test) => $test->carQuery->shouldReceive('exists')->with(TEST_OTHER_CAR_UUID)->andReturn(false),
+        ['car_uuid' => TEST_OTHER_CAR_UUID],
+        RentalError::CAR_NOT_FOUND,
+    ],
+    'new car is not available' => [
+        fn ($test) => $test->carQuery->shouldReceive('isAvailable')->with(TEST_OTHER_CAR_UUID)->andReturn(false),
+        ['car_uuid' => TEST_OTHER_CAR_UUID],
+        RentalError::CAR_UNAVAILABLE,
+    ],
+    'new car is already rented in the period' => [
+        fn ($test) => $test->repository->shouldReceive('existsOverlapping')->andReturn(true),
+        ['car_uuid' => TEST_OTHER_CAR_UUID],
+        RentalError::CAR_ALREADY_RENTED_IN_PERIOD,
+    ],
+    'new period conflicts with another rental' => [
+        fn ($test) => $test->repository->shouldReceive('existsOverlapping')->andReturn(true),
+        ['end_date' => '2026-03-06 08:00:00'],
+        RentalError::CAR_ALREADY_RENTED_IN_PERIOD,
+    ],
+]);

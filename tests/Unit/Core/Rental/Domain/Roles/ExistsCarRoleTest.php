@@ -1,0 +1,38 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Core\Rental\Domain\Errors\RentalError;
+use App\Core\Rental\Domain\Exceptions\RentalDomainException;
+use App\Core\Rental\Domain\Queries\CarAvailabilityQueryInterface;
+use App\Core\Rental\Domain\Roles\ExistsCarRole;
+
+beforeEach(function () {
+    $this->carUuid = '11111111-1111-4111-8111-111111111111';
+    $this->carQuery = Mockery::mock(CarAvailabilityQueryInterface::class);
+    $this->role = new ExistsCarRole($this->carQuery);
+});
+
+it('accepts a car that exists', function () {
+    $this->carQuery->shouldReceive('exists')
+        ->with($this->carUuid)
+        ->once()
+        ->andReturn(true);
+
+    $this->role->validate($this->carUuid);
+
+    expect(true)->toBeTrue();
+});
+
+it('rejects a car that does not exist', function () {
+    $this->carQuery->shouldReceive('exists')
+        ->with($this->carUuid)
+        ->once()
+        ->andReturn(false);
+
+    $this->role->validate($this->carUuid);
+})->throws(
+    RentalDomainException::class,
+    RentalError::CAR_NOT_FOUND->message(),
+    RentalError::CAR_NOT_FOUND->value,
+);

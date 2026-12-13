@@ -7,6 +7,7 @@ namespace App\Core\Rental\Domain\Repositories;
 use App\Core\Rental\Domain\Entity\Rental;
 use App\Core\Rental\Domain\Entity\RentalCollection;
 use App\Core\Rental\Domain\Entity\RentalFilter;
+use App\Core\Rental\Domain\ValueObjects\RentalPeriod;
 use App\Core\Shared\Application\Pagination\PaginatedResult;
 
 interface RentalRepositoryInterface
@@ -23,4 +24,6 @@ interface RentalRepositoryInterface
      * @return PaginatedResult<RentalCollection>
      */
     public function findByFilters(RentalFilter $filters): PaginatedResult;
+
+    public function existsOverlapping(string $carUuid, RentalPeriod $window, ?string $ignoredRentalUuid = null): bool;
 }

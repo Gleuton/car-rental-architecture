@@ -11,6 +11,10 @@ enum RentalError: int
     case INVALID_INITIAL_KM = 7004;
     case INVALID_FINAL_KM = 7005;
     case FINAL_KM_LESS_THAN_INITIAL = 7006;
+    case CAR_NOT_FOUND = 7007;
+    case CLIENT_NOT_FOUND = 7008;
+    case CAR_UNAVAILABLE = 7009;
+    case CAR_ALREADY_RENTED_IN_PERIOD = 7010;
 
     public function message(): string
     {
@@ -20,6 +24,10 @@ enum RentalError: int
             self::INVALID_INITIAL_KM => 'Initial km must be greater than or equal to zero',
             self::INVALID_FINAL_KM => 'Final km must be greater than or equal to zero',
             self::FINAL_KM_LESS_THAN_INITIAL => 'Final km must be greater than or equal to initial km',
+            self::CAR_NOT_FOUND => 'Car not found',
+            self::CLIENT_NOT_FOUND => 'Client not found',
+            self::CAR_UNAVAILABLE => 'Car is not available for rental',
+            self::CAR_ALREADY_RENTED_IN_PERIOD => 'Car is already rented or in preparation in this period (minimum 2 hours between rentals)',
         };
     }
 }
