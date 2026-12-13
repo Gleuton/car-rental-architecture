@@ -1,8 +1,12 @@
-import { reactive } from 'vue';
+import { reactive, ref } from 'vue';
 import { Modal } from 'bootstrap';
+import { mapApiError } from '@shared/errors/apiErrorMapper.js';
 
-export function useEntityDelete({ fetchDetailsFn, deleteFn, onSuccess } = {}) {
+const nameField = (entity) => entity.name;
+
+export function useEntityDelete({ fetchDetailsFn, deleteFn, onSuccess, nameOf = nameField, mapError = mapApiError } = {}) {
     const runOnSuccess = onSuccess ?? (() => {});
+    const alertsDelete = ref([]);
     const deleteInfo = reactive({
         uuid: null,
         name: '',
@@ -11,6 +15,7 @@ export function useEntityDelete({ fetchDetailsFn, deleteFn, onSuccess } = {}) {
     function resetDeleteInfo() {
         deleteInfo.uuid = null;
         deleteInfo.name = '';
+        alertsDelete.value = [];
     }
 
     function closeModal() {
@@ -19,10 +24,12 @@ export function useEntityDelete({ fetchDetailsFn, deleteFn, onSuccess } = {}) {
     }
 
     function getDeleteInfo(uuid) {
+        resetDeleteInfo();
+
         return fetchDetailsFn(uuid)
             .then((response) => {
                 deleteInfo.uuid = response.data.data.uuid;
-                deleteInfo.name = response.data.data.name;
+                deleteInfo.name = nameOf(response.data.data);
             })
             .catch((error) => {
                 console.error(error);
@@ -30,6 +37,8 @@ export function useEntityDelete({ fetchDetailsFn, deleteFn, onSuccess } = {}) {
     }
 
     function deleteSubmit(uuid) {
+        alertsDelete.value = [];
+
         return deleteFn(uuid)
             .then(() => {
                 runOnSuccess();
@@ -37,9 +46,9 @@ export function useEntityDelete({ fetchDetailsFn, deleteFn, onSuccess } = {}) {
                 resetDeleteInfo();
             })
             .catch((error) => {
-                console.error(error);
+                alertsDelete.value = mapError(error);
             });
     }
 
-    return { deleteInfo, getDeleteInfo, deleteSubmit, resetDeleteInfo };
+    return { deleteInfo, alertsDelete, getDeleteInfo, deleteSubmit, resetDeleteInfo };
 }

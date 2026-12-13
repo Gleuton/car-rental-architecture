@@ -13,5 +13,8 @@
         "single_quote": true,
         "no_empty_statement": false,
         "new_with_parentheses": true
-    }
+    },
+    "notPath": [
+        "tests/Fixtures/PHPStan"
+    ]
 }

@@ -32,7 +32,7 @@ A aplicação segue uma estrutura inspirada em camadas (Layered Architecture/Cle
     - **Infra**: Implementações concretas de repositórios, serviços externos e persistência (Eloquent).
 - **App/Http**: Camada de entrada (Controllers, Requests, Resources) que faz a ponte entre o mundo externo e a camada de aplicação.
 
-> A independência da camada **Domain** é verificada automaticamente pelo PHPStan através da regra customizada `app/Support/PHPStan/Rules/NoFrameworkInDomainRule.php`, que proíbe imports de `Illuminate\`, `App\Models\` e `App\Http\` em `app/Core/{Contexto}/Domain`.
+> A independência da camada **Domain** é verificada automaticamente pelo PHPStan através da regra customizada `app/Support/PHPStan/Rules/NoFrameworkInDomainRule.php`, que proíbe em `app/Core/{Contexto}/Domain` qualquer dependência de `Illuminate\`, `App\Models\` e `App\Http\`, seja por `use` (inclusive agrupado), seja por nome totalmente qualificado no código ou nos tipos. A regra também proíbe os helpers globais do Laravel (`now()`, `collect()`, `app()`, `config()`, `data_get()` etc.).
 
 ### Diagrama das camadas
 
@@ -86,6 +86,9 @@ flowchart TB
 
 - Os **bindings** entre interfaces do Domain e implementações da Infra ficam nos ServiceProviders de cada contexto (`app/Providers/{Contexto}ServiceProvider.php`).
 - Os contextos não importam o Domain uns dos outros. Quando o **Rental** precisa saber se um carro ou cliente existe, ele declara a própria porta em `Rental/Domain/Queries`, e a implementação em `Rental/Infra/Queries` consulta o banco.
+- Quando um contexto precisa reagir a outro, usa eventos de domínio: o **Rental** publica `CarPickedUp` e `CarReturned`, e listeners do **Car** atualizam disponibilidade e km. Do mesmo jeito, **Car** e **Client** consultam as locações por portas próprias antes de permitir a exclusão.
+- Todo contexto segue a mesma estrutura no Domain: `Entity`, `Collection`, `Filters`, `Queries` (portas), `Repositories`, `Roles`, `Errors`, `Exceptions` e `ValueObjects`.
+- As entidades guardam seus identificadores e referências como o Value Object `Uuid`. O `restore()` recebe o texto vindo do banco e rejeita uuids malformados com `INVALID_UUID` (código 1001); a conversão para texto (`->value`) acontece só nas bordas: repositórios Eloquent, resources HTTP e eventos.
 - Erros de domínio viram respostas HTTP no handler de `bootstrap/app.php` (veja [Erros](#erros)).
 
 ## 📡 API
@@ -116,19 +119,31 @@ Todas as rotas abaixo exigem autenticação e seguem o padrão REST: `GET` (list
 | Marcas | `/api/brands` | `name`, `image` | `search`; `order_by`: `name`, `created_at` |
 | Modelos | `/api/car-models` | `brand_uuid`, `name`, `image`, `doors_number` (2–5), `seats_number` (2–7), `airbags`, `abs` | `search`, `brand_uuid`; `order_by`: `name`, `created_at` |
 | Carros | `/api/cars` | `car_model_uuid`, `license_plate`, `color`, `is_available`, `km` | `license_plate`; `order_by`: `license_plate`, `created_at`, `uuid` |
-| Clientes | `/api/clients` | `name` | `search`; `order_by`: `name`, `created_at` |
-| Locações | `/api/rentals` | `client_uuid`, `car_uuid`, `start_date`, `end_date`, `day_price_cents`, `initial_km`, `final_km` | `start_date_from`, `start_date_to`, `end_date_from`, `end_date_to`; `order_by`: `start_date`, `end_date`, `created_at` |
+| Clientes | `/api/clients` | `name`, `cpf`, `email`, `phone` (opcional), `driver_license_number`, `driver_license_expires_at` | `search` (nome ou CPF); `order_by`: `name`, `created_at` |
+| Locações | `/api/rentals` | `client_uuid`, `car_uuid`, `start_date`, `end_date`, `day_price_cents` | `start_date_from`, `start_date_to`, `end_date_from`, `end_date_to`, `status`, `client_uuid`, `car_uuid`; `order_by`: `start_date`, `end_date`, `created_at` |
 
 - Todas as listagens são paginadas e aceitam `direction` (`asc`, `desc`), `per_page` (1–100) e `page`.
-- Datas no formato `Y-m-d H:i:s`. Valores monetários em centavos (`day_price_cents`; a resposta traz `totalPriceCents`).
-- Regras de locação: o carro e o cliente precisam existir, o carro precisa estar disponível e deve haver pelo menos 2h entre duas locações do mesmo carro. Cada diária iniciada é cobrada, com mínimo de 1.
+- Datas no formato `Y-m-d H:i:s`; a validade da CNH em `Y-m-d`. CPF, telefone e CNH aceitam máscara e são devolvidos só com os dígitos. Valores monetários em centavos (`day_price_cents`; a resposta traz `totalPriceCents`).
+- Regras de locação: o carro e o cliente precisam existir e deve haver pelo menos 2h entre duas locações do mesmo carro. Cada diária iniciada é cobrada, com mínimo de 1.
+
+### Ciclo de vida da locação
+
+A locação nasce como reserva (`reserved`) e segue `reserved` → `active` → `returned`, ou `reserved` → `canceled`. Só reservas podem ser editadas, e uma locação ativa não pode ser excluída.
+
+| Método | Rota | Corpo | Efeito |
+|---|---|---|---|
+| `POST` | `/api/rentals/{uuid}/pick-up` | — | Registra o km atual do carro e o momento da retirada; o carro sai do pátio (`is_available: false`). Exige carro no pátio e CNH válida no dia. |
+| `POST` | `/api/rentals/{uuid}/return` | `final_km` | Registra a devolução; o carro volta ao pátio com o km final. Cobra as diárias reais, com as contratadas como mínimo. |
+| `POST` | `/api/rentals/{uuid}/cancel` | — | Cancela a reserva e libera o carro para o período. |
+
+A resposta traz `status`, `initialKm`, `pickedUpAt`, `finalKm` e `returnedAt`; os campos de retirada e devolução ficam nulos até o evento acontecer.
 
 ### Erros
 
 | Status | Quando | Corpo |
 |---|---|---|
 | `401` | Token ausente, inválido ou credenciais erradas | `message` |
-| `404` | Recurso não encontrado | `type: NOT_FOUND`, `message` |
+| `404` | Recurso não encontrado | `type: NOT_FOUND`, `domain`, `code: NOT_FOUND`, `app_code`, `message` (rotas fora dos contextos devolvem só `type` e `message`) |
 | `409` | Regra de negócio violada | `type: DOMAIN_ERROR`, `domain`, `code`, `app_code`, `message` |
 | `422` | Formato inválido no request | `message`, `errors` por campo |
 

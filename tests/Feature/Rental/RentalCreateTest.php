@@ -21,8 +21,6 @@ it('can create a Rental', function () {
     $startDate = now()->toDateTime();
     $endDate = now()->addDays(30)->toDateTime();
     $dayPrice = 5000;
-    $initialKm = 1000;
-    $finalKm = 1500;
 
     $data = [
         'client_uuid' => $cliente->uuid,
@@ -30,8 +28,6 @@ it('can create a Rental', function () {
         'start_date' => $startDate->format('Y-m-d H:i:s'),
         'end_date' => $endDate->format('Y-m-d H:i:s'),
         'day_price_cents' => $dayPrice,
-        'initial_km' => $initialKm,
-        'final_km' => $finalKm,
     ];
 
     $response = $this->postJson('/api/rentals', $data);
@@ -41,8 +37,11 @@ it('can create a Rental', function () {
         ->assertJsonPath('data.startDate', $startDate->format('Y-m-d H:i:s'))
         ->assertJsonPath('data.endDate', $endDate->format('Y-m-d H:i:s'))
         ->assertJsonPath('data.dayPriceCents', $dayPrice)
-        ->assertJsonPath('data.initialKm', $initialKm)
-        ->assertJsonPath('data.finalKm', $finalKm)
+        ->assertJsonPath('data.status', 'reserved')
+        ->assertJsonPath('data.initialKm', null)
+        ->assertJsonPath('data.pickedUpAt', null)
+        ->assertJsonPath('data.finalKm', null)
+        ->assertJsonPath('data.returnedAt', null)
         ->assertJsonPath('data.clientUuid', $cliente->uuid)
         ->assertJsonPath('data.carUuid', $car->uuid)
         ->assertJsonMissingPath('data.id');
@@ -53,8 +52,7 @@ it('can create a Rental', function () {
         'start_date' => $startDate,
         'end_date' => $endDate,
         'day_price_cents' => $dayPrice,
-        'initial_km' => $initialKm,
-        'final_km' => $finalKm,
+        'status' => 'reserved',
     ]);
 
     $rental = DB::table('rentals')->where('client_uuid', $cliente->uuid)->where('car_uuid', $car->uuid)->first();
@@ -78,8 +76,6 @@ it('can create a Rental using car_uuid and client_uuid', function () {
         'start_date' => now()->format('Y-m-d H:i:s'),
         'end_date' => now()->addDay()->format('Y-m-d H:i:s'),
         'day_price_cents' => 3500,
-        'initial_km' => 100,
-        'final_km' => 160,
     ];
 
     $response = $this->postJson('/api/rentals', $payload);
@@ -103,8 +99,6 @@ it('returns 401 when creating a rental without authentication', function () {
         'start_date' => now()->format('Y-m-d H:i:s'),
         'end_date' => now()->addDays(1)->format('Y-m-d H:i:s'),
         'day_price_cents' => 5000,
-        'initial_km' => 1000,
-        'final_km' => 1500,
     ]);
     $response->assertStatus(401);
 });
@@ -118,8 +112,6 @@ it('returns the total charging every started day of the period', function (strin
         'start_date' => '2026-03-09 10:00:00',
         'end_date' => $endDate,
         'day_price_cents' => 5000,
-        'initial_km' => 1000,
-        'final_km' => 1500,
     ]);
 
     $response->assertStatus(201)
@@ -138,8 +130,6 @@ function validRentalPayload(): array
         'start_date' => '2026-03-09 10:00:00',
         'end_date' => '2026-03-10 10:00:00',
         'day_price_cents' => 5000,
-        'initial_km' => 1000,
-        'final_km' => 1500,
     ];
 }
 
@@ -158,24 +148,30 @@ it('rejects a payload with invalid format before reaching the domain', function 
     'end date without time' => ['end_date', '2026-03-10'],
     'end date in another format' => ['end_date', '10/03/2026 10:00:00'],
     'negative day price' => ['day_price_cents', -1],
-    'negative initial km' => ['initial_km', -1],
-    'negative final km' => ['final_km', -1],
 ]);
 
-it('accepts zero for day price and mileage', function () {
+it('accepts zero for day price', function () {
     authenticateApi();
 
     $response = $this->postJson('/api/rentals', [
         ...validRentalPayload(),
         'day_price_cents' => 0,
-        'initial_km' => 0,
-        'final_km' => 0,
     ]);
 
     $response->assertStatus(201)
-        ->assertJsonPath('data.dayPriceCents', 0)
-        ->assertJsonPath('data.initialKm', 0)
-        ->assertJsonPath('data.finalKm', 0);
+        ->assertJsonPath('data.dayPriceCents', 0);
+});
+
+it('reserves a car that is not in the yard now', function () {
+    authenticateApi();
+
+    $response = $this->postJson('/api/rentals', [
+        ...validRentalPayload(),
+        'car_uuid' => Car::factory()->unavailable()->create()->uuid,
+    ]);
+
+    $response->assertStatus(201)
+        ->assertJsonPath('data.status', 'reserved');
 });
 
 it('rejects a rental that breaks a business rule', function (Closure $breakRule, string $expectedCode, int $expectedAppCode) {
@@ -200,11 +196,6 @@ it('rejects a rental that breaks a business rule', function (Closure $breakRule,
         fn (array $payload): array => [...$payload, 'car_uuid' => '11111111-1111-4111-8111-111111111111'],
         'CAR_NOT_FOUND',
         7007,
-    ],
-    'car is not available' => [
-        fn (array $payload): array => [...$payload, 'car_uuid' => Car::factory()->unavailable()->create()->uuid],
-        'CAR_UNAVAILABLE',
-        7009,
     ],
 ]);
 

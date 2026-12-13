@@ -6,7 +6,7 @@ namespace App\Core\Car\Application\UseCases\CarModel;
 
 use App\Core\Car\Application\DTOs\CarModel\FilterCarModelDTO;
 use App\Core\Car\Domain\Collection\CarModelCollection;
-use App\Core\Car\Domain\Queries\CarModelQueryFilter;
+use App\Core\Car\Domain\Filters\CarModelFilter;
 use App\Core\Car\Domain\Repositories\CarModelRepositoryInterface;
 use App\Core\Shared\Application\Pagination\PaginatedResult;
 
@@ -21,7 +21,7 @@ readonly class ListCarModelsUseCase
      */
     public function execute(FilterCarModelDTO $filters): PaginatedResult
     {
-        $carModelFilterDomain = CarModelQueryFilter::create(
+        $carModelFilterDomain = CarModelFilter::create(
             $filters->search,
             $filters->brandUuid,
             $filters->orderBy,

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Core\Rental\Domain\Queries\CarAvailabilityQueryInterface;
 use App\Core\Rental\Infra\Queries\EloquentCarAvailabilityQuery;
+use App\Core\Shared\Domain\ValueObjects\Uuid;
 use App\Models\Car;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
@@ -21,15 +22,15 @@ it('is bound to the eloquent implementation', function () {
 it('tells whether a car exists', function () {
     $car = Car::factory()->create();
 
-    expect($this->carQuery->exists($car->uuid))->toBeTrue()
-        ->and($this->carQuery->exists($this->unknownCarUuid))->toBeFalse();
+    expect($this->carQuery->exists(Uuid::fromString($car->uuid)))->toBeTrue()
+        ->and($this->carQuery->exists(Uuid::fromString($this->unknownCarUuid)))->toBeFalse();
 });
 
 it('tells whether a car is available', function () {
     $availableCar = Car::factory()->available()->create();
     $unavailableCar = Car::factory()->unavailable()->create();
 
-    expect($this->carQuery->isAvailable($availableCar->uuid))->toBeTrue()
-        ->and($this->carQuery->isAvailable($unavailableCar->uuid))->toBeFalse()
-        ->and($this->carQuery->isAvailable($this->unknownCarUuid))->toBeFalse();
+    expect($this->carQuery->isAvailable(Uuid::fromString($availableCar->uuid)))->toBeTrue()
+        ->and($this->carQuery->isAvailable(Uuid::fromString($unavailableCar->uuid)))->toBeFalse()
+        ->and($this->carQuery->isAvailable(Uuid::fromString($this->unknownCarUuid)))->toBeFalse();
 });

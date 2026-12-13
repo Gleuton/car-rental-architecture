@@ -5,6 +5,8 @@ declare(strict_types=1);
 use App\Core\Rental\Application\DTOs\RentalUuidDTO;
 use App\Core\Rental\Application\UseCases\FindRentalByUuidUseCase;
 use App\Core\Rental\Domain\Entity\Rental;
+use App\Core\Rental\Domain\Enums\RentalStatus;
+use App\Core\Rental\Domain\Exceptions\RentalNotFoundException;
 use App\Core\Rental\Domain\Repositories\RentalRepositoryInterface;
 use App\Core\Rental\Domain\ValueObjects\RentalPeriod;
 use App\Core\Shared\Domain\ValueObjects\Money;
@@ -21,8 +23,9 @@ it('finds a rental by UUID successfully', function () {
         (string) Str::uuid(),
         Money::fromCents(5000),
         RentalPeriod::fromStrings('2026-03-01 08:00:00', '2026-03-05 08:00:00'),
-        1000,
-        1500,
+        RentalStatus::RESERVED,
+        null,
+        null,
         $uuid,
     );
 
@@ -45,10 +48,10 @@ it('propagates exception when rental is not found', function () {
     $repository->shouldReceive('findByUuid')
         ->with($uuid)
         ->once()
-        ->andThrow(new RuntimeException('Rental not found'));
+        ->andThrow(new RentalNotFoundException());
 
     $useCase = new FindRentalByUuidUseCase($repository);
 
     expect(fn () => $useCase->execute($dto))
-        ->toThrow(RuntimeException::class);
+        ->toThrow(RentalNotFoundException::class);
 });

@@ -7,7 +7,8 @@ namespace App\Core\Car\Infra\Persistence;
 use App\Core\Car\Domain\Collection\CarCollection;
 use App\Core\Car\Domain\Entity\Car;
 use App\Core\Car\Domain\Exceptions\CarDomainException;
-use App\Core\Car\Domain\Queries\CarQueryFilter;
+use App\Core\Car\Domain\Exceptions\CarNotFoundException;
+use App\Core\Car\Domain\Filters\CarFilter;
 use App\Core\Car\Domain\Repositories\CarRepositoryInterface;
 use App\Core\Shared\Application\Pagination\PaginatedResult;
 use App\Core\Shared\Infra\Adapters\LaravelPaginatorAdapter;
@@ -21,8 +22,8 @@ class EloquentCarRepository implements CarRepositoryInterface
     public function save(Car $car): Car
     {
         $eloquentCar = EloquentCar::create([
-            'uuid' => $car->uuid,
-            'car_model_uuid' => $car->carModelUuid,
+            'uuid' => $car->uuid->value,
+            'car_model_uuid' => $car->carModelUuid->value,
             'license_plate' => $car->licensePlate(),
             'color' => $car->color(),
             'is_available' => $car->isAvailable(),
@@ -30,6 +31,11 @@ class EloquentCarRepository implements CarRepositoryInterface
         ]);
 
         return $this->toDomainCar($eloquentCar->load('carModel.brand'));
+    }
+
+    public function existsByCarModelUuid(string $carModelUuid): bool
+    {
+        return EloquentCar::query()->where('car_model_uuid', $carModelUuid)->exists();
     }
 
     public function existsByLicensePlate(string $licensePlate): bool
@@ -42,18 +48,13 @@ class EloquentCarRepository implements CarRepositoryInterface
      */
     public function findByUuid(string $uuid): Car
     {
-        $eloquentCar = EloquentCar::query()
-            ->with('carModel.brand')
-            ->where('uuid', $uuid)
-            ->firstOrFail();
-
-        return $this->toDomainCar($eloquentCar);
+        return $this->toDomainCar($this->findModel($uuid)->load('carModel.brand'));
     }
 
     /**
      * @return PaginatedResult<CarCollection>
      */
-    public function listCars(CarQueryFilter $filter): PaginatedResult
+    public function listCars(CarFilter $filter): PaginatedResult
     {
         $query = EloquentCar::query()->with('carModel.brand');
 
@@ -74,7 +75,7 @@ class EloquentCarRepository implements CarRepositoryInterface
 
     public function deleteByUuid(string $uuid): void
     {
-        EloquentCar::query()->where('uuid', $uuid)->firstOrFail()->delete();
+        $this->findModel($uuid)->delete();
     }
 
     /**
@@ -99,10 +100,10 @@ class EloquentCarRepository implements CarRepositoryInterface
      */
     public function update(Car $car): Car
     {
-        $eloquentCar = EloquentCar::query()->where('uuid', $car->uuid)->firstOrFail();
+        $eloquentCar = $this->findModel($car->uuid->value);
 
         $eloquentCar->update([
-            'car_model_uuid' => $car->carModelUuid,
+            'car_model_uuid' => $car->carModelUuid->value,
             'license_plate' => $car->licensePlate(),
             'color' => $car->color(),
             'is_available' => $car->isAvailable(),
@@ -110,5 +111,13 @@ class EloquentCarRepository implements CarRepositoryInterface
         ]);
 
         return $this->toDomainCar($eloquentCar->load('carModel.brand'));
+    }
+
+    /**
+     * @throws CarNotFoundException
+     */
+    private function findModel(string $uuid): EloquentCar
+    {
+        return EloquentCar::query()->where('uuid', $uuid)->first() ?? throw new CarNotFoundException();
     }
 }

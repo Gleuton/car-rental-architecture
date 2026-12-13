@@ -18,16 +18,12 @@ it('can update rental data', function () {
         'day_price_cents' => 5000,
         'start_date' => '2026-03-01 08:00:00',
         'end_date' => '2026-03-05 08:00:00',
-        'initial_km' => 1000,
-        'final_km' => 1500,
     ]);
 
     $response = $this->putJson('/api/rentals/'.$rental->uuid, [
         'day_price_cents' => 7000,
         'start_date' => '2026-03-10 08:00:00',
         'end_date' => '2026-03-12 08:00:00',
-        'initial_km' => 2000,
-        'final_km' => 2200,
     ]);
 
     $response->assertStatus(200)
@@ -35,8 +31,7 @@ it('can update rental data', function () {
         ->assertJsonPath('data.dayPriceCents', 7000)
         ->assertJsonPath('data.startDate', '2026-03-10 08:00:00')
         ->assertJsonPath('data.endDate', '2026-03-12 08:00:00')
-        ->assertJsonPath('data.initialKm', 2000)
-        ->assertJsonPath('data.finalKm', 2200)
+        ->assertJsonPath('data.status', 'reserved')
         ->assertJsonPath('data.totalPriceCents', 14000)
         ->assertJsonMissingPath('data.id');
 
@@ -47,8 +42,6 @@ it('can update rental data', function () {
         'day_price_cents' => 7000,
         'start_date' => '2026-03-10 08:00:00',
         'end_date' => '2026-03-12 08:00:00',
-        'initial_km' => 2000,
-        'final_km' => 2200,
     ]);
 });
 
@@ -125,7 +118,7 @@ it('returns 404 when updating non-existent rental', function () {
         'day_price_cents' => 7000,
     ]);
 
-    $response->assertStatus(404);
+    assertDomainNotFound($response, 'rental', 7017);
 });
 
 it('returns validation error for invalid update payload', function () {
@@ -154,8 +147,6 @@ function rentalOfUnavailableCarFromTenToNoon(): Rental
         'car_uuid' => Car::factory()->unavailable()->create()->uuid,
         'start_date' => '2026-03-10 10:00:00',
         'end_date' => '2026-03-10 12:00:00',
-        'initial_km' => 1000,
-        'final_km' => 1500,
     ]);
 }
 
@@ -188,11 +179,6 @@ it('rejects an update that breaks a business rule', function (Closure $changedFi
         fn (Rental $rental): array => ['car_uuid' => '11111111-1111-4111-8111-111111111111'],
         'CAR_NOT_FOUND',
         7007,
-    ],
-    'car is not available' => [
-        fn (Rental $rental): array => ['car_uuid' => Car::factory()->unavailable()->create()->uuid],
-        'CAR_UNAVAILABLE',
-        7009,
     ],
     'new car is rented within two hours' => [
         function (Rental $rental): array {
@@ -228,19 +214,26 @@ it('requires at least two hours between the updated period and other rentals of 
     'ends inside the next rental' => ['2026-03-10 19:00:00', 409],
 ]);
 
-it('keeps updating a rental whose car became unavailable when the car does not change', function () {
+it('accepts changing to a car that is not in the yard now', function () {
     authenticateApi();
     $rental = rentalOfUnavailableCarFromTenToNoon();
+    $carOutOfTheYard = Car::factory()->unavailable()->create();
 
-    $response = $this->putJson('/api/rentals/'.$rental->uuid, [
-        'car_uuid' => $rental->car_uuid,
-        'start_date' => '2026-03-10 10:00:00',
-        'end_date' => '2026-03-10 12:00:00',
-        'initial_km' => 1100,
-        'final_km' => 1600,
-    ]);
+    $response = $this->putJson('/api/rentals/'.$rental->uuid, ['car_uuid' => $carOutOfTheYard->uuid]);
 
     $response->assertStatus(200)
-        ->assertJsonPath('data.initialKm', 1100)
-        ->assertJsonPath('data.finalKm', 1600);
+        ->assertJsonPath('data.carUuid', $carOutOfTheYard->uuid);
 });
+
+it('rejects editing a rental that is no longer reserved', function (string $state) {
+    authenticateApi();
+    $rental = Rental::factory()->{$state}()->create(['day_price_cents' => 5000]);
+
+    $response = $this->putJson('/api/rentals/'.$rental->uuid, ['day_price_cents' => 7000]);
+
+    $response->assertStatus(409)
+        ->assertJsonPath('code', 'CANNOT_EDIT')
+        ->assertJsonPath('app_code', 7014);
+
+    $this->assertDatabaseHas('rentals', ['uuid' => $rental->uuid, 'day_price_cents' => 5000]);
+})->with(['active', 'returned', 'canceled']);

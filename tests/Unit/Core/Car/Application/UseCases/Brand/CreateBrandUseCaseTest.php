@@ -8,7 +8,7 @@ use App\Core\Car\Application\UseCases\Brand\CreateBrandUseCase;
 use App\Core\Car\Domain\Entity\Brand as DomainBrand;
 use App\Core\Car\Domain\Exceptions\BrandDomainException;
 use App\Core\Car\Domain\Repositories\BrandRepositoryInterface;
-use App\Core\Car\Domain\Roles\UniqueBrandNameRule;
+use App\Core\Car\Domain\Roles\UniqueBrandNameRole;
 use App\Core\Shared\Domain\Identity\UuidGeneratorInterface;
 use App\Core\Shared\Domain\ValueObjects\Uuid;
 use App\Http\Requests\Brand\StoreBrandRequest;
@@ -18,7 +18,7 @@ const TEST_CREATED_BRAND_UUID = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';
 
 beforeEach(function () {
     $this->repository = Mockery::mock(BrandRepositoryInterface::class);
-    $this->uniqueRule = new UniqueBrandNameRule($this->repository);
+    $this->uniqueRule = new UniqueBrandNameRole($this->repository);
     $this->logoService = Mockery::mock(BrandLogoService::class);
     $this->uuidGenerator = Mockery::mock(UuidGeneratorInterface::class);
 

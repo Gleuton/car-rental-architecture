@@ -14,6 +14,11 @@ use Illuminate\Support\Str;
 /**
  * @property int $id
  * @property string $name
+ * @property string $cpf
+ * @property string $email
+ * @property string|null $phone
+ * @property string $driver_license_number
+ * @property string $driver_license_expires_at
  * @property Carbon $created_at
  * @property Carbon $updated_at
  */
@@ -30,6 +35,11 @@ class Client extends Model
     protected $fillable = [
         'uuid',
         'name',
+        'cpf',
+        'email',
+        'phone',
+        'driver_license_number',
+        'driver_license_expires_at',
     ];
 
     protected static function booted(): void

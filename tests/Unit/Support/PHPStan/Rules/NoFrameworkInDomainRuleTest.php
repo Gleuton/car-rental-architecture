@@ -7,6 +7,8 @@ namespace Tests\Unit\Support\PHPStan\Rules;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Support\PHPStan\Rules\NoFrameworkInDomainRule;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
@@ -55,6 +57,60 @@ final class NoFrameworkInDomainRuleTest extends RuleTestCase
             [self::FIXTURES.'/Domain/DomainUsingAppHttp.php'],
             [[$this->errorFor(Controller::class), self::IMPORT_LINE]],
         );
+    }
+
+    public function test_reports_inline_fully_qualified_name_inside_context_domain(): void
+    {
+        $this->analyse(
+            [self::FIXTURES.'/Domain/DomainUsingInlineFullyQualifiedName.php'],
+            [[$this->errorFor(Str::class), 11]],
+        );
+    }
+
+    public function test_reports_inline_fully_qualified_type_inside_context_domain(): void
+    {
+        $this->analyse(
+            [self::FIXTURES.'/Domain/DomainUsingInlineFullyQualifiedType.php'],
+            [[$this->errorFor(Collection::class), 9]],
+        );
+    }
+
+    public function test_allows_inline_fully_qualified_name_in_application_layer(): void
+    {
+        $this->analyse([self::FIXTURES.'/Application/ApplicationUsingInlineFullyQualifiedName.php'], []);
+    }
+
+    public function test_reports_each_grouped_import_inside_context_domain(): void
+    {
+        $this->analyse(
+            [self::FIXTURES.'/Domain/DomainUsingGroupedImport.php'],
+            [
+                [$this->errorFor(Arr::class), self::IMPORT_LINE],
+                [$this->errorFor(Str::class), self::IMPORT_LINE],
+            ],
+        );
+    }
+
+    public function test_allows_grouped_import_in_application_layer(): void
+    {
+        $this->analyse([self::FIXTURES.'/Application/ApplicationUsingGroupedImport.php'], []);
+    }
+
+    public function test_reports_framework_helper_calls_inside_context_domain(): void
+    {
+        $this->analyse(
+            [self::FIXTURES.'/Domain/DomainCallingFrameworkHelpers.php'],
+            [
+                ['❌ Domain layer cannot call framework helper: now()', 11],
+                ['❌ Domain layer cannot call framework helper: collect()', 17],
+                ['❌ Domain layer cannot call framework helper: today()', 22],
+            ],
+        );
+    }
+
+    public function test_allows_framework_helper_calls_in_application_layer(): void
+    {
+        $this->analyse([self::FIXTURES.'/Application/ApplicationCallingFrameworkHelpers.php'], []);
     }
 
     public function test_allows_framework_free_domain(): void

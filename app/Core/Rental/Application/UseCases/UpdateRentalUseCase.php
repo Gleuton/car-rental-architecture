@@ -8,13 +8,13 @@ use App\Core\Rental\Application\DTOs\UpdateRentalDTO;
 use App\Core\Rental\Domain\Entity\Rental;
 use App\Core\Rental\Domain\Exceptions\RentalDomainException;
 use App\Core\Rental\Domain\Repositories\RentalRepositoryInterface;
-use App\Core\Rental\Domain\Roles\CarIsAvailableRole;
 use App\Core\Rental\Domain\Roles\ExistsCarRole;
 use App\Core\Rental\Domain\Roles\ExistsClientRole;
 use App\Core\Rental\Domain\Roles\NoOverlappingRentalRole;
 use App\Core\Rental\Domain\ValueObjects\RentalPeriod;
 use App\Core\Shared\Domain\Exceptions\SharedDomainException;
 use App\Core\Shared\Domain\ValueObjects\Money;
+use App\Core\Shared\Domain\ValueObjects\Uuid;
 
 readonly class UpdateRentalUseCase
 {
@@ -22,7 +22,6 @@ readonly class UpdateRentalUseCase
         private RentalRepositoryInterface $repository,
         private ExistsClientRole $existsClientRole,
         private ExistsCarRole $existsCarRole,
-        private CarIsAvailableRole $carIsAvailableRole,
         private NoOverlappingRentalRole $noOverlappingRentalRole,
     ) {}
 
@@ -34,14 +33,11 @@ readonly class UpdateRentalUseCase
     {
         $rental = $this->repository->findByUuid($dto->uuid);
 
-        $updatedRental = Rental::restore(
-            carUuid: $dto->carUuid ?? $rental->carUuid,
-            clientUuid: $dto->clientUuid ?? $rental->clientUuid,
+        $updatedRental = $rental->changeReservation(
+            carUuid: Uuid::fromString($dto->carUuid ?? $rental->carUuid->value),
+            clientUuid: Uuid::fromString($dto->clientUuid ?? $rental->clientUuid->value),
             dayPrice: $this->resolveDayPrice($dto, $rental),
             period: $this->resolvePeriod($dto, $rental),
-            initialKm: $dto->initialKm ?? $rental->initialKm,
-            finalKm: $dto->finalKm ?? $rental->finalKm,
-            uuid: $rental->uuid,
         );
 
         $this->validateChangedClient($rental, $updatedRental);
@@ -56,7 +52,7 @@ readonly class UpdateRentalUseCase
      */
     private function validateChangedClient(Rental $currentRental, Rental $updatedRental): void
     {
-        if ($updatedRental->clientUuid === $currentRental->clientUuid) {
+        if ($updatedRental->clientUuid->equals($currentRental->clientUuid)) {
             return;
         }
 
@@ -68,12 +64,11 @@ readonly class UpdateRentalUseCase
      */
     private function validateChangedCar(Rental $currentRental, Rental $updatedRental): void
     {
-        if ($updatedRental->carUuid === $currentRental->carUuid) {
+        if ($updatedRental->carUuid->equals($currentRental->carUuid)) {
             return;
         }
 
         $this->existsCarRole->validate($updatedRental->carUuid);
-        $this->carIsAvailableRole->validate($updatedRental->carUuid);
     }
 
     /**
@@ -81,7 +76,7 @@ readonly class UpdateRentalUseCase
      */
     private function validateChangedSchedule(Rental $currentRental, Rental $updatedRental): void
     {
-        $keepsCar = $updatedRental->carUuid === $currentRental->carUuid;
+        $keepsCar = $updatedRental->carUuid->equals($currentRental->carUuid);
         if ($keepsCar && $updatedRental->period->equals($currentRental->period)) {
             return;
         }

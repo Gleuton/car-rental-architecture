@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use App\Core\Car\Domain\Entity\CarModel;
 use App\Core\Car\Domain\Exceptions\CarModelDomainException;
+use App\Core\Shared\Domain\Errors\SharedError;
+use App\Core\Shared\Domain\Exceptions\SharedDomainException;
 use App\Core\Shared\Domain\ValueObjects\Uuid;
 use Illuminate\Support\Str;
 
@@ -12,7 +14,7 @@ const TEST_CAR_MODEL_ENTITY_UUID = '88888888-8888-4888-8888-888888888888';
 it('can create a CarModel instance', function () {
     $carModel = CarModel::new(
         uuid: Uuid::fromString(TEST_CAR_MODEL_ENTITY_UUID),
-        brandUuid: '11111111-1111-4111-8111-111111111111',
+        brandUuid: Uuid::fromString('11111111-1111-4111-8111-111111111111'),
         name: 'Civic',
         image: 'civic.png',
         doorsNumber: 4,
@@ -21,8 +23,8 @@ it('can create a CarModel instance', function () {
         abs: true
     );
 
-    expect($carModel->brandUuid)->toBe('11111111-1111-4111-8111-111111111111')
-        ->and($carModel->uuid)->toBe(TEST_CAR_MODEL_ENTITY_UUID)
+    expect($carModel->brandUuid->value)->toBe('11111111-1111-4111-8111-111111111111')
+        ->and($carModel->uuid->value)->toBe(TEST_CAR_MODEL_ENTITY_UUID)
         ->and($carModel->name)->toBe('Civic')
         ->and($carModel->image)->toBe('civic.png')
         ->and($carModel->doorsNumber)->toBe(4)
@@ -44,8 +46,8 @@ it('can restore a CarModel instance with uuid', function () {
         uuid: $uuid,
     );
 
-    expect($carModel->uuid)->toBe($uuid)
-        ->and($carModel->brandUuid)->toBe('11111111-1111-4111-8111-111111111111')
+    expect($carModel->uuid->value)->toBe($uuid)
+        ->and($carModel->brandUuid->value)->toBe('11111111-1111-4111-8111-111111111111')
         ->and($carModel->name)->toBe('Civic')
         ->and($carModel->image)->toBe('civic.png')
         ->and($carModel->doorsNumber)->toBe(4)
@@ -57,7 +59,7 @@ it('can restore a CarModel instance with uuid', function () {
 it('throws exception when creating CarModel with seats number less than 2', function () {
     CarModel::new(
         uuid: Uuid::fromString(TEST_CAR_MODEL_ENTITY_UUID),
-        brandUuid: '11111111-1111-4111-8111-111111111111',
+        brandUuid: Uuid::fromString('11111111-1111-4111-8111-111111111111'),
         name: 'Civic',
         image: 'civic.png',
         doorsNumber: 4,
@@ -70,7 +72,7 @@ it('throws exception when creating CarModel with seats number less than 2', func
 it('throws exception when creating CarModel with seats number greater than 7', function () {
     CarModel::new(
         uuid: Uuid::fromString(TEST_CAR_MODEL_ENTITY_UUID),
-        brandUuid: '11111111-1111-4111-8111-111111111111',
+        brandUuid: Uuid::fromString('11111111-1111-4111-8111-111111111111'),
         name: 'Civic',
         image: 'civic.png',
         doorsNumber: 4,
@@ -83,7 +85,7 @@ it('throws exception when creating CarModel with seats number greater than 7', f
 it('throws exception when creating CarModel with doors number less than 2', function () {
     CarModel::new(
         uuid: Uuid::fromString(TEST_CAR_MODEL_ENTITY_UUID),
-        brandUuid: '11111111-1111-4111-8111-111111111111',
+        brandUuid: Uuid::fromString('11111111-1111-4111-8111-111111111111'),
         name: 'Civic',
         image: 'civic.png',
         doorsNumber: 1,
@@ -96,7 +98,7 @@ it('throws exception when creating CarModel with doors number less than 2', func
 it('throws exception when creating CarModel with doors number greater than 5', function () {
     CarModel::new(
         uuid: Uuid::fromString(TEST_CAR_MODEL_ENTITY_UUID),
-        brandUuid: '11111111-1111-4111-8111-111111111111',
+        brandUuid: Uuid::fromString('11111111-1111-4111-8111-111111111111'),
         name: 'Civic',
         image: 'civic.png',
         doorsNumber: 6,
@@ -109,7 +111,7 @@ it('throws exception when creating CarModel with doors number greater than 5', f
 it('allows creating CarModel with minimum valid values', function () {
     $carModel = CarModel::new(
         uuid: Uuid::fromString(TEST_CAR_MODEL_ENTITY_UUID),
-        brandUuid: '11111111-1111-4111-8111-111111111111',
+        brandUuid: Uuid::fromString('11111111-1111-4111-8111-111111111111'),
         name: 'Compact',
         image: 'compact.png',
         doorsNumber: 2,
@@ -127,7 +129,7 @@ it('allows creating CarModel with minimum valid values', function () {
 it('allows creating CarModel with maximum valid values', function () {
     $carModel = CarModel::new(
         uuid: Uuid::fromString(TEST_CAR_MODEL_ENTITY_UUID),
-        brandUuid: '11111111-1111-4111-8111-111111111111',
+        brandUuid: Uuid::fromString('11111111-1111-4111-8111-111111111111'),
         name: 'Van',
         image: 'van.png',
         doorsNumber: 5,
@@ -162,8 +164,8 @@ it('can update all fields of a CarModel', function () {
         abs: false
     );
 
-    expect($updated->uuid)->toBe($carModel->uuid)
-        ->and($updated->brandUuid)->toBe('22222222-2222-4222-8222-222222222222')
+    expect($updated->uuid->value)->toBe($carModel->uuid->value)
+        ->and($updated->brandUuid->value)->toBe('22222222-2222-4222-8222-222222222222')
         ->and($updated->name)->toBe('Corolla')
         ->and($updated->image)->toBe('corolla.png')
         ->and($updated->doorsNumber)->toBe(5)
@@ -194,8 +196,8 @@ it('can update CarModel partially keeping other fields', function () {
         abs: null
     );
 
-    expect($updated->uuid)->toBe($carModel->uuid)
-        ->and($updated->brandUuid)->toBe('11111111-1111-4111-8111-111111111111')
+    expect($updated->uuid->value)->toBe($carModel->uuid->value)
+        ->and($updated->brandUuid->value)->toBe('11111111-1111-4111-8111-111111111111')
         ->and($updated->name)->toBe('Civic Sport')
         ->and($updated->image)->toBe('civic_sport.png')
         ->and($updated->doorsNumber)->toBe(4)
@@ -249,3 +251,33 @@ it('throws exception when updating CarModel with invalid seats number', function
         abs: null
     );
 })->throws(CarModelDomainException::class, 'Seats number must be between 2 and 7');
+
+it('rejects restoring a CarModel with a malformed uuid', function (array $malformedUuids) {
+    CarModel::restore(...[
+        'brandUuid' => '11111111-1111-4111-8111-111111111111',
+        'name' => 'Civic',
+        'image' => 'civic.png',
+        'doorsNumber' => 4,
+        'seatsNumber' => 5,
+        'airbags' => true,
+        'abs' => true,
+        'uuid' => TEST_CAR_MODEL_ENTITY_UUID,
+        ...$malformedUuids,
+    ]);
+})->with([
+    'car model uuid' => [['uuid' => 'not-a-uuid']],
+    'brand uuid' => [['brandUuid' => 'not-a-uuid']],
+])->throws(SharedDomainException::class, SharedError::INVALID_UUID->message());
+
+it('rejects updating a CarModel to a malformed brand uuid', function () {
+    CarModel::restore(
+        brandUuid: '11111111-1111-4111-8111-111111111111',
+        name: 'Civic',
+        image: 'civic.png',
+        doorsNumber: 4,
+        seatsNumber: 5,
+        airbags: true,
+        abs: true,
+        uuid: TEST_CAR_MODEL_ENTITY_UUID,
+    )->update('not-a-uuid', null, 'civic.png', null, null, null, null);
+})->throws(SharedDomainException::class, SharedError::INVALID_UUID->message());

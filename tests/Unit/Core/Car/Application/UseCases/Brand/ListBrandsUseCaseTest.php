@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use App\Core\Car\Application\DTOs\Brand\FilterBrandDTO;
 use App\Core\Car\Application\UseCases\Brand\ListBrandsUseCase;
-use App\Core\Car\Domain\Queries\BrandQueryFilter;
+use App\Core\Car\Domain\Filters\BrandFilter;
 use App\Core\Car\Domain\Repositories\BrandRepositoryInterface;
 use App\Core\Shared\Application\Pagination\PaginatedResult;
 use App\Http\Requests\Brand\IndexBrandRequest;
@@ -31,7 +31,7 @@ it('lists brands successfully', function () {
 
     $repository->shouldReceive('findByFilters')
         ->once()
-        ->with(Mockery::on(static function (BrandQueryFilter $filter) {
+        ->with(Mockery::on(static function (BrandFilter $filter) {
             return $filter->search === 'Fiat' &&
                    $filter->orderBy === 'name' &&
                    $filter->direction === 'asc' &&
@@ -73,7 +73,7 @@ it('lists brands successfully with page', function () {
 
     $repository->shouldReceive('findByFilters')
         ->once()
-        ->with(Mockery::on(static function (BrandQueryFilter $filter) {
+        ->with(Mockery::on(static function (BrandFilter $filter) {
             return $filter->search === 'Fiat' &&
                 $filter->orderBy === 'name' &&
                 $filter->direction === 'asc' &&

@@ -6,7 +6,8 @@ namespace App\Core\Car\Domain\Repositories;
 
 use App\Core\Car\Domain\Collection\BrandCollection;
 use App\Core\Car\Domain\Entity\Brand;
-use App\Core\Car\Domain\Queries\BrandQueryFilter;
+use App\Core\Car\Domain\Exceptions\BrandNotFoundException;
+use App\Core\Car\Domain\Filters\BrandFilter;
 use App\Core\Shared\Application\Pagination\PaginatedResult;
 
 interface BrandRepositoryInterface
@@ -18,12 +19,21 @@ interface BrandRepositoryInterface
     /**
      * @return PaginatedResult<BrandCollection>
      */
-    public function findByFilters(BrandQueryFilter $filters): PaginatedResult;
+    public function findByFilters(BrandFilter $filters): PaginatedResult;
 
+    /**
+     * @throws BrandNotFoundException
+     */
     public function findByUuid(string $uuid): Brand;
 
+    /**
+     * @throws BrandNotFoundException
+     */
     public function update(Brand $brand): Brand;
 
+    /**
+     * @throws BrandNotFoundException
+     */
     public function deleteByUuid(string $uuid): void;
 
     public function existsByUuid(string $brandUuid): bool;

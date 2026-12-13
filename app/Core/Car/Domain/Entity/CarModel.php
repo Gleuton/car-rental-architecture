@@ -6,6 +6,7 @@ namespace App\Core\Car\Domain\Entity;
 
 use App\Core\Car\Domain\Errors\CarModelError;
 use App\Core\Car\Domain\Exceptions\CarModelDomainException;
+use App\Core\Shared\Domain\Exceptions\SharedDomainException;
 use App\Core\Shared\Domain\ValueObjects\Uuid;
 
 class CarModel
@@ -14,8 +15,8 @@ class CarModel
      * @throws CarModelDomainException
      */
     private function __construct(
-        public readonly string $uuid,
-        public readonly string $brandUuid,
+        public readonly Uuid $uuid,
+        public readonly Uuid $brandUuid,
         public readonly ?string $brandName,
         public readonly string $name,
         public readonly string $image,
@@ -33,7 +34,7 @@ class CarModel
      */
     public static function new(
         Uuid $uuid,
-        string $brandUuid,
+        Uuid $brandUuid,
         string $name,
         string $image,
         int $doorsNumber,
@@ -41,11 +42,12 @@ class CarModel
         bool $airbags,
         bool $abs
     ): self {
-        return new self($uuid->value, $brandUuid, null, $name, $image, $doorsNumber, $seatsNumber, $airbags, $abs);
+        return new self($uuid, $brandUuid, null, $name, $image, $doorsNumber, $seatsNumber, $airbags, $abs);
     }
 
     /**
      * @throws CarModelDomainException
+     * @throws SharedDomainException
      */
     public static function restore(
         string $brandUuid,
@@ -58,11 +60,22 @@ class CarModel
         string $uuid,
         ?string $brandName = null,
     ): self {
-        return new self($uuid, $brandUuid, $brandName, $name, $image, $doorsNumber, $seatsNumber, $airbags, $abs);
+        return new self(
+            Uuid::fromString($uuid),
+            Uuid::fromString($brandUuid),
+            $brandName,
+            $name,
+            $image,
+            $doorsNumber,
+            $seatsNumber,
+            $airbags,
+            $abs,
+        );
     }
 
     /**
      * @throws CarModelDomainException
+     * @throws SharedDomainException
      */
     public function update(
         ?string $brandUuid,
@@ -73,7 +86,7 @@ class CarModel
         ?bool $airbags,
         ?bool $abs
     ): self {
-        $newBrandUuid = $brandUuid ?? $this->brandUuid;
+        $newBrandUuid = Uuid::fromString($brandUuid ?? $this->brandUuid->value);
         $newName = $name ?? $this->name;
         $newDoorsNumber = $doorsNumber ?? $this->doorsNumber;
         $newSeatsNumber = $seatsNumber ?? $this->seatsNumber;

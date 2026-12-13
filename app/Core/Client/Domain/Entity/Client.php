@@ -4,58 +4,47 @@ declare(strict_types=1);
 
 namespace App\Core\Client\Domain\Entity;
 
-use App\Core\Client\Domain\Exceptions\ClientDomainException;
+use App\Core\Client\Domain\ValueObjects\ClientName;
+use App\Core\Client\Domain\ValueObjects\Cpf;
+use App\Core\Client\Domain\ValueObjects\DriverLicense;
+use App\Core\Client\Domain\ValueObjects\Email;
+use App\Core\Client\Domain\ValueObjects\Phone;
+use App\Core\Shared\Domain\Exceptions\SharedDomainException;
 use App\Core\Shared\Domain\ValueObjects\Uuid;
 
 readonly class Client
 {
-    /**
-     * @throws ClientDomainException
-     */
     private function __construct(
-        public string $uuid,
-        public string $name,
-    ) {
-        $this->validate($name);
+        public Uuid $uuid,
+        public ClientName $name,
+        public Cpf $cpf,
+        public Email $email,
+        public ?Phone $phone,
+        public DriverLicense $driverLicense,
+    ) {}
+
+    public static function new(
+        Uuid $uuid,
+        ClientName $name,
+        Cpf $cpf,
+        Email $email,
+        ?Phone $phone,
+        DriverLicense $driverLicense,
+    ): self {
+        return new self($uuid, $name, $cpf, $email, $phone, $driverLicense);
     }
 
     /**
-     * @throws ClientDomainException
+     * @throws SharedDomainException
      */
-    public static function new(Uuid $uuid, string $name): self
-    {
-        return new self($uuid->value, $name);
-    }
-
-    /**
-     * @throws ClientDomainException
-     */
-    public static function restore(string $name, string $uuid): self
-    {
-        return new self($uuid, $name);
-    }
-
-    /**
-     * @throws ClientDomainException
-     */
-    private function validate(string $name): void
-    {
-        if (trim($name) === '') {
-            throw new ClientDomainException('Client name cannot be empty');
-        }
-
-        if (mb_strlen($name) > 255) {
-            throw new ClientDomainException('Client name must not exceed 255 characters');
-        }
-    }
-
-    /**
-     * @throws ClientDomainException
-     */
-    public function update(?string $name = null): self
-    {
-        $newName = $name ?? $this->name;
-
-        return new self($this->uuid, $newName);
+    public static function restore(
+        ClientName $name,
+        Cpf $cpf,
+        Email $email,
+        ?Phone $phone,
+        DriverLicense $driverLicense,
+        string $uuid,
+    ): self {
+        return new self(Uuid::fromString($uuid), $name, $cpf, $email, $phone, $driverLicense);
     }
 }

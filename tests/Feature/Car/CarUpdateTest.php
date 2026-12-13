@@ -91,3 +91,11 @@ it('returns 401 when updating a car without authentication', function () {
     $response = $this->patchJson('/api/cars/'.$car->uuid, ['color' => 'blue']);
     $response->assertStatus(401);
 });
+
+it('returns 404 when updating an unknown car', function () {
+    authenticateApi();
+
+    $response = $this->putJson('/api/cars/11111111-1111-4111-8111-111111111111', ['color' => 'Azul']);
+
+    assertDomainNotFound($response, 'car', 6008);
+});

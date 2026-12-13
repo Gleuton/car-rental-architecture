@@ -31,3 +31,9 @@ it('returns 401 when showing a car without authentication', function () {
     $response = $this->getJson('/api/cars/'.$car->uuid);
     $response->assertStatus(401);
 });
+
+it('returns 404 when showing an unknown car', function () {
+    authenticateApi();
+
+    assertDomainNotFound($this->getJson('/api/cars/11111111-1111-4111-8111-111111111111'), 'car', 6008);
+});

@@ -5,12 +5,12 @@ declare(strict_types=1);
 use App\Core\Rental\Application\DTOs\CreateRentalDTO;
 use App\Core\Rental\Application\UseCases\CreateRentalUseCase;
 use App\Core\Rental\Domain\Entity\Rental;
+use App\Core\Rental\Domain\Enums\RentalStatus;
 use App\Core\Rental\Domain\Errors\RentalError;
 use App\Core\Rental\Domain\Exceptions\RentalDomainException;
 use App\Core\Rental\Domain\Queries\CarAvailabilityQueryInterface;
 use App\Core\Rental\Domain\Queries\ClientExistsQueryInterface;
 use App\Core\Rental\Domain\Repositories\RentalRepositoryInterface;
-use App\Core\Rental\Domain\Roles\CarIsAvailableRole;
 use App\Core\Rental\Domain\Roles\ExistsCarRole;
 use App\Core\Rental\Domain\Roles\ExistsClientRole;
 use App\Core\Rental\Domain\Roles\NoOverlappingRentalRole;
@@ -34,17 +34,15 @@ beforeEach(function () {
         ->andReturn(Uuid::fromString(TEST_CREATED_RENTAL_UUID));
 
     $this->carQuery = Mockery::mock(CarAvailabilityQueryInterface::class);
-    $this->carQuery->shouldReceive('exists')->with(TEST_RENTAL_CAR_UUID)->andReturn(true)->byDefault();
-    $this->carQuery->shouldReceive('isAvailable')->with(TEST_RENTAL_CAR_UUID)->andReturn(true)->byDefault();
+    $this->carQuery->shouldReceive('exists')->with(sameUuid(TEST_RENTAL_CAR_UUID))->andReturn(true)->byDefault();
     $this->clientQuery = Mockery::mock(ClientExistsQueryInterface::class);
-    $this->clientQuery->shouldReceive('exists')->with(TEST_RENTAL_CLIENT_UUID)->andReturn(true)->byDefault();
+    $this->clientQuery->shouldReceive('exists')->with(sameUuid(TEST_RENTAL_CLIENT_UUID))->andReturn(true)->byDefault();
 
     $this->useCase = new CreateRentalUseCase(
         $this->repository,
         $this->uuidGenerator,
         new ExistsClientRole($this->clientQuery),
         new ExistsCarRole($this->carQuery),
-        new CarIsAvailableRole($this->carQuery),
         new NoOverlappingRentalRole($this->repository),
     );
 });
@@ -60,29 +58,28 @@ function createRentalDTO(array $overrides = []): CreateRentalDTO
         'day_price_cents' => 5000,
         'start_date' => '2026-03-09 10:00:00',
         'end_date' => '2026-03-19 10:00:00',
-        'initial_km' => 1000,
-        'final_km' => 1500,
     ], $overrides));
 
     return CreateRentalDTO::fromRequest($request);
 }
 
-it('creates a rental with a generated uuid and the dto data', function () {
+it('creates a reservation with a generated uuid and the dto data', function () {
     $this->repository->shouldReceive('save')
         ->once()
-        ->with(Mockery::on(static fn (Rental $rental): bool => $rental->uuid === TEST_CREATED_RENTAL_UUID
-            && $rental->carUuid === TEST_RENTAL_CAR_UUID
-            && $rental->clientUuid === TEST_RENTAL_CLIENT_UUID
+        ->with(Mockery::on(static fn (Rental $rental): bool => $rental->uuid->value === TEST_CREATED_RENTAL_UUID
+            && $rental->carUuid->value === TEST_RENTAL_CAR_UUID
+            && $rental->clientUuid->value === TEST_RENTAL_CLIENT_UUID
             && $rental->dayPrice->equals(Money::fromCents(5000))
             && $rental->period->startDate() === '2026-03-09 10:00:00'
             && $rental->period->endDate() === '2026-03-19 10:00:00'
-            && $rental->initialKm === 1000
-            && $rental->finalKm === 1500))
+            && $rental->status === RentalStatus::RESERVED
+            && $rental->pickUp === null
+            && $rental->dropOff === null))
         ->andReturnUsing(static fn (Rental $rental): Rental => $rental);
 
     $result = $this->useCase->execute(createRentalDTO());
 
-    expect($result->uuid)->toBe(TEST_CREATED_RENTAL_UUID)
+    expect($result->uuid->value)->toBe(TEST_CREATED_RENTAL_UUID)
         ->and($result->totalPrice()->cents)->toBe(50000);
 });
 
@@ -92,8 +89,9 @@ it('returns the rental persisted by the repository', function () {
         TEST_RENTAL_CLIENT_UUID,
         Money::fromCents(5000),
         RentalPeriod::fromStrings('2026-03-09 10:00:00', '2026-03-19 10:00:00'),
-        1000,
-        1500,
+        RentalStatus::RESERVED,
+        null,
+        null,
         TEST_CREATED_RENTAL_UUID,
     );
 
@@ -124,7 +122,7 @@ it('does not save the rental when the day price is negative', function () {
 );
 
 it('does not save the rental when the client does not exist', function () {
-    $this->clientQuery->shouldReceive('exists')->with(TEST_RENTAL_CLIENT_UUID)->andReturn(false);
+    $this->clientQuery->shouldReceive('exists')->with(sameUuid(TEST_RENTAL_CLIENT_UUID))->andReturn(false);
     $this->repository->shouldNotReceive('save');
 
     $this->useCase->execute(createRentalDTO());
@@ -135,8 +133,7 @@ it('does not save the rental when the client does not exist', function () {
 );
 
 it('does not save the rental when the car does not exist', function () {
-    $this->carQuery->shouldReceive('exists')->with(TEST_RENTAL_CAR_UUID)->andReturn(false);
-    $this->carQuery->shouldReceive('isAvailable')->with(TEST_RENTAL_CAR_UUID)->andReturn(false);
+    $this->carQuery->shouldReceive('exists')->with(sameUuid(TEST_RENTAL_CAR_UUID))->andReturn(false);
     $this->repository->shouldNotReceive('save');
 
     $this->useCase->execute(createRentalDTO());
@@ -146,21 +143,18 @@ it('does not save the rental when the car does not exist', function () {
     RentalError::CAR_NOT_FOUND->value,
 );
 
-it('does not save the rental when the car is not available', function () {
-    $this->carQuery->shouldReceive('isAvailable')->with(TEST_RENTAL_CAR_UUID)->andReturn(false);
-    $this->repository->shouldNotReceive('save');
+it('reserves a car that is not in the yard now', function () {
+    $this->carQuery->shouldNotReceive('isAvailable');
+    $this->repository->shouldReceive('save')->once()->andReturnArg(0);
 
-    $this->useCase->execute(createRentalDTO());
-})->throws(
-    RentalDomainException::class,
-    RentalError::CAR_UNAVAILABLE->message(),
-    RentalError::CAR_UNAVAILABLE->value,
-);
+    $result = $this->useCase->execute(createRentalDTO());
+
+    expect($result->status)->toBe(RentalStatus::RESERVED);
+});
 
 it('does not query car and client when the rental data is invalid', function () {
     $this->clientQuery->shouldNotReceive('exists');
     $this->carQuery->shouldNotReceive('exists');
-    $this->carQuery->shouldNotReceive('isAvailable');
     $this->repository->shouldNotReceive('existsOverlapping');
 
     $this->useCase->execute(createRentalDTO(['end_date' => '2026-03-01 10:00:00']));
@@ -168,7 +162,7 @@ it('does not query car and client when the rental data is invalid', function () 
 
 it('does not save the rental when the car is already rented in the period', function () {
     $this->repository->shouldReceive('existsOverlapping')
-        ->with(TEST_RENTAL_CAR_UUID, Mockery::type(RentalPeriod::class), null)
+        ->with(sameUuid(TEST_RENTAL_CAR_UUID), Mockery::type(RentalPeriod::class), null)
         ->andReturn(true);
     $this->repository->shouldNotReceive('save');
 
@@ -179,9 +173,9 @@ it('does not save the rental when the car is already rented in the period', func
     RentalError::CAR_ALREADY_RENTED_IN_PERIOD->value,
 );
 
-it('does not check overlapping rentals of a car that is not available', function () {
-    $this->carQuery->shouldReceive('isAvailable')->with(TEST_RENTAL_CAR_UUID)->andReturn(false);
+it('does not check overlapping rentals of a car that does not exist', function () {
+    $this->carQuery->shouldReceive('exists')->with(sameUuid(TEST_RENTAL_CAR_UUID))->andReturn(false);
     $this->repository->shouldNotReceive('existsOverlapping');
 
     $this->useCase->execute(createRentalDTO());
-})->throws(RentalDomainException::class, RentalError::CAR_UNAVAILABLE->message());
+})->throws(RentalDomainException::class, RentalError::CAR_NOT_FOUND->message());

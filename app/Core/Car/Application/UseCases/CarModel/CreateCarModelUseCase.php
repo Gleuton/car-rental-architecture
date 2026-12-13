@@ -13,6 +13,7 @@ use App\Core\Car\Domain\Roles\CarModelAlreadyExistsRole;
 use App\Core\Car\Domain\Roles\ExistsBrandRole;
 use App\Core\Shared\Domain\Identity\UuidGeneratorInterface;
 use App\Core\Shared\Domain\Storage\FileStorageInterface;
+use App\Core\Shared\Domain\ValueObjects\Uuid;
 use App\Core\Shared\Infra\Adapters\LaravelUploadedFileAdapter;
 
 readonly class CreateCarModelUseCase
@@ -39,7 +40,7 @@ readonly class CreateCarModelUseCase
         try {
             $carModel = CarModel::new(
                 $this->uuidGenerator->generate(),
-                $dto->brandUuid,
+                Uuid::fromString($dto->brandUuid),
                 $dto->name,
                 $imagePath,
                 $dto->doorsNumber,

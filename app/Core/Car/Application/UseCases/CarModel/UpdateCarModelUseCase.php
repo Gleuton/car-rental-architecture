@@ -35,7 +35,7 @@ readonly class UpdateCarModelUseCase
         $carModel = $this->repository->findByUuid($dto->uuid);
 
         if ($dto->name && ($dto->name !== $carModel->name)) {
-            $this->carModelAlreadyRole->validate($dto->name, $dto->brandUuid ?? $carModel->brandUuid);
+            $this->carModelAlreadyRole->validate($dto->name, $dto->brandUuid ?? $carModel->brandUuid->value);
         }
 
         $imagePath = $this->updateImage($dto, $carModel, $carModel->image);

@@ -21,6 +21,11 @@ class UpdateClientRequest extends FormRequest
     {
         return [
             'name' => 'nullable|string|max:255',
+            'cpf' => 'nullable|string|max:14',
+            'email' => 'nullable|string|max:254',
+            'phone' => 'nullable|string|max:20',
+            'driver_license_number' => 'nullable|string|max:20',
+            'driver_license_expires_at' => 'nullable|date_format:Y-m-d',
         ];
     }
 }

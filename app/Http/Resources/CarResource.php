@@ -13,7 +13,7 @@ class CarResource
     public static function CarToArray(Car $car): array
     {
         return [
-            'uuid' => $car->uuid,
+            'uuid' => $car->uuid->value,
             'licensePlate' => $car->licensePlate(),
             'color' => $car->color(),
             'isAvailable' => $car->isAvailable(),

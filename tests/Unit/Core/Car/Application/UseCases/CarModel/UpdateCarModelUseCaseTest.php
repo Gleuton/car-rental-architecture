@@ -9,6 +9,7 @@ use App\Core\Car\Domain\Errors\BrandError;
 use App\Core\Car\Domain\Errors\CarModelError;
 use App\Core\Car\Domain\Exceptions\BrandDomainException;
 use App\Core\Car\Domain\Exceptions\CarModelDomainException;
+use App\Core\Car\Domain\Exceptions\CarModelNotFoundException;
 use App\Core\Car\Domain\Repositories\CarModelRepositoryInterface;
 use App\Core\Car\Domain\Roles\CarModelAlreadyExistsRole;
 use App\Core\Car\Domain\Roles\ExistsBrandRole;
@@ -104,7 +105,7 @@ it('updates a car model with all fields successfully', function () {
     $this->repository->shouldReceive('update')
         ->once()
         ->with(Mockery::on(static function (DomainCarModel $carModel): bool {
-            return $carModel->brandUuid === '22222222-2222-4222-8222-222222222222' &&
+            return $carModel->brandUuid->value === '22222222-2222-4222-8222-222222222222' &&
                 $carModel->name === 'Corolla' &&
                 $carModel->image === 'car_models/corolla.png' &&
                 $carModel->doorsNumber === 5 &&
@@ -117,7 +118,7 @@ it('updates a car model with all fields successfully', function () {
     $result = $this->useCase->execute($dto);
 
     expect($result->name)->toBe('Corolla')
-        ->and($result->brandUuid)->toBe('22222222-2222-4222-8222-222222222222')
+        ->and($result->brandUuid->value)->toBe('22222222-2222-4222-8222-222222222222')
         ->and($result->image)->toBe('car_models/corolla.png')
         ->and($result->doorsNumber)->toBe(5)
         ->and($result->seatsNumber)->toBe(7)
@@ -147,7 +148,7 @@ it('updates car model name only', function () {
         ->once()
         ->with(Mockery::on(static function (DomainCarModel $carModel): bool {
             return $carModel->name === 'Accord' &&
-                $carModel->brandUuid === '11111111-1111-4111-8111-111111111111' &&
+                $carModel->brandUuid->value === '11111111-1111-4111-8111-111111111111' &&
                 $carModel->image === 'car_models/civic.png';
         }))
         ->andReturnUsing(static fn (DomainCarModel $carModel) => $carModel);
@@ -155,7 +156,7 @@ it('updates car model name only', function () {
     $result = $this->useCase->execute($dto);
 
     expect($result->name)->toBe('Accord')
-        ->and($result->brandUuid)->toBe('11111111-1111-4111-8111-111111111111')
+        ->and($result->brandUuid->value)->toBe('11111111-1111-4111-8111-111111111111')
         ->and($result->image)->toBe('car_models/civic.png');
 });
 
@@ -178,14 +179,14 @@ it('updates car model brand only', function () {
     $this->repository->shouldReceive('update')
         ->once()
         ->with(Mockery::on(static function (DomainCarModel $carModel): bool {
-            return $carModel->brandUuid === '22222222-2222-4222-8222-222222222222' &&
+            return $carModel->brandUuid->value === '22222222-2222-4222-8222-222222222222' &&
                 $carModel->name === 'Civic';
         }))
         ->andReturnUsing(static fn (DomainCarModel $carModel) => $carModel);
 
     $result = $this->useCase->execute($dto);
 
-    expect($result->brandUuid)->toBe('22222222-2222-4222-8222-222222222222')
+    expect($result->brandUuid->value)->toBe('22222222-2222-4222-8222-222222222222')
         ->and($result->name)->toBe('Civic');
 });
 
@@ -290,8 +291,8 @@ it('propagates exception when car model is not found during update', function ()
     $this->repository->shouldReceive('findByUuid')
         ->with('99999999-9999-4999-8999-999999999999')
         ->once()
-        ->andThrow(new RuntimeException('Car model not found'));
+        ->andThrow(new CarModelNotFoundException());
 
     expect(fn () => $this->useCase->execute($dto))
-        ->toThrow(RuntimeException::class);
+        ->toThrow(CarModelNotFoundException::class);
 });

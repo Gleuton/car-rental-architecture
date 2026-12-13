@@ -4,11 +4,12 @@ export function createCar(payload) {
     return httpClient.post('/api/cars', payload);
 }
 
-export function listCars({page = 1, search = ''} = {}) {
+export function listCars({page = 1, search = '', perPage} = {}) {
     return httpClient.get('/api/cars', {
         params: {
             page,
             license_plate: search,
+            per_page: perPage,
         },
     });
 }

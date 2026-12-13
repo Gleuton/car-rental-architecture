@@ -42,6 +42,7 @@ const {
 
 const {
     deleteInfo,
+    alertsDelete,
     getDeleteInfo,
     deleteSubmit,
     resetDeleteInfo,
@@ -120,6 +121,7 @@ const {
     />
     <DeleteModal
         :delete-info="deleteInfo"
+        :alerts="alertsDelete"
         title="Deletar Carro"
         entity-label="o carro de placa"
         modal-id="deleteCar"

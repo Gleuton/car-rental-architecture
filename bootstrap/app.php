@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Core\Shared\Domain\DomainException;
+use App\Http\Responses\DomainErrorResponse;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -19,15 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
         //
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->render(function (DomainException $e) {
-            return response()->json([
-                'type' => 'DOMAIN_ERROR',
-                'domain' => $e->domain,
-                'code' => $e->errorCode,
-                'app_code' => $e->appCode,
-                'message' => $e->getMessage(),
-            ], 409);
-        });
+        $exceptions->render(fn (DomainException $e) => DomainErrorResponse::from($e));
 
         $exceptions->render(function (NotFoundHttpException $e) {
             return response()->json([

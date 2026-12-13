@@ -5,7 +5,7 @@ export function useEntityList(fetchFn) {
     const pagination = ref({});
     const currentSearch = ref('');
 
-    function loadList(page = 1, search = '', extraParams = {}) {
+    function loadList(page = 1, search = currentSearch.value, extraParams = {}) {
         currentSearch.value = search;
         return fetchFn({ page, search, ...extraParams })
             .then((response) => {

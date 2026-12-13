@@ -11,6 +11,8 @@ const CAR_CODE_MESSAGES = {
     NOT_FOUND: 'Carro não encontrado.',
     ALREADY_EXISTS: 'Já existe um carro com essa placa.',
     MODEL_NOT_FOUND: 'Modelo do carro não encontrado.',
+    KM_CANNOT_DECREASE: 'A quilometragem do carro não pode diminuir.',
+    HAS_RENTALS: 'O carro tem locações e não pode ser excluído.',
 };
 
 const CAR_APP_CODE_MESSAGES = {
@@ -24,6 +26,8 @@ const CAR_APP_CODE_MESSAGES = {
     6008: CAR_CODE_MESSAGES.NOT_FOUND,
     6009: CAR_CODE_MESSAGES.ALREADY_EXISTS,
     6010: CAR_CODE_MESSAGES.MODEL_NOT_FOUND,
+    6011: CAR_CODE_MESSAGES.KM_CANNOT_DECREASE,
+    6012: CAR_CODE_MESSAGES.HAS_RENTALS,
 };
 
 export function mapCarDomainError(data) {

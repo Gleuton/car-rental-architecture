@@ -8,6 +8,7 @@ use App\Core\Rental\Domain\Errors\RentalError;
 use App\Core\Rental\Domain\Exceptions\RentalDomainException;
 use App\Core\Rental\Domain\Repositories\RentalRepositoryInterface;
 use App\Core\Rental\Domain\ValueObjects\RentalPeriod;
+use App\Core\Shared\Domain\ValueObjects\Uuid;
 
 readonly class NoOverlappingRentalRole
 {
@@ -20,7 +21,7 @@ readonly class NoOverlappingRentalRole
     /**
      * @throws RentalDomainException
      */
-    public function validate(string $carUuid, RentalPeriod $period, ?string $ignoredRentalUuid = null): void
+    public function validate(Uuid $carUuid, RentalPeriod $period, ?Uuid $ignoredRentalUuid = null): void
     {
         $blockedWindow = $period->expandedBy(self::PREPARATION_INTERVAL_IN_SECONDS);
 

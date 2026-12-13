@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Resources;
 
+use App\Core\Rental\Domain\Collection\RentalCollection;
 use App\Core\Rental\Domain\Entity\Rental;
-use App\Core\Rental\Domain\Entity\RentalCollection;
 use App\Core\Shared\Application\Pagination\PaginatedResult;
 use App\Core\Shared\Domain\Exceptions\SharedDomainException;
 
@@ -17,14 +17,17 @@ class RentalResource
     public static function toArray(Rental $rental): array
     {
         return [
-            'uuid' => $rental->uuid,
-            'carUuid' => $rental->carUuid,
-            'clientUuid' => $rental->clientUuid,
+            'uuid' => $rental->uuid->value,
+            'carUuid' => $rental->carUuid->value,
+            'clientUuid' => $rental->clientUuid->value,
             'dayPriceCents' => $rental->dayPrice->cents,
             'startDate' => $rental->period->startDate(),
             'endDate' => $rental->period->endDate(),
-            'initialKm' => $rental->initialKm,
-            'finalKm' => $rental->finalKm,
+            'status' => $rental->status->value,
+            'initialKm' => $rental->pickUp?->km,
+            'pickedUpAt' => $rental->pickUp?->moment(),
+            'finalKm' => $rental->dropOff?->km,
+            'returnedAt' => $rental->dropOff?->moment(),
             'totalPriceCents' => $rental->totalPrice()->cents,
         ];
     }

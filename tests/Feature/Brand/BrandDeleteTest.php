@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Models\Brand;
+use App\Models\CarModel;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
@@ -37,11 +38,24 @@ it('returns 404 when deleting non-existent brand', function () {
 
     $response = $this->deleteJson('/api/brands/invalid-uuid');
 
-    $response->assertStatus(404);
+    assertDomainNotFound($response, 'brand', 4005);
 });
 
 it('returns 401 when deleting a brand without authentication', function () {
     $brand = Brand::factory()->create(['name' => 'Toyota', 'image' => 'brands/toyota.png']);
     $response = $this->deleteJson('/api/brands/'.$brand->uuid);
     $response->assertStatus(401);
+});
+
+it('does not delete a brand that has models', function () {
+    authenticateApi();
+    $carModel = CarModel::factory()->create();
+
+    $response = $this->deleteJson("/api/brands/{$carModel->brand_uuid}");
+
+    $response->assertStatus(409)
+        ->assertJsonPath('domain', 'brand')
+        ->assertJsonPath('code', 'HAS_MODELS')
+        ->assertJsonPath('app_code', 4008);
+    $this->assertDatabaseHas('brands', ['uuid' => $carModel->brand_uuid]);
 });

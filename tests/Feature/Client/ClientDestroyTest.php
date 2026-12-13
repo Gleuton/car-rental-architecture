@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Models\Client;
+use App\Models\Rental;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
@@ -26,7 +27,7 @@ it('returns 404 when trying to delete non-existent client', function () {
 
     $response = $this->deleteJson('/api/clients/not-found-uuid');
 
-    $response->assertStatus(404);
+    assertDomainNotFound($response, 'client', 8010);
 });
 
 it('deletes client and can list remaining clients', function () {
@@ -52,4 +53,17 @@ it('returns 401 when deleting a client without authentication', function () {
     $client = Client::factory()->create();
     $response = $this->deleteJson("/api/clients/{$client->uuid}");
     $response->assertStatus(401);
+});
+
+it('does not delete a client with rentals', function () {
+    authenticateApi();
+    $rental = Rental::factory()->create();
+
+    $response = $this->deleteJson("/api/clients/{$rental->client_uuid}");
+
+    $response->assertStatus(409)
+        ->assertJsonPath('domain', 'client')
+        ->assertJsonPath('code', 'HAS_RENTALS')
+        ->assertJsonPath('app_code', 8009);
+    $this->assertDatabaseHas('clients', ['uuid' => $rental->client_uuid]);
 });

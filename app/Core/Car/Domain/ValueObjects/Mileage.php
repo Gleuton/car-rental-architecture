@@ -20,6 +20,18 @@ readonly class Mileage
     /**
      * @throws CarDomainException
      */
+    public function advanceTo(int $km): self
+    {
+        if ($km < $this->mileage) {
+            throw new CarDomainException(CarError::KM_CANNOT_DECREASE);
+        }
+
+        return new self($km);
+    }
+
+    /**
+     * @throws CarDomainException
+     */
     private function validate(): void
     {
         if ($this->mileage < 0) {

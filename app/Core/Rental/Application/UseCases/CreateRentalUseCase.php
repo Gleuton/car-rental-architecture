@@ -8,7 +8,6 @@ use App\Core\Rental\Application\DTOs\CreateRentalDTO;
 use App\Core\Rental\Domain\Entity\Rental;
 use App\Core\Rental\Domain\Exceptions\RentalDomainException;
 use App\Core\Rental\Domain\Repositories\RentalRepositoryInterface;
-use App\Core\Rental\Domain\Roles\CarIsAvailableRole;
 use App\Core\Rental\Domain\Roles\ExistsCarRole;
 use App\Core\Rental\Domain\Roles\ExistsClientRole;
 use App\Core\Rental\Domain\Roles\NoOverlappingRentalRole;
@@ -16,6 +15,7 @@ use App\Core\Rental\Domain\ValueObjects\RentalPeriod;
 use App\Core\Shared\Domain\Exceptions\SharedDomainException;
 use App\Core\Shared\Domain\Identity\UuidGeneratorInterface;
 use App\Core\Shared\Domain\ValueObjects\Money;
+use App\Core\Shared\Domain\ValueObjects\Uuid;
 
 readonly class CreateRentalUseCase
 {
@@ -24,7 +24,6 @@ readonly class CreateRentalUseCase
         private UuidGeneratorInterface $uuidGenerator,
         private ExistsClientRole $existsClientRole,
         private ExistsCarRole $existsCarRole,
-        private CarIsAvailableRole $carIsAvailableRole,
         private NoOverlappingRentalRole $noOverlappingRentalRole,
     ) {}
 
@@ -36,17 +35,14 @@ readonly class CreateRentalUseCase
     {
         $rental = Rental::new(
             $this->uuidGenerator->generate(),
-            $dto->carUuid,
-            $dto->clientUuid,
+            Uuid::fromString($dto->carUuid),
+            Uuid::fromString($dto->clientUuid),
             Money::fromCents($dto->dayPriceCents),
             RentalPeriod::fromStrings($dto->startDate, $dto->endDate),
-            $dto->initialKm,
-            $dto->finalKm,
         );
 
         $this->existsClientRole->validate($rental->clientUuid);
         $this->existsCarRole->validate($rental->carUuid);
-        $this->carIsAvailableRole->validate($rental->carUuid);
         $this->noOverlappingRentalRole->validate($rental->carUuid, $rental->period);
 
         return $this->rentalRepository->save($rental);

@@ -19,7 +19,7 @@ it('can show a client by uuid', function () {
 
     $response->assertStatus(200)
         ->assertJsonStructure([
-            'data' => ['uuid', 'name'],
+            'data' => ['uuid', 'name', 'cpf', 'email', 'phone', 'driverLicenseNumber', 'driverLicenseExpiresAt'],
         ])
         ->assertJsonPath('data.uuid', $client->uuid)
         ->assertJsonPath('data.name', 'John Doe')
@@ -31,7 +31,7 @@ it('returns 404 when client is not found', function () {
 
     $response = $this->getJson('/api/clients/'.(string) Str::uuid());
 
-    $response->assertStatus(404);
+    assertDomainNotFound($response, 'client', 8010);
 });
 
 it('returns 401 when showing a client without authentication', function () {

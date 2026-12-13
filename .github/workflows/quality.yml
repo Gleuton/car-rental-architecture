@@ -67,6 +67,11 @@ jobs:
       - name: Install dependencies
         run: composer install --no-interaction --prefer-dist --optimize-autoloader
 
+      - name: Prepare environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
       - name: Run Domain Unit Tests
         run: XDEBUG_MODE=off vendor/bin/pest --testsuite=Unit
 
@@ -96,6 +101,11 @@ jobs:
       - name: Install dependencies
         run: composer install --no-interaction --prefer-dist --optimize-autoloader
 
+      - name: Prepare environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
       - name: Run Feature Tests
         run: XDEBUG_MODE=off vendor/bin/pest --testsuite=Feature
 
@@ -124,6 +134,11 @@ jobs:
 
       - name: Install dependencies
         run: composer install --no-interaction --prefer-dist --optimize-autoloader
+
+      - name: Prepare environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate
 
       - name: Run Tests with Coverage
         run: vendor/bin/pest --coverage --min=85 --coverage-clover=coverage/clover.xml

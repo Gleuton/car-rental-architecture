@@ -7,7 +7,8 @@ namespace App\Core\Car\Infra\Persistence;
 use App\Core\Car\Domain\Collection\BrandCollection;
 use App\Core\Car\Domain\Entity\Brand as DomainBrand;
 use App\Core\Car\Domain\Exceptions\BrandDomainException;
-use App\Core\Car\Domain\Queries\BrandQueryFilter;
+use App\Core\Car\Domain\Exceptions\BrandNotFoundException;
+use App\Core\Car\Domain\Filters\BrandFilter;
 use App\Core\Car\Domain\Repositories\BrandRepositoryInterface;
 use App\Core\Shared\Application\Pagination\PaginatedResult;
 use App\Core\Shared\Domain\Exceptions\SharedDomainException;
@@ -27,7 +28,7 @@ class EloquentBrandRepository implements BrandRepositoryInterface
     /**
      * @return PaginatedResult<BrandCollection>
      */
-    public function findByFilters(BrandQueryFilter $filters): PaginatedResult
+    public function findByFilters(BrandFilter $filters): PaginatedResult
     {
         $paginator = EloquentBrand::query()
             ->when(
@@ -60,7 +61,7 @@ class EloquentBrandRepository implements BrandRepositoryInterface
 
     public function findByUuid(string $uuid): DomainBrand
     {
-        $model = EloquentBrand::query()->where('uuid', $uuid)->firstOrFail();
+        $model = $this->findModel($uuid);
 
         return $this->toDomainBrand($model);
     }
@@ -70,7 +71,7 @@ class EloquentBrandRepository implements BrandRepositoryInterface
      */
     public function update(DomainBrand $brand): DomainBrand
     {
-        $model = EloquentBrand::query()->where('uuid', $brand->uuid())->firstOrFail();
+        $model = $this->findModel($brand->uuid());
 
         $model->update([
             'name' => $brand->name(),
@@ -82,7 +83,7 @@ class EloquentBrandRepository implements BrandRepositoryInterface
 
     public function deleteByUuid(string $uuid): void
     {
-        $model = EloquentBrand::query()->where('uuid', $uuid)->firstOrFail();
+        $model = $this->findModel($uuid);
         $model->delete();
     }
 
@@ -101,5 +102,13 @@ class EloquentBrandRepository implements BrandRepositoryInterface
             $model->image,
             $model->uuid,
         );
+    }
+
+    /**
+     * @throws BrandNotFoundException
+     */
+    private function findModel(string $uuid): EloquentBrand
+    {
+        return EloquentBrand::query()->where('uuid', $uuid)->first() ?? throw new BrandNotFoundException();
     }
 }

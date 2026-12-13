@@ -20,12 +20,4 @@ class ApiAuthServiceProvider extends ServiceProvider
             JwtTokenAuthService::class
         );
     }
-
-    /**
-     * Bootstrap services.
-     */
-    public function boot(): void
-    {
-        //
-    }
 }

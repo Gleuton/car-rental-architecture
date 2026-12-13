@@ -20,12 +20,4 @@ class BrandServiceProvider extends ServiceProvider
             EloquentBrandRepository::class
         );
     }
-
-    /**
-     * Bootstrap services.
-     */
-    public function boot(): void
-    {
-        //
-    }
 }

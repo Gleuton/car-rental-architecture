@@ -18,6 +18,10 @@ defineProps({
         type: String,
         required: true,
     },
+    alerts: {
+        type: Array,
+        default: () => [],
+    },
 });
 </script>
 
@@ -26,6 +30,14 @@ defineProps({
         <template #body>
             <div v-if="deleteInfo?.uuid">
                 <p>Tem certeza que deseja deletar {{ entityLabel }} <b>{{ deleteInfo.name }}</b>?</p>
+            </div>
+            <div
+                v-for="(alert, index) in alerts"
+                :key="alert + index"
+                class="alert alert-danger"
+                role="alert"
+            >
+                {{ alert }}
             </div>
         </template>
         <template #footer>

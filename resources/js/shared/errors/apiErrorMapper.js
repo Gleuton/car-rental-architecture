@@ -13,6 +13,18 @@ const FIELD_LABELS = {
     color: 'Cor',
     km: 'Quilometragem',
     is_available: 'Disponibilidade',
+    cpf: 'CPF',
+    email: 'E-mail',
+    phone: 'Telefone',
+    driver_license_number: 'Número da CNH',
+    driver_license_expires_at: 'Validade da CNH',
+    client_uuid: 'Cliente',
+    car_uuid: 'Carro',
+    start_date: 'Início',
+    end_date: 'Término',
+    day_price_cents: 'Diária',
+    final_km: 'Km final',
+    status: 'Status',
 };
 
 const VALIDATION_KEY_MESSAGES = {
@@ -22,6 +34,11 @@ const VALIDATION_KEY_MESSAGES = {
     'validation.mimes': 'O tipo do arquivo enviado não e permitido.',
     'validation.max.string': 'O texto informado e maior do que o permitido.',
     'validation.max.file': 'O arquivo excede o tamanho máximo permitido.',
+    'validation.email': 'Informe um e-mail válido.',
+    'validation.date_format': 'Data em formato inválido.',
+    'validation.integer': 'Informe um número inteiro.',
+    'validation.min.numeric': 'O valor informado é menor do que o permitido.',
+    'validation.uuid': 'Selecione um item válido.',
 };
 
 function translateValidationMessage(message) {

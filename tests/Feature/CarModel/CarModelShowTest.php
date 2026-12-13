@@ -32,7 +32,7 @@ it('returns 404 when tray show non-existent ModelCar', function () {
     authenticateApi();
     $response = $this->getJson('/api/car-models/'.(string) Str::uuid());
 
-    $response->assertStatus(404);
+    assertDomainNotFound($response, 'car_model', 5004);
 });
 
 it('returns 401 when showing a car model without authentication', function () {

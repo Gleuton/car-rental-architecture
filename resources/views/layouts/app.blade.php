@@ -32,10 +32,10 @@
                     <ul class="navbar-nav me-auto">
                         @Auth
                             <li class="nav-item">
-                                <a class="nav-link" href="#">Clientes</a>
+                                <a class="nav-link" href="{{ route('web.clients.index') }}">Clientes</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link" href="">Locações</a>
+                                <a class="nav-link" href="{{ route('web.rentals.index') }}">Locações</a>
                             </li>
 
                             <li class="nav-item dropdown">
