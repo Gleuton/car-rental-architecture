@@ -1,9 +1,11 @@
 <script setup>
+import RentalActionModal from '@modules/rental/components/RentalActionModal.vue';
 import RentalCreateModal from '@modules/rental/components/RentalCreateModal.vue';
 import RentalDetailsModal from '@modules/rental/components/RentalDetailsModal.vue';
 import RentalEditModal from '@modules/rental/components/RentalEditModal.vue';
 import RentalFilters from '@modules/rental/components/RentalFilters.vue';
 import TableRentals from '@modules/rental/components/TableRentals.vue';
+import { RENTAL_ACTION_MODAL_ID, useRentalActions } from '@modules/rental/composables/useRentalActions.js';
 import { useRentalCreate } from '@modules/rental/composables/useRentalCreate.js';
 import { useRentalDetails } from '@modules/rental/composables/useRentalDetails.js';
 import { useRentalEdit } from '@modules/rental/composables/useRentalEdit.js';
@@ -53,6 +55,34 @@ const {
 } = useRentalEdit({
     onSuccess: () => loadRentalList(),
 });
+
+const {
+    pendingAction,
+    alertsAction,
+    isRunningAction,
+    prepareAction,
+    confirmAction,
+    resetAction,
+} = useRentalActions({
+    onSuccess: () => loadRentalList(),
+});
+
+const ACTIONS_BY_STATUS = {
+    reserved: [
+        { type: 'pickUp', label: 'Retirar', buttonClass: 'btn-success' },
+        { type: 'cancel', label: 'Cancelar', buttonClass: 'btn-warning' },
+        { type: 'remove', label: 'Excluir', buttonClass: 'btn-danger' },
+    ],
+    active: [
+        { type: 'returnCar', label: 'Devolver', buttonClass: 'btn-success' },
+    ],
+    returned: [
+        { type: 'remove', label: 'Excluir', buttonClass: 'btn-danger' },
+    ],
+    canceled: [
+        { type: 'remove', label: 'Excluir', buttonClass: 'btn-danger' },
+    ],
+};
 </script>
 
 <template>
@@ -95,6 +125,16 @@ const {
                                         data-bs-target="#editRental"
                                         @click="getEditInfo(rental.uuid)"
                                     >Editar</button>
+                                    <button
+                                        v-for="action in ACTIONS_BY_STATUS[rental.status] ?? []"
+                                        :key="action.type"
+                                        type="button"
+                                        class="btn"
+                                        :class="action.buttonClass"
+                                        data-bs-toggle="modal"
+                                        :data-bs-target="`#${RENTAL_ACTION_MODAL_ID}`"
+                                        @click="prepareAction(action.type, rental)"
+                                    >{{ action.label }}</button>
                                 </div>
                             </template>
                         </TableRentals>
@@ -134,5 +174,12 @@ const {
         :car-label-of="carLabelOf"
         @confirm="submitUpdate"
         @close="resetEditInfo"
+    />
+    <RentalActionModal
+        :pending-action="pendingAction"
+        :alerts="alertsAction"
+        :is-running="isRunningAction"
+        @confirm="confirmAction"
+        @close="resetAction"
     />
 </template>
