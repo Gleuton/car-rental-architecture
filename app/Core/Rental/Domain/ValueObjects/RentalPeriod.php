@@ -6,8 +6,10 @@ namespace App\Core\Rental\Domain\ValueObjects;
 
 use App\Core\Rental\Domain\Errors\RentalError;
 use App\Core\Rental\Domain\Exceptions\RentalDomainException;
+use DateInterval;
 use DateTimeImmutable;
 use DateTimeZone;
+use InvalidArgumentException;
 
 final readonly class RentalPeriod
 {
@@ -43,6 +45,17 @@ final readonly class RentalPeriod
         $startedDays = (int) ceil($elapsedSeconds / self::SECONDS_PER_DAY);
 
         return max(self::MINIMUM_DAYS, $startedDays);
+    }
+
+    public function expandedBy(int $seconds): self
+    {
+        if ($seconds < 0) {
+            throw new InvalidArgumentException('Period expansion cannot be negative');
+        }
+
+        $expansion = new DateInterval("PT{$seconds}S");
+
+        return new self($this->startAt->sub($expansion), $this->endAt->add($expansion));
     }
 
     public function startDate(): string

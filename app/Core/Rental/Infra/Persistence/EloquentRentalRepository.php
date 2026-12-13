@@ -61,6 +61,16 @@ class EloquentRentalRepository implements RentalRepositoryInterface
         return $this->toDomain($model);
     }
 
+    public function existsOverlapping(string $carUuid, RentalPeriod $window, ?string $ignoredRentalUuid = null): bool
+    {
+        return EloquentRental::query()
+            ->where('car_uuid', $carUuid)
+            ->where('start_date', '<', $window->endDate())
+            ->where('end_date', '>', $window->startDate())
+            ->when($ignoredRentalUuid, fn ($query) => $query->whereKeyNot($ignoredRentalUuid))
+            ->exists();
+    }
+
     /**
      * @return PaginatedResult<RentalCollection>
      */

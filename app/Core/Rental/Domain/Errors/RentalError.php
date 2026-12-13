@@ -14,6 +14,7 @@ enum RentalError: int
     case CAR_NOT_FOUND = 7007;
     case CLIENT_NOT_FOUND = 7008;
     case CAR_UNAVAILABLE = 7009;
+    case CAR_ALREADY_RENTED_IN_PERIOD = 7010;
 
     public function message(): string
     {
@@ -26,6 +27,7 @@ enum RentalError: int
             self::CAR_NOT_FOUND => 'Car not found',
             self::CLIENT_NOT_FOUND => 'Client not found',
             self::CAR_UNAVAILABLE => 'Car is not available for rental',
+            self::CAR_ALREADY_RENTED_IN_PERIOD => 'Car is already rented or in preparation in this period (minimum 2 hours between rentals)',
         };
     }
 }

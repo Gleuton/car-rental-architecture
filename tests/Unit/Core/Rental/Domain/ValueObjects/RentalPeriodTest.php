@@ -88,3 +88,33 @@ it('counts days in utc regardless of the default timezone', function () {
         date_default_timezone_set($originalTimezone);
     }
 });
+
+it('expands the period backwards and forwards by the given seconds', function (int $seconds, string $expectedStart, string $expectedEnd) {
+    $period = RentalPeriod::fromStrings('2026-01-10 10:00:00', '2026-01-10 12:00:00');
+
+    $expandedPeriod = $period->expandedBy($seconds);
+
+    expect($expandedPeriod->startDate())->toBe($expectedStart)
+        ->and($expandedPeriod->endDate())->toBe($expectedEnd);
+})->with([
+    'zero seconds' => [0, '2026-01-10 10:00:00', '2026-01-10 12:00:00'],
+    'one second' => [1, '2026-01-10 09:59:59', '2026-01-10 12:00:01'],
+    'two hours' => [7200, '2026-01-10 08:00:00', '2026-01-10 14:00:00'],
+    'crossing midnight' => [36000, '2026-01-10 00:00:00', '2026-01-10 22:00:00'],
+    'crossing to adjacent days' => [43200, '2026-01-09 22:00:00', '2026-01-11 00:00:00'],
+]);
+
+it('keeps the original period unchanged when expanding', function () {
+    $period = RentalPeriod::fromStrings('2026-01-10 10:00:00', '2026-01-10 12:00:00');
+
+    $period->expandedBy(7200);
+
+    expect($period->startDate())->toBe('2026-01-10 10:00:00')
+        ->and($period->endDate())->toBe('2026-01-10 12:00:00');
+});
+
+it('rejects a negative expansion', function () {
+    $period = RentalPeriod::fromStrings('2026-01-10 10:00:00', '2026-01-10 12:00:00');
+
+    $period->expandedBy(-1);
+})->throws(InvalidArgumentException::class);

@@ -11,6 +11,7 @@ use App\Core\Rental\Domain\Repositories\RentalRepositoryInterface;
 use App\Core\Rental\Domain\Roles\CarIsAvailableRole;
 use App\Core\Rental\Domain\Roles\ExistsCarRole;
 use App\Core\Rental\Domain\Roles\ExistsClientRole;
+use App\Core\Rental\Domain\Roles\NoOverlappingRentalRole;
 use App\Core\Rental\Domain\ValueObjects\RentalPeriod;
 use App\Core\Shared\Domain\Exceptions\SharedDomainException;
 use App\Core\Shared\Domain\Identity\UuidGeneratorInterface;
@@ -24,6 +25,7 @@ readonly class CreateRentalUseCase
         private ExistsClientRole $existsClientRole,
         private ExistsCarRole $existsCarRole,
         private CarIsAvailableRole $carIsAvailableRole,
+        private NoOverlappingRentalRole $noOverlappingRentalRole,
     ) {}
 
     /**
@@ -45,6 +47,7 @@ readonly class CreateRentalUseCase
         $this->existsClientRole->validate($rental->clientUuid);
         $this->existsCarRole->validate($rental->carUuid);
         $this->carIsAvailableRole->validate($rental->carUuid);
+        $this->noOverlappingRentalRole->validate($rental->carUuid, $rental->period);
 
         return $this->rentalRepository->save($rental);
     }

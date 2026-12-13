@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Models\Car;
 use App\Models\Client;
+use App\Models\Rental;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -206,3 +207,71 @@ it('rejects a rental that breaks a business rule', function (Closure $breakRule,
         7009,
     ],
 ]);
+
+it('requires at least two hours between rentals of the same car', function (string $startDate, string $endDate, int $expectedStatus) {
+    authenticateApi();
+    $car = Car::factory()->available()->create();
+    Rental::factory()->create([
+        'car_uuid' => $car->uuid,
+        'start_date' => '2026-03-10 10:00:00',
+        'end_date' => '2026-03-10 12:00:00',
+    ]);
+
+    $response = $this->postJson('/api/rentals', [
+        ...validRentalPayload(),
+        'car_uuid' => $car->uuid,
+        'start_date' => $startDate,
+        'end_date' => $endDate,
+    ]);
+
+    $response->assertStatus($expectedStatus);
+    $this->assertDatabaseCount('rentals', $expectedStatus === 201 ? 2 : 1);
+})->with([
+    'starts exactly two hours after' => ['2026-03-10 14:00:00', '2026-03-10 16:00:00', 201],
+    'starts one second short of two hours after' => ['2026-03-10 13:59:59', '2026-03-10 16:00:00', 409],
+    'starts when the other ends' => ['2026-03-10 12:00:00', '2026-03-10 16:00:00', 409],
+    'ends exactly two hours before' => ['2026-03-10 06:00:00', '2026-03-10 08:00:00', 201],
+    'ends one second short of two hours before' => ['2026-03-10 06:00:00', '2026-03-10 08:00:01', 409],
+    'inside the other' => ['2026-03-10 10:30:00', '2026-03-10 11:30:00', 409],
+    'containing the other' => ['2026-03-10 09:00:00', '2026-03-10 13:00:00', 409],
+]);
+
+it('rejects an overlapping rental with the period conflict error', function () {
+    authenticateApi();
+    $car = Car::factory()->available()->create();
+    Rental::factory()->create([
+        'car_uuid' => $car->uuid,
+        'start_date' => '2026-03-10 10:00:00',
+        'end_date' => '2026-03-10 12:00:00',
+    ]);
+
+    $response = $this->postJson('/api/rentals', [
+        ...validRentalPayload(),
+        'car_uuid' => $car->uuid,
+        'start_date' => '2026-03-10 11:00:00',
+        'end_date' => '2026-03-10 13:00:00',
+    ]);
+
+    $response->assertStatus(409)
+        ->assertJsonPath('domain', 'rental')
+        ->assertJsonPath('code', 'CAR_ALREADY_RENTED_IN_PERIOD')
+        ->assertJsonPath('app_code', 7010);
+});
+
+it('allows the same period for another car', function () {
+    authenticateApi();
+    Rental::factory()->create([
+        'car_uuid' => Car::factory()->available()->create()->uuid,
+        'start_date' => '2026-03-10 10:00:00',
+        'end_date' => '2026-03-10 12:00:00',
+    ]);
+
+    $response = $this->postJson('/api/rentals', [
+        ...validRentalPayload(),
+        'start_date' => '2026-03-10 10:00:00',
+        'end_date' => '2026-03-10 12:00:00',
+    ]);
+
+    $response->assertStatus(201);
+    $this->assertDatabaseCount('rentals', 2);
+});

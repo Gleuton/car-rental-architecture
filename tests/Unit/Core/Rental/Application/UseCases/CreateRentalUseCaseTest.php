@@ -13,6 +13,7 @@ use App\Core\Rental\Domain\Repositories\RentalRepositoryInterface;
 use App\Core\Rental\Domain\Roles\CarIsAvailableRole;
 use App\Core\Rental\Domain\Roles\ExistsCarRole;
 use App\Core\Rental\Domain\Roles\ExistsClientRole;
+use App\Core\Rental\Domain\Roles\NoOverlappingRentalRole;
 use App\Core\Rental\Domain\ValueObjects\RentalPeriod;
 use App\Core\Shared\Domain\Errors\SharedError;
 use App\Core\Shared\Domain\Exceptions\SharedDomainException;
@@ -27,6 +28,7 @@ const TEST_RENTAL_CLIENT_UUID = '66666666-6666-4666-8666-666666666666';
 
 beforeEach(function () {
     $this->repository = Mockery::mock(RentalRepositoryInterface::class);
+    $this->repository->shouldReceive('existsOverlapping')->andReturn(false)->byDefault();
     $this->uuidGenerator = Mockery::mock(UuidGeneratorInterface::class);
     $this->uuidGenerator->shouldReceive('generate')
         ->andReturn(Uuid::fromString(TEST_CREATED_RENTAL_UUID));
@@ -43,6 +45,7 @@ beforeEach(function () {
         new ExistsClientRole($this->clientQuery),
         new ExistsCarRole($this->carQuery),
         new CarIsAvailableRole($this->carQuery),
+        new NoOverlappingRentalRole($this->repository),
     );
 });
 
@@ -158,6 +161,27 @@ it('does not query car and client when the rental data is invalid', function () 
     $this->clientQuery->shouldNotReceive('exists');
     $this->carQuery->shouldNotReceive('exists');
     $this->carQuery->shouldNotReceive('isAvailable');
+    $this->repository->shouldNotReceive('existsOverlapping');
 
     $this->useCase->execute(createRentalDTO(['end_date' => '2026-03-01 10:00:00']));
 })->throws(RentalDomainException::class, RentalError::INVALID_DATE_INTERVAL->message());
+
+it('does not save the rental when the car is already rented in the period', function () {
+    $this->repository->shouldReceive('existsOverlapping')
+        ->with(TEST_RENTAL_CAR_UUID, Mockery::type(RentalPeriod::class), null)
+        ->andReturn(true);
+    $this->repository->shouldNotReceive('save');
+
+    $this->useCase->execute(createRentalDTO());
+})->throws(
+    RentalDomainException::class,
+    RentalError::CAR_ALREADY_RENTED_IN_PERIOD->message(),
+    RentalError::CAR_ALREADY_RENTED_IN_PERIOD->value,
+);
+
+it('does not check overlapping rentals of a car that is not available', function () {
+    $this->carQuery->shouldReceive('isAvailable')->with(TEST_RENTAL_CAR_UUID)->andReturn(false);
+    $this->repository->shouldNotReceive('existsOverlapping');
+
+    $this->useCase->execute(createRentalDTO());
+})->throws(RentalDomainException::class, RentalError::CAR_UNAVAILABLE->message());
