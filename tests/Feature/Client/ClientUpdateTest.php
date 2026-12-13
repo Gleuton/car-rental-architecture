@@ -110,7 +110,7 @@ it('returns 404 when updating non-existent client', function () {
         'name' => 'John Updated',
     ]);
 
-    $response->assertStatus(404);
+    assertDomainNotFound($response, 'client', 8010);
 });
 
 it('returns validation error when name exceeds max length on update', function () {

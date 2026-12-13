@@ -27,7 +27,7 @@ it('returns 404 when trying to delete non-existent client', function () {
 
     $response = $this->deleteJson('/api/clients/not-found-uuid');
 
-    $response->assertStatus(404);
+    assertDomainNotFound($response, 'client', 8010);
 });
 
 it('deletes client and can list remaining clients', function () {

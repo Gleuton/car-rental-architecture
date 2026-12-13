@@ -15,6 +15,7 @@ declare(strict_types=1);
 
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
 pest()->extend(TestCase::class)
@@ -61,4 +62,13 @@ function authenticateApi(?User $user = null): string
     test()->withToken((string) $token);
 
     return $token;
+}
+
+function assertDomainNotFound(TestResponse $response, string $domain, int $appCode): void
+{
+    $response->assertNotFound()
+        ->assertJsonPath('type', 'NOT_FOUND')
+        ->assertJsonPath('domain', $domain)
+        ->assertJsonPath('code', 'NOT_FOUND')
+        ->assertJsonPath('app_code', $appCode);
 }

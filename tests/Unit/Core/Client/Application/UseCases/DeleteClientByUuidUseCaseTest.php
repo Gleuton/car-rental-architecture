@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Core\Client\Application\DTOs\ClientUuidDTO;
 use App\Core\Client\Application\UseCases\DeleteClientByUuidUseCase;
 use App\Core\Client\Domain\Exceptions\ClientDomainException;
+use App\Core\Client\Domain\Exceptions\ClientNotFoundException;
 use App\Core\Client\Domain\Queries\ClientRentalsQueryInterface;
 use App\Core\Client\Domain\Repositories\ClientRepositoryInterface;
 use App\Core\Client\Domain\Roles\ClientWithoutRentalsRole;
@@ -32,7 +33,7 @@ it('does not delete a client with rentals', function () {
 
 it('propagates the error when the client is not found', function () {
     $this->rentalsQuery->shouldReceive('hasRentals')->andReturn(false);
-    $this->repository->shouldReceive('deleteByUuid')->andThrow(new RuntimeException('Client not found'));
+    $this->repository->shouldReceive('deleteByUuid')->andThrow(new ClientNotFoundException());
 
     $this->useCase->execute(ClientUuidDTO::fromUuid($this->clientUuid));
-})->throws(RuntimeException::class);
+})->throws(ClientNotFoundException::class);

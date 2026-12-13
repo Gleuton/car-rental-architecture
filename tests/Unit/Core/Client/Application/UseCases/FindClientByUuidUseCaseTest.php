@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Core\Client\Application\DTOs\ClientUuidDTO;
 use App\Core\Client\Application\UseCases\FindClientByUuidUseCase;
 use App\Core\Client\Domain\Entity\Client;
+use App\Core\Client\Domain\Exceptions\ClientNotFoundException;
 use App\Core\Client\Domain\Repositories\ClientRepositoryInterface;
 use App\Core\Client\Domain\ValueObjects\ClientName;
 use App\Core\Client\Domain\ValueObjects\Cpf;
@@ -45,10 +46,10 @@ it('propagates exception when client is not found', function () {
     $repository->shouldReceive('findByUuid')
         ->with($uuid)
         ->once()
-        ->andThrow(new RuntimeException('Client not found'));
+        ->andThrow(new ClientNotFoundException());
 
     $useCase = new FindClientByUuidUseCase($repository);
 
     expect(fn () => $useCase->execute($dto))
-        ->toThrow(RuntimeException::class);
+        ->toThrow(ClientNotFoundException::class);
 });

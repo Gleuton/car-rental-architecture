@@ -7,6 +7,7 @@ namespace App\Core\Client\Infra\Persistence;
 use App\Core\Client\Domain\Collection\ClientCollection;
 use App\Core\Client\Domain\Entity\Client as DomainClient;
 use App\Core\Client\Domain\Exceptions\ClientDomainException;
+use App\Core\Client\Domain\Exceptions\ClientNotFoundException;
 use App\Core\Client\Domain\Filters\ClientFilter;
 use App\Core\Client\Domain\Repositories\ClientRepositoryInterface;
 use App\Core\Client\Domain\ValueObjects\ClientName;
@@ -53,14 +54,12 @@ class EloquentClientRepository implements ClientRepositoryInterface
 
     public function findByUuid(string $uuid): DomainClient
     {
-        $model = EloquentClient::query()->where('uuid', $uuid)->firstOrFail();
-
-        return $this->toDomainClient($model);
+        return $this->toDomainClient($this->findModel($uuid));
     }
 
     public function update(DomainClient $client): DomainClient
     {
-        $model = EloquentClient::query()->where('uuid', $client->uuid)->firstOrFail();
+        $model = $this->findModel($client->uuid);
 
         $model->update($this->toAttributes($client));
 
@@ -69,8 +68,15 @@ class EloquentClientRepository implements ClientRepositoryInterface
 
     public function deleteByUuid(string $uuid): void
     {
-        $model = EloquentClient::query()->where('uuid', $uuid)->firstOrFail();
-        $model->delete();
+        $this->findModel($uuid)->delete();
+    }
+
+    /**
+     * @throws ClientNotFoundException
+     */
+    private function findModel(string $uuid): EloquentClient
+    {
+        return EloquentClient::query()->where('uuid', $uuid)->first() ?? throw new ClientNotFoundException();
     }
 
     public function existsByCpf(Cpf $cpf, ?string $ignoredClientUuid = null): bool

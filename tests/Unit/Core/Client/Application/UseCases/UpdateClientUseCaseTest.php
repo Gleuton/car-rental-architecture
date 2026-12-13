@@ -7,6 +7,7 @@ use App\Core\Client\Application\UseCases\UpdateClientUseCase;
 use App\Core\Client\Domain\Entity\Client;
 use App\Core\Client\Domain\Errors\ClientError;
 use App\Core\Client\Domain\Exceptions\ClientDomainException;
+use App\Core\Client\Domain\Exceptions\ClientNotFoundException;
 use App\Core\Client\Domain\Repositories\ClientRepositoryInterface;
 use App\Core\Client\Domain\Roles\UniqueClientCpfRole;
 use App\Core\Client\Domain\ValueObjects\ClientName;
@@ -117,11 +118,11 @@ it('does not update the client when a field is invalid', function () {
 
 it('propagates exception when client is not found during update', function () {
     $repository = Mockery::mock(ClientRepositoryInterface::class);
-    $repository->shouldReceive('findByUuid')->andThrow(new RuntimeException('Client not found'));
+    $repository->shouldReceive('findByUuid')->andThrow(new ClientNotFoundException());
     $repository->shouldNotReceive('update');
 
     updateClientUseCase($repository)->execute(updateClientDTO(['name' => 'John Updated']));
-})->throws(RuntimeException::class);
+})->throws(ClientNotFoundException::class);
 
 it('checks a changed cpf ignoring the client itself', function () {
     $this->repository->shouldReceive('existsByCpf')
