@@ -8,6 +8,7 @@ use App\Core\Client\Application\DTOs\UpdateClientDTO;
 use App\Core\Client\Domain\Entity\Client;
 use App\Core\Client\Domain\Exceptions\ClientDomainException;
 use App\Core\Client\Domain\Repositories\ClientRepositoryInterface;
+use App\Core\Client\Domain\Roles\UniqueClientCpfRole;
 use App\Core\Client\Domain\ValueObjects\ClientName;
 use App\Core\Client\Domain\ValueObjects\Cpf;
 use App\Core\Client\Domain\ValueObjects\DriverLicense;
@@ -17,7 +18,8 @@ use App\Core\Client\Domain\ValueObjects\Phone;
 readonly class UpdateClientUseCase
 {
     public function __construct(
-        private ClientRepositoryInterface $repository
+        private ClientRepositoryInterface $repository,
+        private UniqueClientCpfRole $uniqueClientCpfRole,
     ) {}
 
     /**
@@ -36,7 +38,21 @@ readonly class UpdateClientUseCase
             uuid: $client->uuid,
         );
 
+        $this->validateChangedCpf($client, $updatedClient);
+
         return $this->repository->update($updatedClient);
+    }
+
+    /**
+     * @throws ClientDomainException
+     */
+    private function validateChangedCpf(Client $currentClient, Client $updatedClient): void
+    {
+        if ($updatedClient->cpf->equals($currentClient->cpf)) {
+            return;
+        }
+
+        $this->uniqueClientCpfRole->validate($updatedClient->cpf, $currentClient->uuid);
     }
 
     /**

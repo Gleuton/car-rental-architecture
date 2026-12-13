@@ -7,6 +7,7 @@ namespace App\Core\Client\Domain\Repositories;
 use App\Core\Client\Domain\Entity\Client;
 use App\Core\Client\Domain\Entity\ClientCollection;
 use App\Core\Client\Domain\Entity\ClientFilter;
+use App\Core\Client\Domain\ValueObjects\Cpf;
 use App\Core\Shared\Application\Pagination\PaginatedResult;
 
 interface ClientRepositoryInterface
@@ -23,4 +24,6 @@ interface ClientRepositoryInterface
     public function update(Client $client): Client;
 
     public function deleteByUuid(string $uuid): void;
+
+    public function existsByCpf(Cpf $cpf, ?string $ignoredClientUuid = null): bool;
 }

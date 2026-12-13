@@ -8,6 +8,7 @@ use App\Core\Client\Domain\Entity\Client;
 use App\Core\Client\Domain\Errors\ClientError;
 use App\Core\Client\Domain\Exceptions\ClientDomainException;
 use App\Core\Client\Domain\Repositories\ClientRepositoryInterface;
+use App\Core\Client\Domain\Roles\UniqueClientCpfRole;
 use App\Core\Client\Domain\ValueObjects\ClientName;
 use App\Core\Client\Domain\ValueObjects\Cpf;
 use App\Core\Client\Domain\ValueObjects\DriverLicense;
@@ -32,8 +33,13 @@ beforeEach(function () {
         ->with(UPDATED_CLIENT_UUID)
         ->andReturn($this->currentClient);
 
-    $this->useCase = new UpdateClientUseCase($this->repository);
+    $this->useCase = updateClientUseCase($this->repository);
 });
+
+function updateClientUseCase(ClientRepositoryInterface $repository): UpdateClientUseCase
+{
+    return new UpdateClientUseCase($repository, new UniqueClientCpfRole($repository));
+}
 
 /**
  * @param  array<string, string|null>  $payload
@@ -47,6 +53,7 @@ function updateClientDTO(array $payload): UpdateClientDTO
 }
 
 it('applies every field sent', function () {
+    $this->repository->shouldReceive('existsByCpf')->andReturn(false);
     $this->repository->shouldReceive('update')
         ->once()
         ->with(Mockery::on(static fn (Client $client) => $client->uuid === UPDATED_CLIENT_UUID
@@ -99,7 +106,7 @@ it('keeps a client without phone when no phone is sent', function () {
         ->with(Mockery::on(static fn (Client $client) => $client->phone === null))
         ->andReturnArg(0);
 
-    (new UpdateClientUseCase($repository))->execute(updateClientDTO(['name' => 'John Updated']));
+    updateClientUseCase($repository)->execute(updateClientDTO(['name' => 'John Updated']));
 });
 
 it('does not update the client when a field is invalid', function () {
@@ -113,5 +120,32 @@ it('propagates exception when client is not found during update', function () {
     $repository->shouldReceive('findByUuid')->andThrow(new RuntimeException('Client not found'));
     $repository->shouldNotReceive('update');
 
-    (new UpdateClientUseCase($repository))->execute(updateClientDTO(['name' => 'John Updated']));
+    updateClientUseCase($repository)->execute(updateClientDTO(['name' => 'John Updated']));
 })->throws(RuntimeException::class);
+
+it('checks a changed cpf ignoring the client itself', function () {
+    $this->repository->shouldReceive('existsByCpf')
+        ->once()
+        ->with(Mockery::on(static fn ($cpf) => $cpf->value === '11144477735'), UPDATED_CLIENT_UUID)
+        ->andReturn(false);
+    $this->repository->shouldReceive('update')->once()->andReturnArg(0);
+
+    $this->useCase->execute(updateClientDTO(['cpf' => '111.444.777-35']));
+});
+
+it('does not update the client when the new cpf belongs to another client', function () {
+    $this->repository->shouldReceive('existsByCpf')->andReturn(true);
+    $this->repository->shouldNotReceive('update');
+
+    $this->useCase->execute(updateClientDTO(['cpf' => '111.444.777-35']));
+})->throws(ClientDomainException::class, ClientError::CPF_ALREADY_EXISTS->message());
+
+it('does not check the cpf when it is absent or unchanged', function (array $payload) {
+    $this->repository->shouldNotReceive('existsByCpf');
+    $this->repository->shouldReceive('update')->once()->andReturnArg(0);
+
+    $this->useCase->execute(updateClientDTO($payload));
+})->with([
+    'absent' => [['name' => 'John Updated']],
+    'same cpf with mask' => [['cpf' => '529.982.247-25']],
+]);

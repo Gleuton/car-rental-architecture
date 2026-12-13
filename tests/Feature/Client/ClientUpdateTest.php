@@ -75,6 +75,34 @@ it('rejects an invalid cpf on update with a domain error', function () {
     $this->assertDatabaseHas('clients', ['uuid' => $client->uuid, 'cpf' => $client->cpf]);
 });
 
+it('rejects a cpf that another client already has on update', function () {
+    Auth::guard('api')->login(User::factory()->create());
+    Client::factory()->create(['cpf' => '52998224725']);
+    $client = Client::factory()->create(['cpf' => '11144477735']);
+
+    $response = $this->putJson('/api/clients/'.$client->uuid, ['cpf' => '529.982.247-25']);
+
+    $response->assertStatus(409)
+        ->assertJsonPath('code', 'CPF_ALREADY_EXISTS')
+        ->assertJsonPath('app_code', 8004);
+
+    $this->assertDatabaseHas('clients', ['uuid' => $client->uuid, 'cpf' => '11144477735']);
+});
+
+it('accepts sending the client own cpf on update', function () {
+    Auth::guard('api')->login(User::factory()->create());
+    $client = Client::factory()->create(['cpf' => '52998224725']);
+
+    $response = $this->putJson('/api/clients/'.$client->uuid, [
+        'name' => 'John Updated',
+        'cpf' => '529.982.247-25',
+    ]);
+
+    $response->assertStatus(200)
+        ->assertJsonPath('data.name', 'John Updated')
+        ->assertJsonPath('data.cpf', '52998224725');
+});
+
 it('returns 404 when updating non-existent client', function () {
     Auth::guard('api')->login(User::factory()->create());
 

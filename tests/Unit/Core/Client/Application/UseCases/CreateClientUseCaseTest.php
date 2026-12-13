@@ -8,6 +8,7 @@ use App\Core\Client\Domain\Entity\Client;
 use App\Core\Client\Domain\Errors\ClientError;
 use App\Core\Client\Domain\Exceptions\ClientDomainException;
 use App\Core\Client\Domain\Repositories\ClientRepositoryInterface;
+use App\Core\Client\Domain\Roles\UniqueClientCpfRole;
 use App\Core\Shared\Domain\Identity\UuidGeneratorInterface;
 use App\Core\Shared\Domain\ValueObjects\Uuid;
 use App\Http\Requests\Client\StoreClientRequest;
@@ -20,7 +21,11 @@ beforeEach(function () {
     $this->uuidGenerator->shouldReceive('generate')
         ->andReturn(Uuid::fromString($this->generatedUuid));
 
-    $this->useCase = new CreateClientUseCase($this->repository, $this->uuidGenerator);
+    $this->useCase = new CreateClientUseCase(
+        $this->repository,
+        $this->uuidGenerator,
+        new UniqueClientCpfRole($this->repository),
+    );
 });
 
 /**
@@ -44,6 +49,7 @@ function createClientDTO(array $overrides = []): CreateClientDTO
 }
 
 it('creates a client with a generated uuid and normalized data', function () {
+    $this->repository->shouldReceive('existsByCpf')->andReturn(false);
     $this->repository->shouldReceive('save')
         ->once()
         ->with(Mockery::on(fn (Client $client) => $client->uuid === $this->generatedUuid
@@ -61,6 +67,7 @@ it('creates a client with a generated uuid and normalized data', function () {
 });
 
 it('creates a client without phone', function () {
+    $this->repository->shouldReceive('existsByCpf')->andReturn(false);
     $this->repository->shouldReceive('save')
         ->once()
         ->with(Mockery::on(static fn (Client $client) => $client->phone === null))
@@ -82,3 +89,27 @@ it('does not save the client when a field is invalid', function (array $override
     'invalid driver license number' => [['driver_license_number' => '123'], ClientError::INVALID_DRIVER_LICENSE_NUMBER],
     'invalid driver license expiration' => [['driver_license_expires_at' => '2030-02-30'], ClientError::INVALID_DRIVER_LICENSE_EXPIRATION],
 ]);
+
+it('checks the cpf among every client on creation', function () {
+    $this->repository->shouldReceive('existsByCpf')
+        ->once()
+        ->with(Mockery::on(static fn ($cpf) => $cpf->value === '52998224725'), null)
+        ->andReturn(false);
+    $this->repository->shouldReceive('save')->once()->andReturnArg(0);
+
+    $this->useCase->execute(createClientDTO());
+});
+
+it('does not save the client when the cpf already exists', function () {
+    $this->repository->shouldReceive('existsByCpf')->andReturn(true);
+    $this->repository->shouldNotReceive('save');
+
+    $this->useCase->execute(createClientDTO());
+})->throws(ClientDomainException::class, ClientError::CPF_ALREADY_EXISTS->message());
+
+it('does not check the cpf when the data is invalid', function () {
+    $this->repository->shouldNotReceive('existsByCpf');
+    $this->repository->shouldNotReceive('save');
+
+    $this->useCase->execute(createClientDTO(['email' => 'john']));
+})->throws(ClientDomainException::class, ClientError::INVALID_EMAIL->message());

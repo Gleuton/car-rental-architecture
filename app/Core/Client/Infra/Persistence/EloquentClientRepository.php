@@ -72,6 +72,14 @@ class EloquentClientRepository implements ClientRepositoryInterface
         $model->delete();
     }
 
+    public function existsByCpf(Cpf $cpf, ?string $ignoredClientUuid = null): bool
+    {
+        return EloquentClient::query()
+            ->where('cpf', $cpf->value)
+            ->when($ignoredClientUuid, fn ($query) => $query->whereKeyNot($ignoredClientUuid))
+            ->exists();
+    }
+
     /**
      * @throws ClientDomainException
      */

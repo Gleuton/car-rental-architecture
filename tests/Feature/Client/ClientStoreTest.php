@@ -122,6 +122,24 @@ it('rejects invalid client data with a domain error', function (array $overrides
     'invalid driver license number' => [['driver_license_number' => '123'], 'INVALID_DRIVER_LICENSE_NUMBER', 8007],
 ]);
 
+it('rejects a cpf that another client already has', function (string $duplicatedCpf) {
+    Auth::guard('api')->login(User::factory()->create());
+    Client::factory()->create(['cpf' => '52998224725']);
+
+    $response = $this->postJson('/api/clients', clientStorePayload(['cpf' => $duplicatedCpf]));
+
+    $response->assertStatus(409)
+        ->assertJsonPath('type', 'DOMAIN_ERROR')
+        ->assertJsonPath('domain', 'client')
+        ->assertJsonPath('code', 'CPF_ALREADY_EXISTS')
+        ->assertJsonPath('app_code', 8004);
+
+    expect(Client::query()->count())->toBe(1);
+})->with([
+    'same digits' => '52998224725',
+    'same cpf with mask' => '529.982.247-25',
+]);
+
 it('creates multiple clients successfully', function () {
     Auth::guard('api')->login(User::factory()->create());
 
