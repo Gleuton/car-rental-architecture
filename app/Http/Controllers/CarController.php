@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Core\Car\Application\DTOs\CarUuidDTO;
-use App\Core\Car\Application\DTOs\CreateCarDTO;
-use App\Core\Car\Application\DTOs\ListCarDTO;
-use App\Core\Car\Application\DTOs\UpdateCarDTO;
-use App\Core\Car\Application\UseCases\CreateCarUseCase;
-use App\Core\Car\Application\UseCases\DeleteCarByUuidUseCase;
-use App\Core\Car\Application\UseCases\FindCarByUuidUseCase;
-use App\Core\Car\Application\UseCases\ListCarUseCase;
-use App\Core\Car\Application\UseCases\UpdateCarUseCase;
+use App\Core\Car\Application\DTOs\Car\CarUuidDTO;
+use App\Core\Car\Application\DTOs\Car\CreateCarDTO;
+use App\Core\Car\Application\DTOs\Car\ListCarDTO;
+use App\Core\Car\Application\DTOs\Car\UpdateCarDTO;
+use App\Core\Car\Application\UseCases\Car\CreateCarUseCase;
+use App\Core\Car\Application\UseCases\Car\DeleteCarByUuidUseCase;
+use App\Core\Car\Application\UseCases\Car\FindCarByUuidUseCase;
+use App\Core\Car\Application\UseCases\Car\ListCarUseCase;
+use App\Core\Car\Application\UseCases\Car\UpdateCarUseCase;
 use App\Core\Car\Domain\Exceptions\CarDomainException;
 use App\Http\Requests\Car\IndexCarRequest;
 use App\Http\Requests\Car\StoreCarRequest;

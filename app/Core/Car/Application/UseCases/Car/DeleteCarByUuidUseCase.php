@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Core\Car\Application\UseCases;
+namespace App\Core\Car\Application\UseCases\Car;
 
-use App\Core\Car\Application\DTOs\CarUuidDTO;
+use App\Core\Car\Application\DTOs\Car\CarUuidDTO;
 use App\Core\Car\Domain\Repositories\CarRepositoryInterface;
 
 readonly class DeleteCarByUuidUseCase

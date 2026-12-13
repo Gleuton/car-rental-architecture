@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use App\Core\Car\Application\DTOs\CarUuidDTO;
-use App\Core\Car\Application\UseCases\DeleteCarByUuidUseCase;
+use App\Core\Car\Application\DTOs\Car\CarUuidDTO;
+use App\Core\Car\Application\UseCases\Car\DeleteCarByUuidUseCase;
 use App\Core\Car\Domain\Repositories\CarRepositoryInterface;
 
 it('deletes a car successfully', function () {

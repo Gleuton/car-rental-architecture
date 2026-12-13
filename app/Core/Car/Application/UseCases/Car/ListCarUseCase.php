@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Core\Car\Application\UseCases;
+namespace App\Core\Car\Application\UseCases\Car;
 
-use App\Core\Car\Application\DTOs\ListCarDTO;
+use App\Core\Car\Application\DTOs\Car\ListCarDTO;
 use App\Core\Car\Domain\Collection\CarCollection;
 use App\Core\Car\Domain\Filters\CarFilter;
 use App\Core\Car\Domain\Repositories\CarRepositoryInterface;

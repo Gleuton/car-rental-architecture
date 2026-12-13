@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Core\Car\Application\UseCases;
+namespace App\Core\Car\Application\UseCases\Car;
 
-use App\Core\Car\Application\DTOs\CreateCarDTO;
+use App\Core\Car\Application\DTOs\Car\CreateCarDTO;
 use App\Core\Car\Domain\Entity\Car;
 use App\Core\Car\Domain\Exceptions\CarDomainException;
 use App\Core\Car\Domain\Repositories\CarRepositoryInterface;

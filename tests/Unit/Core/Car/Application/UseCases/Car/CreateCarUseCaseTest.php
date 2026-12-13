@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use App\Core\Car\Application\DTOs\CreateCarDTO;
-use App\Core\Car\Application\UseCases\CreateCarUseCase;
+use App\Core\Car\Application\DTOs\Car\CreateCarDTO;
+use App\Core\Car\Application\UseCases\Car\CreateCarUseCase;
 use App\Core\Car\Domain\Entity\Car as DomainCar;
 use App\Core\Car\Domain\Errors\CarError;
 use App\Core\Car\Domain\Exceptions\CarDomainException;

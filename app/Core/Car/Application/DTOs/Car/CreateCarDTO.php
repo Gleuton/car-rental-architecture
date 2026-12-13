@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Core\Car\Application\DTOs;
+namespace App\Core\Car\Application\DTOs\Car;
 
 use App\Http\Requests\Car\StoreCarRequest;
 

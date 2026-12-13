@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use App\Core\Car\Application\DTOs\CarUuidDTO;
-use App\Core\Car\Application\UseCases\FindCarByUuidUseCase;
+use App\Core\Car\Application\DTOs\Car\CarUuidDTO;
+use App\Core\Car\Application\UseCases\Car\FindCarByUuidUseCase;
 use App\Core\Car\Domain\Entity\Car;
 use App\Core\Car\Domain\Repositories\CarRepositoryInterface;
 
