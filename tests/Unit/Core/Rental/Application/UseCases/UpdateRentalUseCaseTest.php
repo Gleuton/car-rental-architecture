@@ -8,6 +8,7 @@ use App\Core\Rental\Domain\Entity\Rental;
 use App\Core\Rental\Domain\Enums\RentalStatus;
 use App\Core\Rental\Domain\Errors\RentalError;
 use App\Core\Rental\Domain\Exceptions\RentalDomainException;
+use App\Core\Rental\Domain\Exceptions\RentalNotFoundException;
 use App\Core\Rental\Domain\Queries\CarAvailabilityQueryInterface;
 use App\Core\Rental\Domain\Queries\ClientExistsQueryInterface;
 use App\Core\Rental\Domain\Repositories\RentalRepositoryInterface;
@@ -137,11 +138,11 @@ it('propagates exception when rental is not found during update', function () {
     $this->repository->shouldReceive('findByUuid')
         ->with(TEST_UPDATED_RENTAL_UUID)
         ->once()
-        ->andThrow(new RuntimeException('Rental not found'));
+        ->andThrow(new RentalNotFoundException());
     $this->repository->shouldNotReceive('update');
 
     $this->useCase->execute(updateRentalDTO(['day_price_cents' => 7000]));
-})->throws(RuntimeException::class);
+})->throws(RentalNotFoundException::class);
 
 it('does not validate business rules for fields that did not change', function (array $changedFields) {
     $this->clientQuery->shouldNotReceive('exists');

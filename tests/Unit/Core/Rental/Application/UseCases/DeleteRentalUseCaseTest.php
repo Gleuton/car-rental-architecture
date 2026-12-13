@@ -8,6 +8,7 @@ use App\Core\Rental\Domain\Entity\Rental;
 use App\Core\Rental\Domain\Enums\RentalStatus;
 use App\Core\Rental\Domain\Errors\RentalError;
 use App\Core\Rental\Domain\Exceptions\RentalDomainException;
+use App\Core\Rental\Domain\Exceptions\RentalNotFoundException;
 use App\Core\Rental\Domain\Repositories\RentalRepositoryInterface;
 use App\Core\Rental\Domain\ValueObjects\PickUp;
 use App\Core\Rental\Domain\ValueObjects\RentalPeriod;
@@ -57,8 +58,8 @@ it('does not delete an active rental', function () {
 );
 
 it('propagates the error when the rental is not found', function () {
-    $this->repository->shouldReceive('findByUuid')->andThrow(new RuntimeException('Rental not found'));
+    $this->repository->shouldReceive('findByUuid')->andThrow(new RentalNotFoundException());
     $this->repository->shouldNotReceive('deleteByUuid');
 
     $this->useCase->execute(RentalUuidDTO::fromUuid(DELETE_RENTAL_UUID));
-})->throws(RuntimeException::class);
+})->throws(RentalNotFoundException::class);

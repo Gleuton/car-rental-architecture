@@ -6,6 +6,7 @@ use App\Core\Rental\Application\DTOs\RentalUuidDTO;
 use App\Core\Rental\Application\UseCases\FindRentalByUuidUseCase;
 use App\Core\Rental\Domain\Entity\Rental;
 use App\Core\Rental\Domain\Enums\RentalStatus;
+use App\Core\Rental\Domain\Exceptions\RentalNotFoundException;
 use App\Core\Rental\Domain\Repositories\RentalRepositoryInterface;
 use App\Core\Rental\Domain\ValueObjects\RentalPeriod;
 use App\Core\Shared\Domain\ValueObjects\Money;
@@ -47,10 +48,10 @@ it('propagates exception when rental is not found', function () {
     $repository->shouldReceive('findByUuid')
         ->with($uuid)
         ->once()
-        ->andThrow(new RuntimeException('Rental not found'));
+        ->andThrow(new RentalNotFoundException());
 
     $useCase = new FindRentalByUuidUseCase($repository);
 
     expect(fn () => $useCase->execute($dto))
-        ->toThrow(RuntimeException::class);
+        ->toThrow(RentalNotFoundException::class);
 });

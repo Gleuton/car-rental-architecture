@@ -79,7 +79,7 @@ it('rejects a return without a valid final km', function (array $payload) {
 it('returns 404 when returning an unknown rental', function () {
     authenticateApi();
 
-    $this->postJson('/api/rentals/11111111-1111-4111-8111-111111111111/return', ['final_km' => 10])->assertNotFound();
+    assertDomainNotFound($this->postJson('/api/rentals/11111111-1111-4111-8111-111111111111/return', ['final_km' => 10]), 'rental', 7017);
 });
 
 it('returns 401 when returning without authentication', function () {

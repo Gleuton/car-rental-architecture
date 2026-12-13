@@ -26,7 +26,7 @@ it('returns 404 when deleting a non-existent rental', function () {
     authenticateApi();
     $response = $this->deleteJson('/api/rentals/'.(string) Str::uuid());
 
-    $response->assertStatus(404);
+    assertDomainNotFound($response, 'rental', 7017);
 });
 
 it('returns 401 when deleting a rental without authentication', function () {

@@ -32,7 +32,7 @@ it('does not cancel a rental that is not reserved', function (string $state) {
 it('returns 404 when canceling an unknown rental', function () {
     authenticateApi();
 
-    $this->postJson('/api/rentals/11111111-1111-4111-8111-111111111111/cancel')->assertNotFound();
+    assertDomainNotFound($this->postJson('/api/rentals/11111111-1111-4111-8111-111111111111/cancel'), 'rental', 7017);
 });
 
 it('returns 401 when canceling without authentication', function () {

@@ -8,6 +8,7 @@ use App\Core\Rental\Domain\Collection\RentalCollection;
 use App\Core\Rental\Domain\Entity\Rental as DomainRental;
 use App\Core\Rental\Domain\Enums\RentalStatus;
 use App\Core\Rental\Domain\Exceptions\RentalDomainException;
+use App\Core\Rental\Domain\Exceptions\RentalNotFoundException;
 use App\Core\Rental\Domain\Filters\RentalFilter;
 use App\Core\Rental\Domain\Repositories\RentalRepositoryInterface;
 use App\Core\Rental\Domain\ValueObjects\DropOff;
@@ -32,23 +33,29 @@ class EloquentRentalRepository implements RentalRepositoryInterface
 
     public function findByUuid(string $uuid): DomainRental
     {
-        $model = EloquentRental::query()->where('uuid', $uuid)->firstOrFail();
-
-        return $this->toDomain($model);
+        return $this->toDomain($this->findModel($uuid));
     }
 
     public function deleteByUuid(string $uuid): void
     {
-        EloquentRental::query()->where('uuid', $uuid)->firstOrFail()->delete();
+        $this->findModel($uuid)->delete();
     }
 
     public function update(DomainRental $rental): DomainRental
     {
-        $model = EloquentRental::query()->where('uuid', $rental->uuid)->firstOrFail();
+        $model = $this->findModel($rental->uuid);
 
         $model->update($this->toAttributes($rental));
 
         return $this->toDomain($model);
+    }
+
+    /**
+     * @throws RentalNotFoundException
+     */
+    private function findModel(string $uuid): EloquentRental
+    {
+        return EloquentRental::query()->where('uuid', $uuid)->first() ?? throw new RentalNotFoundException();
     }
 
     public function existsOverlapping(string $carUuid, RentalPeriod $window, ?string $ignoredRentalUuid = null): bool

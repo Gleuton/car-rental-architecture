@@ -118,7 +118,7 @@ it('returns 404 when updating non-existent rental', function () {
         'day_price_cents' => 7000,
     ]);
 
-    $response->assertStatus(404);
+    assertDomainNotFound($response, 'rental', 7017);
 });
 
 it('returns validation error for invalid update payload', function () {

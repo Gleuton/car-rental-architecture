@@ -78,7 +78,7 @@ it('does not pick up a rental that breaks a rule', function (Closure $rentalFact
 it('returns 404 when picking up an unknown rental', function () {
     authenticateApi();
 
-    $this->postJson('/api/rentals/11111111-1111-4111-8111-111111111111/pick-up')->assertNotFound();
+    assertDomainNotFound($this->postJson('/api/rentals/11111111-1111-4111-8111-111111111111/pick-up'), 'rental', 7017);
 });
 
 it('returns 401 when picking up without authentication', function () {

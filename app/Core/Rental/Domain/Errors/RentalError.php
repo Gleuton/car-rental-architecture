@@ -21,6 +21,7 @@ enum RentalError: int
     case CANNOT_EDIT = 7014;
     case CANNOT_DELETE_ACTIVE = 7015;
     case DRIVER_LICENSE_EXPIRED = 7016;
+    case NOT_FOUND = 7017;
 
     public function message(): string
     {
@@ -40,6 +41,7 @@ enum RentalError: int
             self::CANNOT_EDIT => 'Only reserved rentals can be edited',
             self::CANNOT_DELETE_ACTIVE => 'Active rentals cannot be deleted',
             self::DRIVER_LICENSE_EXPIRED => 'Client driver license is expired',
+            self::NOT_FOUND => 'Rental not found',
         };
     }
 }
