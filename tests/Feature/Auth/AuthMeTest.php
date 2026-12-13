@@ -31,3 +31,11 @@ it('returns 401 when requesting me without authentication', function () {
 
     $response->assertStatus(401);
 });
+
+it('exposes the authenticated user only through the me route', function () {
+    authenticateApi(User::factory()->create());
+
+    $response = $this->getJson('/api/user');
+
+    $response->assertNotFound();
+});
