@@ -22,7 +22,7 @@ final readonly class Cpf
      */
     public static function fromString(string $value): self
     {
-        $digits = implode('', array_filter(str_split($value), ctype_digit(...)));
+        $digits = Digits::extract($value);
 
         if (! self::isValid($digits)) {
             throw new ClientDomainException(ClientError::INVALID_CPF);
