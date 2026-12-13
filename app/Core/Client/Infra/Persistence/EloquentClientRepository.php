@@ -25,7 +25,7 @@ class EloquentClientRepository implements ClientRepositoryInterface
     public function save(DomainClient $client): DomainClient
     {
         $model = EloquentClient::create([
-            'uuid' => $client->uuid,
+            'uuid' => $client->uuid->value,
             ...$this->toAttributes($client),
         ]);
 
@@ -59,7 +59,7 @@ class EloquentClientRepository implements ClientRepositoryInterface
 
     public function update(DomainClient $client): DomainClient
     {
-        $model = $this->findModel($client->uuid);
+        $model = $this->findModel($client->uuid->value);
 
         $model->update($this->toAttributes($client));
 

@@ -35,7 +35,7 @@ readonly class UpdateClientUseCase
             email: Email::fromString($dto->email ?? $client->email->value),
             phone: Phone::fromOptionalString($dto->phone ?? $client->phone?->value),
             driverLicense: $this->resolveDriverLicense($dto, $client),
-            uuid: $client->uuid,
+            uuid: $client->uuid->value,
         );
 
         $this->validateChangedCpf($client, $updatedClient);
@@ -52,7 +52,7 @@ readonly class UpdateClientUseCase
             return;
         }
 
-        $this->uniqueClientCpfRole->validate($updatedClient->cpf, $currentClient->uuid);
+        $this->uniqueClientCpfRole->validate($updatedClient->cpf, $currentClient->uuid->value);
     }
 
     /**

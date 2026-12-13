@@ -52,7 +52,7 @@ it('creates a client with a generated uuid and normalized data', function () {
     $this->repository->shouldReceive('existsByCpf')->andReturn(false);
     $this->repository->shouldReceive('save')
         ->once()
-        ->with(Mockery::on(fn (Client $client) => $client->uuid === $this->generatedUuid
+        ->with(Mockery::on(fn (Client $client) => $client->uuid->value === $this->generatedUuid
             && $client->name->value === 'John Doe'
             && $client->cpf->value === '52998224725'
             && $client->email->value === 'john@example.com'
@@ -63,7 +63,7 @@ it('creates a client with a generated uuid and normalized data', function () {
 
     $result = $this->useCase->execute(createClientDTO());
 
-    expect($result->uuid)->toBe($this->generatedUuid);
+    expect($result->uuid->value)->toBe($this->generatedUuid);
 });
 
 it('creates a client without phone', function () {

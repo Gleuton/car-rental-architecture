@@ -9,12 +9,13 @@ use App\Core\Client\Domain\ValueObjects\Cpf;
 use App\Core\Client\Domain\ValueObjects\DriverLicense;
 use App\Core\Client\Domain\ValueObjects\Email;
 use App\Core\Client\Domain\ValueObjects\Phone;
+use App\Core\Shared\Domain\Exceptions\SharedDomainException;
 use App\Core\Shared\Domain\ValueObjects\Uuid;
 
 readonly class Client
 {
     private function __construct(
-        public string $uuid,
+        public Uuid $uuid,
         public ClientName $name,
         public Cpf $cpf,
         public Email $email,
@@ -30,9 +31,12 @@ readonly class Client
         ?Phone $phone,
         DriverLicense $driverLicense,
     ): self {
-        return new self($uuid->value, $name, $cpf, $email, $phone, $driverLicense);
+        return new self($uuid, $name, $cpf, $email, $phone, $driverLicense);
     }
 
+    /**
+     * @throws SharedDomainException
+     */
     public static function restore(
         ClientName $name,
         Cpf $cpf,
@@ -41,6 +45,6 @@ readonly class Client
         DriverLicense $driverLicense,
         string $uuid,
     ): self {
-        return new self($uuid, $name, $cpf, $email, $phone, $driverLicense);
+        return new self(Uuid::fromString($uuid), $name, $cpf, $email, $phone, $driverLicense);
     }
 }

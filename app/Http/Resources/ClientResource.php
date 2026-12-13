@@ -11,7 +11,7 @@ class ClientResource
     public static function toArray(Client $client): array
     {
         return [
-            'uuid' => $client->uuid,
+            'uuid' => $client->uuid->value,
             'name' => $client->name->value,
             'cpf' => $client->cpf->value,
             'email' => $client->email->value,

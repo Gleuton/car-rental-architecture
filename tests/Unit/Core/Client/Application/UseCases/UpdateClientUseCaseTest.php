@@ -57,7 +57,7 @@ it('applies every field sent', function () {
     $this->repository->shouldReceive('existsByCpf')->andReturn(false);
     $this->repository->shouldReceive('update')
         ->once()
-        ->with(Mockery::on(static fn (Client $client) => $client->uuid === UPDATED_CLIENT_UUID
+        ->with(Mockery::on(static fn (Client $client) => $client->uuid->value === UPDATED_CLIENT_UUID
             && $client->name->value === 'John Updated'
             && $client->cpf->value === '11144477735'
             && $client->email->value === 'updated@example.com'
@@ -79,7 +79,7 @@ it('applies every field sent', function () {
 it('keeps every field that is not sent', function () {
     $this->repository->shouldReceive('update')
         ->once()
-        ->with(Mockery::on(static fn (Client $client) => $client->uuid === UPDATED_CLIENT_UUID
+        ->with(Mockery::on(static fn (Client $client) => $client->uuid->value === UPDATED_CLIENT_UUID
             && $client->name->value === 'John Doe'
             && $client->cpf->value === '52998224725'
             && $client->email->value === 'john@example.com'
