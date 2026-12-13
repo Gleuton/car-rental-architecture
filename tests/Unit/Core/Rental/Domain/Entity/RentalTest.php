@@ -78,6 +78,26 @@ it('charges the day price for every started day of the period', function (
     'free day price' => [0, '2026-03-19 10:00:00', 0],
 ]);
 
+it('accepts mileage on the limits of the rules', function (int $initialKm, int $finalKm) {
+    $rental = Rental::new(
+        uuid: Uuid::fromString(TEST_RENTAL_UUID),
+        carUuid: (string) Str::uuid(),
+        clientUuid: (string) Str::uuid(),
+        dayPrice: Money::fromCents(5000),
+        period: RentalPeriod::fromStrings('2026-03-09 10:00:00', '2026-03-10 10:00:00'),
+        initialKm: $initialKm,
+        finalKm: $finalKm,
+    );
+
+    expect($rental->initialKm)->toBe($initialKm)
+        ->and($rental->finalKm)->toBe($finalKm);
+})->with([
+    'zero initial and final km' => [0, 0],
+    'zero initial km' => [0, 1500],
+    'final km equal to initial km' => [1000, 1000],
+    'final km one above initial km' => [1000, 1001],
+]);
+
 it('throws RentalDomainException when initial km is negative', function () {
     Rental::new(
         uuid: Uuid::fromString(TEST_RENTAL_UUID),
@@ -85,7 +105,7 @@ it('throws RentalDomainException when initial km is negative', function () {
         clientUuid: (string) Str::uuid(),
         dayPrice: Money::fromCents(5000),
         period: RentalPeriod::fromStrings('2026-03-09 10:00:00', '2026-03-10 10:00:00'),
-        initialKm: -10,
+        initialKm: -1,
         finalKm: 1500,
     );
 })->throws(
@@ -117,8 +137,8 @@ it('throws RentalDomainException when final km is less than initial km', functio
         clientUuid: (string) Str::uuid(),
         dayPrice: Money::fromCents(5000),
         period: RentalPeriod::fromStrings('2026-03-09 10:00:00', '2026-03-10 10:00:00'),
-        initialKm: 1500,
-        finalKm: 1000,
+        initialKm: 1000,
+        finalKm: 999,
     );
 })->throws(
     RentalDomainException::class,
