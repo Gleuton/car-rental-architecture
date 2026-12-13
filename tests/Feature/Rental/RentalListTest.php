@@ -119,6 +119,31 @@ it('filters rentals by status', function () {
         ->assertJsonPath('data.0.status', 'active');
 });
 
+it('filters rentals by client and by car', function () {
+    authenticateApi();
+    $rentalOfTheClient = Rental::factory()->create();
+    $rentalOfTheCar = Rental::factory()->create();
+    Rental::factory()->create();
+
+    $this->getJson("/api/rentals?client_uuid={$rentalOfTheClient->client_uuid}")
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.uuid', $rentalOfTheClient->uuid);
+
+    $this->getJson("/api/rentals?car_uuid={$rentalOfTheCar->car_uuid}")
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.uuid', $rentalOfTheCar->uuid);
+});
+
+it('rejects client and car filters that are not uuids', function () {
+    authenticateApi();
+
+    $this->getJson('/api/rentals?client_uuid=abc&car_uuid=123')
+        ->assertStatus(422)
+        ->assertJsonValidationErrors(['client_uuid', 'car_uuid']);
+});
+
 it('rejects an unknown status filter', function () {
     authenticateApi();
 

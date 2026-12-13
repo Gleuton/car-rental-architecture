@@ -27,6 +27,8 @@ readonly class ListRentalsUseCase
             $filters->endDateFrom,
             $filters->endDateTo,
             $filters->status,
+            $filters->clientUuid,
+            $filters->carUuid,
             $filters->orderBy,
             $filters->direction,
             $filters->perPage,

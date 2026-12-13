@@ -27,6 +27,8 @@ class IndexRentalRequest extends FormRequest
             'end_date_from' => ['nullable', 'date_format:Y-m-d H:i:s'],
             'end_date_to' => ['nullable', 'date_format:Y-m-d H:i:s'],
             'status' => ['nullable', Rule::enum(RentalStatus::class)],
+            'client_uuid' => ['nullable', 'uuid'],
+            'car_uuid' => ['nullable', 'uuid'],
             'order_by' => ['nullable', 'in:start_date,end_date,created_at'],
             'direction' => ['nullable', 'in:asc,desc'],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],

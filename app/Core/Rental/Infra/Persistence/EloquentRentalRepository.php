@@ -73,6 +73,8 @@ class EloquentRentalRepository implements RentalRepositoryInterface
             ->when($filters->endDateFrom, fn ($q) => $q->where('end_date', '>=', $filters->endDateFrom))
             ->when($filters->endDateTo, fn ($q) => $q->where('end_date', '<=', $filters->endDateTo))
             ->when($filters->status, fn ($q) => $q->where('status', $filters->status?->value))
+            ->when($filters->clientUuid, fn ($q) => $q->where('client_uuid', $filters->clientUuid))
+            ->when($filters->carUuid, fn ($q) => $q->where('car_uuid', $filters->carUuid))
             ->orderBy($filters->orderBy, $filters->direction)
             ->paginate($filters->perPage, ['*'], 'page', $filters->page);
 
