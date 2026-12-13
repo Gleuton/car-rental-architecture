@@ -88,6 +88,7 @@ flowchart TB
 - Os contextos não importam o Domain uns dos outros. Quando o **Rental** precisa saber se um carro ou cliente existe, ele declara a própria porta em `Rental/Domain/Queries`, e a implementação em `Rental/Infra/Queries` consulta o banco.
 - Quando um contexto precisa reagir a outro, usa eventos de domínio: o **Rental** publica `CarPickedUp` e `CarReturned`, e listeners do **Car** atualizam disponibilidade e km. Do mesmo jeito, **Car** e **Client** consultam as locações por portas próprias antes de permitir a exclusão.
 - Todo contexto segue a mesma estrutura no Domain: `Entity`, `Collection`, `Filters`, `Queries` (portas), `Repositories`, `Roles`, `Errors`, `Exceptions` e `ValueObjects`.
+- As entidades guardam seus identificadores e referências como o Value Object `Uuid`. O `restore()` recebe o texto vindo do banco e rejeita uuids malformados com `INVALID_UUID` (código 1001); a conversão para texto (`->value`) acontece só nas bordas: repositórios Eloquent, resources HTTP e eventos.
 - Erros de domínio viram respostas HTTP no handler de `bootstrap/app.php` (veja [Erros](#erros)).
 
 ## 📡 API
