@@ -6,6 +6,8 @@ use App\Core\Rental\Application\DTOs\RentalUuidDTO;
 use App\Core\Rental\Application\UseCases\FindRentalByUuidUseCase;
 use App\Core\Rental\Domain\Entity\Rental;
 use App\Core\Rental\Domain\Repositories\RentalRepositoryInterface;
+use App\Core\Rental\Domain\ValueObjects\RentalPeriod;
+use App\Core\Shared\Domain\ValueObjects\Money;
 use Illuminate\Support\Str;
 
 it('finds a rental by UUID successfully', function () {
@@ -17,9 +19,8 @@ it('finds a rental by UUID successfully', function () {
     $expectedRental = Rental::restore(
         (string) Str::uuid(),
         (string) Str::uuid(),
-        5000,
-        '2026-03-01 08:00:00',
-        '2026-03-05 08:00:00',
+        Money::fromCents(5000),
+        RentalPeriod::fromStrings('2026-03-01 08:00:00', '2026-03-05 08:00:00'),
         1000,
         1500,
         $uuid,

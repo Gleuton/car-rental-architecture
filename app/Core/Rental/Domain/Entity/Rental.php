@@ -6,17 +6,13 @@ namespace App\Core\Rental\Domain\Entity;
 
 use App\Core\Rental\Domain\Errors\RentalError;
 use App\Core\Rental\Domain\Exceptions\RentalDomainException;
+use App\Core\Rental\Domain\ValueObjects\RentalPeriod;
+use App\Core\Shared\Domain\Exceptions\SharedDomainException;
+use App\Core\Shared\Domain\ValueObjects\Money;
 use App\Core\Shared\Domain\ValueObjects\Uuid;
-use DateTimeImmutable;
 
 class Rental
 {
-    private DateTimeImmutable $startAt;
-
-    private DateTimeImmutable $endAt;
-
-    public private(set) float $totalPrice;
-
     /**
      * @throws RentalDomainException
      */
@@ -24,19 +20,12 @@ class Rental
         public readonly string $uuid,
         public readonly string $carUuid,
         public readonly string $clientUuid,
-        public readonly int $dayPriceCents,
-        public readonly string $startDate,
-        public readonly string $endDate,
+        public readonly Money $dayPrice,
+        public readonly RentalPeriod $period,
         public readonly int $initialKm,
         public readonly int $finalKm,
     ) {
-        $this->startAt = $this->parseDateTime($this->startDate);
-        $this->endAt = $this->parseDateTime($this->endDate);
-
-        $this->validatePrice();
         $this->validateMileage();
-        $this->validateInterval();
-        $this->calculateTotalPrice();
     }
 
     /**
@@ -46,9 +35,8 @@ class Rental
         Uuid $uuid,
         string $carUuid,
         string $clientUuid,
-        int $dayPriceCents,
-        string $startDate,
-        string $endDate,
+        Money $dayPrice,
+        RentalPeriod $period,
         int $initialKm,
         int $finalKm,
     ): self {
@@ -56,9 +44,8 @@ class Rental
             $uuid->value,
             $carUuid,
             $clientUuid,
-            $dayPriceCents,
-            $startDate,
-            $endDate,
+            $dayPrice,
+            $period,
             $initialKm,
             $finalKm,
         );
@@ -70,9 +57,8 @@ class Rental
     public static function restore(
         string $carUuid,
         string $clientUuid,
-        int $dayPriceCents,
-        string $startDate,
-        string $endDate,
+        Money $dayPrice,
+        RentalPeriod $period,
         int $initialKm,
         int $finalKm,
         string $uuid,
@@ -81,39 +67,19 @@ class Rental
             $uuid,
             $carUuid,
             $clientUuid,
-            $dayPriceCents,
-            $startDate,
-            $endDate,
+            $dayPrice,
+            $period,
             $initialKm,
             $finalKm
         );
     }
 
     /**
-     * @throws RentalDomainException
+     * @throws SharedDomainException
      */
-    private function parseDateTime(string $dateString): DateTimeImmutable
+    public function totalPrice(): Money
     {
-        $date = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $dateString);
-        $errors = DateTimeImmutable::getLastErrors();
-
-        $hasErrors = $errors !== false && ($errors['warning_count'] > 0 || $errors['error_count'] > 0);
-
-        if ($date === false || $hasErrors || $date->format('Y-m-d H:i:s') !== $dateString) {
-            throw new RentalDomainException(RentalError::INVALID_DATE_FORMAT);
-        }
-
-        return $date;
-    }
-
-    /**
-     * @throws RentalDomainException
-     */
-    private function validatePrice(): void
-    {
-        if ($this->dayPriceCents < 0) {
-            throw new RentalDomainException(RentalError::INVALID_DAY_PRICE);
-        }
+        return $this->dayPrice->multiply($this->period->days());
     }
 
     /**
@@ -132,20 +98,5 @@ class Rental
         if ($this->finalKm < $this->initialKm) {
             throw new RentalDomainException(RentalError::FINAL_KM_LESS_THAN_INITIAL);
         }
-    }
-
-    /**
-     * @throws RentalDomainException
-     */
-    private function validateInterval(): void
-    {
-        if ($this->startAt > $this->endAt) {
-            throw new RentalDomainException(RentalError::INVALID_DATE_INTERVAL);
-        }
-    }
-
-    private function calculateTotalPrice(): void
-    {
-        $this->totalPrice = ($this->dayPriceCents * $this->endAt->diff($this->startAt)->days) / 100;
     }
 }

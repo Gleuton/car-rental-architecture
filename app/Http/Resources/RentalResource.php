@@ -16,12 +16,12 @@ class RentalResource
             'uuid' => $rental->uuid,
             'carUuid' => $rental->carUuid,
             'clientUuid' => $rental->clientUuid,
-            'dayPriceCents' => $rental->dayPriceCents,
-            'startDate' => $rental->startDate,
-            'endDate' => $rental->endDate,
+            'dayPriceCents' => $rental->dayPrice->cents,
+            'startDate' => $rental->period->startDate(),
+            'endDate' => $rental->period->endDate(),
             'initialKm' => $rental->initialKm,
             'finalKm' => $rental->finalKm,
-            'totalPrice' => $rental->totalPrice,
+            'totalPrice' => $rental->totalPrice()->cents / 100,
         ];
     }
 

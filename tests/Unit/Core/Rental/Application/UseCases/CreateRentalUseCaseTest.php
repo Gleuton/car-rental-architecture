@@ -8,7 +8,11 @@ use App\Core\Rental\Domain\Entity\Rental;
 use App\Core\Rental\Domain\Errors\RentalError;
 use App\Core\Rental\Domain\Exceptions\RentalDomainException;
 use App\Core\Rental\Domain\Repositories\RentalRepositoryInterface;
+use App\Core\Rental\Domain\ValueObjects\RentalPeriod;
+use App\Core\Shared\Domain\Errors\SharedError;
+use App\Core\Shared\Domain\Exceptions\SharedDomainException;
 use App\Core\Shared\Domain\Identity\UuidGeneratorInterface;
+use App\Core\Shared\Domain\ValueObjects\Money;
 use App\Core\Shared\Domain\ValueObjects\Uuid;
 use App\Http\Requests\Rental\StoreRentalRequest;
 
@@ -49,9 +53,9 @@ it('creates a rental with a generated uuid and the dto data', function () {
         ->with(Mockery::on(static fn (Rental $rental): bool => $rental->uuid === TEST_CREATED_RENTAL_UUID
             && $rental->carUuid === TEST_RENTAL_CAR_UUID
             && $rental->clientUuid === TEST_RENTAL_CLIENT_UUID
-            && $rental->dayPriceCents === 5000
-            && $rental->startDate === '2026-03-09 10:00:00'
-            && $rental->endDate === '2026-03-19 10:00:00'
+            && $rental->dayPrice->equals(Money::fromCents(5000))
+            && $rental->period->startDate() === '2026-03-09 10:00:00'
+            && $rental->period->endDate() === '2026-03-19 10:00:00'
             && $rental->initialKm === 1000
             && $rental->finalKm === 1500))
         ->andReturnUsing(static fn (Rental $rental): Rental => $rental);
@@ -59,16 +63,15 @@ it('creates a rental with a generated uuid and the dto data', function () {
     $result = $this->useCase->execute(createRentalDTO());
 
     expect($result->uuid)->toBe(TEST_CREATED_RENTAL_UUID)
-        ->and($result->totalPrice)->toBe(500.0);
+        ->and($result->totalPrice()->cents)->toBe(50000);
 });
 
 it('returns the rental persisted by the repository', function () {
     $persistedRental = Rental::restore(
         TEST_RENTAL_CAR_UUID,
         TEST_RENTAL_CLIENT_UUID,
-        5000,
-        '2026-03-09 10:00:00',
-        '2026-03-19 10:00:00',
+        Money::fromCents(5000),
+        RentalPeriod::fromStrings('2026-03-09 10:00:00', '2026-03-19 10:00:00'),
         1000,
         1500,
         TEST_CREATED_RENTAL_UUID,
@@ -89,4 +92,13 @@ it('does not save the rental when the domain rejects it', function () {
 })->throws(
     RentalDomainException::class,
     RentalError::INVALID_DATE_INTERVAL->message(),
+);
+
+it('does not save the rental when the day price is negative', function () {
+    $this->repository->shouldNotReceive('save');
+
+    $this->useCase->execute(createRentalDTO(['day_price_cents' => -1]));
+})->throws(
+    SharedDomainException::class,
+    SharedError::NEGATIVE_MONEY->message(),
 );
