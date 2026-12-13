@@ -37,7 +37,7 @@ it('cancels a reservation', function () {
     $this->repository->shouldReceive('findByUuid')->with(CANCEL_RENTAL_UUID)->andReturn(rentalToCancel(RentalStatus::RESERVED));
     $this->repository->shouldReceive('update')
         ->once()
-        ->with(Mockery::on(static fn (Rental $rental): bool => $rental->uuid === CANCEL_RENTAL_UUID
+        ->with(Mockery::on(static fn (Rental $rental): bool => $rental->uuid->value === CANCEL_RENTAL_UUID
             && $rental->status === RentalStatus::CANCELED))
         ->andReturnArg(0);
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Core\Rental\Domain\Repositories\RentalRepositoryInterface;
 use App\Core\Rental\Domain\ValueObjects\RentalPeriod;
+use App\Core\Shared\Domain\ValueObjects\Uuid;
 use App\Models\Car;
 use App\Models\Rental;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -23,7 +24,7 @@ beforeEach(function () {
 it('tells whether a rental of the car intersects the window', function (string $windowStart, string $windowEnd, bool $expectedOverlap) {
     $window = RentalPeriod::fromStrings($windowStart, $windowEnd);
 
-    expect($this->repository->existsOverlapping($this->car->uuid, $window))->toBe($expectedOverlap);
+    expect($this->repository->existsOverlapping(Uuid::fromString($this->car->uuid), $window))->toBe($expectedOverlap);
 })->with([
     'window ends exactly when the rental starts' => ['2026-03-10 08:00:00', '2026-03-10 10:00:00', false],
     'window ends one second after the rental starts' => ['2026-03-10 08:00:00', '2026-03-10 10:00:01', true],
@@ -38,13 +39,13 @@ it('tells whether a rental of the car intersects the window', function (string $
 it('ignores rentals of other cars', function () {
     $window = RentalPeriod::fromStrings('2026-03-10 10:00:00', '2026-03-10 12:00:00');
 
-    expect($this->repository->existsOverlapping(Car::factory()->create()->uuid, $window))->toBeFalse();
+    expect($this->repository->existsOverlapping(Uuid::fromString(Car::factory()->create()->uuid), $window))->toBeFalse();
 });
 
 it('ignores the given rental', function () {
     $window = RentalPeriod::fromStrings('2026-03-10 10:00:00', '2026-03-10 12:00:00');
 
-    expect($this->repository->existsOverlapping($this->car->uuid, $window, $this->existingRental->uuid))->toBeFalse();
+    expect($this->repository->existsOverlapping(Uuid::fromString($this->car->uuid), $window, Uuid::fromString($this->existingRental->uuid)))->toBeFalse();
 });
 
 it('still finds other rentals of the car when ignoring one', function () {
@@ -55,14 +56,14 @@ it('still finds other rentals of the car when ignoring one', function () {
     ]);
     $window = RentalPeriod::fromStrings('2026-03-10 11:00:00', '2026-03-10 14:00:00');
 
-    expect($this->repository->existsOverlapping($this->car->uuid, $window, $this->existingRental->uuid))->toBeTrue();
+    expect($this->repository->existsOverlapping(Uuid::fromString($this->car->uuid), $window, Uuid::fromString($this->existingRental->uuid)))->toBeTrue();
 });
 
 it('ignores canceled rentals of the car', function () {
     $this->existingRental->update(['status' => 'canceled']);
     $window = RentalPeriod::fromStrings('2026-03-10 10:00:00', '2026-03-10 12:00:00');
 
-    expect($this->repository->existsOverlapping($this->car->uuid, $window))->toBeFalse();
+    expect($this->repository->existsOverlapping(Uuid::fromString($this->car->uuid), $window))->toBeFalse();
 });
 
 it('counts a returned rental until the real return', function (string $returnedAt, string $windowStart, bool $expectedOverlap) {
@@ -75,7 +76,7 @@ it('counts a returned rental until the real return', function (string $returnedA
     ]);
     $window = RentalPeriod::fromStrings($windowStart, '2026-03-10 18:00:00');
 
-    expect($this->repository->existsOverlapping($this->car->uuid, $window))->toBe($expectedOverlap);
+    expect($this->repository->existsOverlapping(Uuid::fromString($this->car->uuid), $window))->toBe($expectedOverlap);
 })->with([
     'returned early, window starts exactly at the return' => ['2026-03-10 11:00:00', '2026-03-10 11:00:00', false],
     'returned early, window starts one second before the return' => ['2026-03-10 11:00:00', '2026-03-10 10:59:59', true],

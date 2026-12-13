@@ -7,6 +7,7 @@ use App\Core\Rental\Domain\Exceptions\RentalDomainException;
 use App\Core\Rental\Domain\Repositories\RentalRepositoryInterface;
 use App\Core\Rental\Domain\Roles\NoOverlappingRentalRole;
 use App\Core\Rental\Domain\ValueObjects\RentalPeriod;
+use App\Core\Shared\Domain\ValueObjects\Uuid;
 
 beforeEach(function () {
     $this->carUuid = '11111111-1111-4111-8111-111111111111';
@@ -24,22 +25,22 @@ function isWindowWithPreparationInterval(): Closure
 
 it('accepts a period with no rental of the car within two hours', function () {
     $this->repository->shouldReceive('existsOverlapping')
-        ->with($this->carUuid, Mockery::on(isWindowWithPreparationInterval()), null)
+        ->with(sameUuid($this->carUuid), Mockery::on(isWindowWithPreparationInterval()), null)
         ->once()
         ->andReturn(false);
 
-    $this->role->validate($this->carUuid, $this->period);
+    $this->role->validate(Uuid::fromString($this->carUuid), $this->period);
 
     expect(true)->toBeTrue();
 });
 
 it('rejects a period with a rental of the car within two hours', function () {
     $this->repository->shouldReceive('existsOverlapping')
-        ->with($this->carUuid, Mockery::on(isWindowWithPreparationInterval()), null)
+        ->with(sameUuid($this->carUuid), Mockery::on(isWindowWithPreparationInterval()), null)
         ->once()
         ->andReturn(true);
 
-    $this->role->validate($this->carUuid, $this->period);
+    $this->role->validate(Uuid::fromString($this->carUuid), $this->period);
 })->throws(
     RentalDomainException::class,
     RentalError::CAR_ALREADY_RENTED_IN_PERIOD->message(),
@@ -48,11 +49,11 @@ it('rejects a period with a rental of the car within two hours', function () {
 
 it('passes the rental to ignore to the repository', function () {
     $this->repository->shouldReceive('existsOverlapping')
-        ->with($this->carUuid, Mockery::on(isWindowWithPreparationInterval()), $this->rentalUuid)
+        ->with(sameUuid($this->carUuid), Mockery::on(isWindowWithPreparationInterval()), sameUuid($this->rentalUuid))
         ->once()
         ->andReturn(false);
 
-    $this->role->validate($this->carUuid, $this->period, $this->rentalUuid);
+    $this->role->validate(Uuid::fromString($this->carUuid), $this->period, Uuid::fromString($this->rentalUuid));
 
     expect(true)->toBeTrue();
 });

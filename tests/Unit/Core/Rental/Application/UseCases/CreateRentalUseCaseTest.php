@@ -34,9 +34,9 @@ beforeEach(function () {
         ->andReturn(Uuid::fromString(TEST_CREATED_RENTAL_UUID));
 
     $this->carQuery = Mockery::mock(CarAvailabilityQueryInterface::class);
-    $this->carQuery->shouldReceive('exists')->with(TEST_RENTAL_CAR_UUID)->andReturn(true)->byDefault();
+    $this->carQuery->shouldReceive('exists')->with(sameUuid(TEST_RENTAL_CAR_UUID))->andReturn(true)->byDefault();
     $this->clientQuery = Mockery::mock(ClientExistsQueryInterface::class);
-    $this->clientQuery->shouldReceive('exists')->with(TEST_RENTAL_CLIENT_UUID)->andReturn(true)->byDefault();
+    $this->clientQuery->shouldReceive('exists')->with(sameUuid(TEST_RENTAL_CLIENT_UUID))->andReturn(true)->byDefault();
 
     $this->useCase = new CreateRentalUseCase(
         $this->repository,
@@ -66,9 +66,9 @@ function createRentalDTO(array $overrides = []): CreateRentalDTO
 it('creates a reservation with a generated uuid and the dto data', function () {
     $this->repository->shouldReceive('save')
         ->once()
-        ->with(Mockery::on(static fn (Rental $rental): bool => $rental->uuid === TEST_CREATED_RENTAL_UUID
-            && $rental->carUuid === TEST_RENTAL_CAR_UUID
-            && $rental->clientUuid === TEST_RENTAL_CLIENT_UUID
+        ->with(Mockery::on(static fn (Rental $rental): bool => $rental->uuid->value === TEST_CREATED_RENTAL_UUID
+            && $rental->carUuid->value === TEST_RENTAL_CAR_UUID
+            && $rental->clientUuid->value === TEST_RENTAL_CLIENT_UUID
             && $rental->dayPrice->equals(Money::fromCents(5000))
             && $rental->period->startDate() === '2026-03-09 10:00:00'
             && $rental->period->endDate() === '2026-03-19 10:00:00'
@@ -79,7 +79,7 @@ it('creates a reservation with a generated uuid and the dto data', function () {
 
     $result = $this->useCase->execute(createRentalDTO());
 
-    expect($result->uuid)->toBe(TEST_CREATED_RENTAL_UUID)
+    expect($result->uuid->value)->toBe(TEST_CREATED_RENTAL_UUID)
         ->and($result->totalPrice()->cents)->toBe(50000);
 });
 
@@ -122,7 +122,7 @@ it('does not save the rental when the day price is negative', function () {
 );
 
 it('does not save the rental when the client does not exist', function () {
-    $this->clientQuery->shouldReceive('exists')->with(TEST_RENTAL_CLIENT_UUID)->andReturn(false);
+    $this->clientQuery->shouldReceive('exists')->with(sameUuid(TEST_RENTAL_CLIENT_UUID))->andReturn(false);
     $this->repository->shouldNotReceive('save');
 
     $this->useCase->execute(createRentalDTO());
@@ -133,7 +133,7 @@ it('does not save the rental when the client does not exist', function () {
 );
 
 it('does not save the rental when the car does not exist', function () {
-    $this->carQuery->shouldReceive('exists')->with(TEST_RENTAL_CAR_UUID)->andReturn(false);
+    $this->carQuery->shouldReceive('exists')->with(sameUuid(TEST_RENTAL_CAR_UUID))->andReturn(false);
     $this->repository->shouldNotReceive('save');
 
     $this->useCase->execute(createRentalDTO());
@@ -162,7 +162,7 @@ it('does not query car and client when the rental data is invalid', function () 
 
 it('does not save the rental when the car is already rented in the period', function () {
     $this->repository->shouldReceive('existsOverlapping')
-        ->with(TEST_RENTAL_CAR_UUID, Mockery::type(RentalPeriod::class), null)
+        ->with(sameUuid(TEST_RENTAL_CAR_UUID), Mockery::type(RentalPeriod::class), null)
         ->andReturn(true);
     $this->repository->shouldNotReceive('save');
 
@@ -174,7 +174,7 @@ it('does not save the rental when the car is already rented in the period', func
 );
 
 it('does not check overlapping rentals of a car that does not exist', function () {
-    $this->carQuery->shouldReceive('exists')->with(TEST_RENTAL_CAR_UUID)->andReturn(false);
+    $this->carQuery->shouldReceive('exists')->with(sameUuid(TEST_RENTAL_CAR_UUID))->andReturn(false);
     $this->repository->shouldNotReceive('existsOverlapping');
 
     $this->useCase->execute(createRentalDTO());

@@ -15,6 +15,7 @@ use App\Core\Rental\Domain\ValueObjects\RentalPeriod;
 use App\Core\Shared\Domain\Exceptions\SharedDomainException;
 use App\Core\Shared\Domain\Identity\UuidGeneratorInterface;
 use App\Core\Shared\Domain\ValueObjects\Money;
+use App\Core\Shared\Domain\ValueObjects\Uuid;
 
 readonly class CreateRentalUseCase
 {
@@ -34,8 +35,8 @@ readonly class CreateRentalUseCase
     {
         $rental = Rental::new(
             $this->uuidGenerator->generate(),
-            $dto->carUuid,
-            $dto->clientUuid,
+            Uuid::fromString($dto->carUuid),
+            Uuid::fromString($dto->clientUuid),
             Money::fromCents($dto->dayPriceCents),
             RentalPeriod::fromStrings($dto->startDate, $dto->endDate),
         );

@@ -42,11 +42,11 @@ beforeEach(function () {
     $this->repository = Mockery::mock(RentalRepositoryInterface::class);
     $this->repository->shouldReceive('findByUuid')->with(PICK_UP_RENTAL_UUID)->andReturn(rentalToPickUp())->byDefault();
     $this->carMileage = Mockery::mock(CarMileageQueryInterface::class);
-    $this->carMileage->shouldReceive('currentKm')->with(PICK_UP_CAR_UUID)->andReturn(15000)->byDefault();
+    $this->carMileage->shouldReceive('currentKm')->with(sameUuid(PICK_UP_CAR_UUID))->andReturn(15000)->byDefault();
     $this->carAvailability = Mockery::mock(CarAvailabilityQueryInterface::class);
-    $this->carAvailability->shouldReceive('isAvailable')->with(PICK_UP_CAR_UUID)->andReturn(true)->byDefault();
+    $this->carAvailability->shouldReceive('isAvailable')->with(sameUuid(PICK_UP_CAR_UUID))->andReturn(true)->byDefault();
     $this->clientDriverLicense = Mockery::mock(ClientDriverLicenseQueryInterface::class);
-    $this->clientDriverLicense->shouldReceive('driverLicenseExpirationOf')->with(PICK_UP_CLIENT_UUID)->andReturn('2031-01-01')->byDefault();
+    $this->clientDriverLicense->shouldReceive('driverLicenseExpirationOf')->with(sameUuid(PICK_UP_CLIENT_UUID))->andReturn('2031-01-01')->byDefault();
     $this->clock = Mockery::mock(ClockInterface::class);
     $this->clock->shouldReceive('now')->andReturn(new DateTimeImmutable('2030-05-10 10:15:00 UTC'));
     $this->events = Mockery::mock(DomainEventDispatcherInterface::class);
@@ -64,7 +64,7 @@ beforeEach(function () {
 it('activates the rental with the current car km and moment and announces the pick-up', function () {
     $this->repository->shouldReceive('update')
         ->once()
-        ->with(Mockery::on(static fn (Rental $rental): bool => $rental->uuid === PICK_UP_RENTAL_UUID
+        ->with(Mockery::on(static fn (Rental $rental): bool => $rental->uuid->value === PICK_UP_RENTAL_UUID
             && $rental->status === RentalStatus::ACTIVE
             && $rental->pickUp?->km === 15000
             && $rental->pickUp->moment() === '2030-05-10 10:15:00'))

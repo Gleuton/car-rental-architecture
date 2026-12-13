@@ -10,6 +10,7 @@ use App\Core\Rental\Domain\Exceptions\RentalNotFoundException;
 use App\Core\Rental\Domain\Filters\RentalFilter;
 use App\Core\Rental\Domain\ValueObjects\RentalPeriod;
 use App\Core\Shared\Application\Pagination\PaginatedResult;
+use App\Core\Shared\Domain\ValueObjects\Uuid;
 
 interface RentalRepositoryInterface
 {
@@ -35,5 +36,5 @@ interface RentalRepositoryInterface
      */
     public function findByFilters(RentalFilter $filters): PaginatedResult;
 
-    public function existsOverlapping(string $carUuid, RentalPeriod $window, ?string $ignoredRentalUuid = null): bool;
+    public function existsOverlapping(Uuid $carUuid, RentalPeriod $window, ?Uuid $ignoredRentalUuid = null): bool;
 }

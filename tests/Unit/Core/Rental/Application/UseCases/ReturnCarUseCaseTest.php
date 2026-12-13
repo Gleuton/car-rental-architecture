@@ -46,7 +46,7 @@ beforeEach(function () {
 it('returns the car with the final km and moment and announces the return', function () {
     $this->repository->shouldReceive('update')
         ->once()
-        ->with(Mockery::on(static fn (Rental $rental): bool => $rental->uuid === RETURN_RENTAL_UUID
+        ->with(Mockery::on(static fn (Rental $rental): bool => $rental->uuid->value === RETURN_RENTAL_UUID
             && $rental->status === RentalStatus::RETURNED
             && $rental->dropOff?->km === 15350
             && $rental->dropOff->moment() === '2030-05-13 09:00:00'))

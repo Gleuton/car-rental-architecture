@@ -9,6 +9,8 @@ use App\Core\Rental\Domain\Exceptions\RentalDomainException;
 use App\Core\Rental\Domain\ValueObjects\DropOff;
 use App\Core\Rental\Domain\ValueObjects\PickUp;
 use App\Core\Rental\Domain\ValueObjects\RentalPeriod;
+use App\Core\Shared\Domain\Errors\SharedError;
+use App\Core\Shared\Domain\Exceptions\SharedDomainException;
 use App\Core\Shared\Domain\ValueObjects\Money;
 use App\Core\Shared\Domain\ValueObjects\Uuid;
 
@@ -20,8 +22,8 @@ function reservedRental(string $endDate = '2026-03-19 10:00:00'): Rental
 {
     return Rental::new(
         uuid: Uuid::fromString(TEST_RENTAL_UUID),
-        carUuid: TEST_RENTAL_ENTITY_CAR_UUID,
-        clientUuid: TEST_RENTAL_ENTITY_CLIENT_UUID,
+        carUuid: Uuid::fromString(TEST_RENTAL_ENTITY_CAR_UUID),
+        clientUuid: Uuid::fromString(TEST_RENTAL_ENTITY_CLIENT_UUID),
         dayPrice: Money::fromCents(5000),
         period: RentalPeriod::fromStrings('2026-03-09 10:00:00', $endDate),
     );
@@ -55,11 +57,11 @@ it('creates a reservation without pick-up and drop-off', function () {
     $dayPrice = Money::fromCents(5000);
     $period = RentalPeriod::fromStrings('2026-03-09 10:00:00', '2026-03-19 10:00:00');
 
-    $rental = Rental::new(Uuid::fromString(TEST_RENTAL_UUID), TEST_RENTAL_ENTITY_CAR_UUID, TEST_RENTAL_ENTITY_CLIENT_UUID, $dayPrice, $period);
+    $rental = Rental::new(Uuid::fromString(TEST_RENTAL_UUID), Uuid::fromString(TEST_RENTAL_ENTITY_CAR_UUID), Uuid::fromString(TEST_RENTAL_ENTITY_CLIENT_UUID), $dayPrice, $period);
 
-    expect($rental->uuid)->toBe(TEST_RENTAL_UUID)
-        ->and($rental->carUuid)->toBe(TEST_RENTAL_ENTITY_CAR_UUID)
-        ->and($rental->clientUuid)->toBe(TEST_RENTAL_ENTITY_CLIENT_UUID)
+    expect($rental->uuid->value)->toBe(TEST_RENTAL_UUID)
+        ->and($rental->carUuid->value)->toBe(TEST_RENTAL_ENTITY_CAR_UUID)
+        ->and($rental->clientUuid->value)->toBe(TEST_RENTAL_ENTITY_CLIENT_UUID)
         ->and($rental->dayPrice)->toBe($dayPrice)
         ->and($rental->period)->toBe($period)
         ->and($rental->status)->toBe(RentalStatus::RESERVED)
@@ -73,7 +75,7 @@ it('restores a rental with its lifecycle data', function () {
 
     $rental = restoredRental(RentalStatus::RETURNED, $pickUp, $dropOff);
 
-    expect($rental->uuid)->toBe(TEST_RENTAL_UUID)
+    expect($rental->uuid->value)->toBe(TEST_RENTAL_UUID)
         ->and($rental->status)->toBe(RentalStatus::RETURNED)
         ->and($rental->pickUp)->toBe($pickUp)
         ->and($rental->dropOff)->toBe($dropOff);
@@ -95,7 +97,7 @@ it('picks up a reserved rental', function () {
     expect($activeRental->status)->toBe(RentalStatus::ACTIVE)
         ->and($activeRental->pickUp)->toBe($pickUp)
         ->and($activeRental->dropOff)->toBeNull()
-        ->and($activeRental->uuid)->toBe(TEST_RENTAL_UUID);
+        ->and($activeRental->uuid->value)->toBe(TEST_RENTAL_UUID);
 });
 
 it('picks up only reserved rentals', function (RentalStatus $status) {
@@ -155,7 +157,7 @@ it('cancels a reserved rental', function () {
     $canceledRental = reservedRental()->cancel();
 
     expect($canceledRental->status)->toBe(RentalStatus::CANCELED)
-        ->and($canceledRental->uuid)->toBe(TEST_RENTAL_UUID);
+        ->and($canceledRental->uuid->value)->toBe(TEST_RENTAL_UUID);
 });
 
 it('cancels only reserved rentals', function (RentalStatus $status) {
@@ -170,12 +172,12 @@ it('changes the reservation data keeping uuid and status', function () {
     $dayPrice = Money::fromCents(7000);
     $period = RentalPeriod::fromStrings('2026-04-01 10:00:00', '2026-04-03 10:00:00');
 
-    $changedRental = reservedRental()->changeReservation('66666666-6666-4666-8666-666666666666', '77777777-7777-4777-8777-777777777777', $dayPrice, $period);
+    $changedRental = reservedRental()->changeReservation(Uuid::fromString('66666666-6666-4666-8666-666666666666'), Uuid::fromString('77777777-7777-4777-8777-777777777777'), $dayPrice, $period);
 
-    expect($changedRental->uuid)->toBe(TEST_RENTAL_UUID)
+    expect($changedRental->uuid->value)->toBe(TEST_RENTAL_UUID)
         ->and($changedRental->status)->toBe(RentalStatus::RESERVED)
-        ->and($changedRental->carUuid)->toBe('66666666-6666-4666-8666-666666666666')
-        ->and($changedRental->clientUuid)->toBe('77777777-7777-4777-8777-777777777777')
+        ->and($changedRental->carUuid->value)->toBe('66666666-6666-4666-8666-666666666666')
+        ->and($changedRental->clientUuid->value)->toBe('77777777-7777-4777-8777-777777777777')
         ->and($changedRental->dayPrice)->toBe($dayPrice)
         ->and($changedRental->period)->toBe($period);
 });
@@ -207,3 +209,21 @@ it('does not allow deleting an active rental', function () {
     RentalError::CANNOT_DELETE_ACTIVE->message(),
     RentalError::CANNOT_DELETE_ACTIVE->value,
 );
+
+it('rejects restoring a rental with a malformed uuid', function (array $malformedUuids) {
+    Rental::restore(...[
+        'carUuid' => TEST_RENTAL_ENTITY_CAR_UUID,
+        'clientUuid' => TEST_RENTAL_ENTITY_CLIENT_UUID,
+        'dayPrice' => Money::fromCents(5000),
+        'period' => RentalPeriod::fromStrings('2026-03-09 10:00:00', '2026-03-19 10:00:00'),
+        'status' => RentalStatus::RESERVED,
+        'pickUp' => null,
+        'dropOff' => null,
+        'uuid' => TEST_RENTAL_UUID,
+        ...$malformedUuids,
+    ]);
+})->with([
+    'rental uuid' => [['uuid' => 'not-a-uuid']],
+    'car uuid' => [['carUuid' => 'not-a-uuid']],
+    'client uuid' => [['clientUuid' => 'not-a-uuid']],
+])->throws(SharedDomainException::class, SharedError::INVALID_UUID->message());

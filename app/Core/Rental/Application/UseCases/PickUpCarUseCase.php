@@ -41,7 +41,7 @@ readonly class PickUpCarUseCase
         $this->clientHasValidDriverLicenseRole->validate($activeRental->clientUuid, $now);
 
         $savedRental = $this->repository->update($activeRental);
-        $this->events->dispatch(new CarPickedUp($savedRental->carUuid));
+        $this->events->dispatch(new CarPickedUp($savedRental->carUuid->value));
 
         return $savedRental;
     }

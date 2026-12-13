@@ -31,7 +31,7 @@ readonly class ReturnCarUseCase
         $returnedRental = $rental->returnCar(DropOff::at($dto->finalKm, $this->clock->now()));
 
         $savedRental = $this->repository->update($returnedRental);
-        $this->events->dispatch(new CarReturned($savedRental->carUuid, $dto->finalKm));
+        $this->events->dispatch(new CarReturned($savedRental->carUuid->value, $dto->finalKm));
 
         return $savedRental;
     }

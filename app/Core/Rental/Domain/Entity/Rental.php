@@ -17,9 +17,9 @@ use App\Core\Shared\Domain\ValueObjects\Uuid;
 readonly class Rental
 {
     private function __construct(
-        public string $uuid,
-        public string $carUuid,
-        public string $clientUuid,
+        public Uuid $uuid,
+        public Uuid $carUuid,
+        public Uuid $clientUuid,
         public Money $dayPrice,
         public RentalPeriod $period,
         public RentalStatus $status,
@@ -29,14 +29,17 @@ readonly class Rental
 
     public static function new(
         Uuid $uuid,
-        string $carUuid,
-        string $clientUuid,
+        Uuid $carUuid,
+        Uuid $clientUuid,
         Money $dayPrice,
         RentalPeriod $period,
     ): self {
-        return new self($uuid->value, $carUuid, $clientUuid, $dayPrice, $period, RentalStatus::RESERVED, null, null);
+        return new self($uuid, $carUuid, $clientUuid, $dayPrice, $period, RentalStatus::RESERVED, null, null);
     }
 
+    /**
+     * @throws SharedDomainException
+     */
     public static function restore(
         string $carUuid,
         string $clientUuid,
@@ -47,7 +50,16 @@ readonly class Rental
         ?DropOff $dropOff,
         string $uuid,
     ): self {
-        return new self($uuid, $carUuid, $clientUuid, $dayPrice, $period, $status, $pickUp, $dropOff);
+        return new self(
+            Uuid::fromString($uuid),
+            Uuid::fromString($carUuid),
+            Uuid::fromString($clientUuid),
+            $dayPrice,
+            $period,
+            $status,
+            $pickUp,
+            $dropOff,
+        );
     }
 
     /**
@@ -87,7 +99,7 @@ readonly class Rental
     /**
      * @throws RentalDomainException
      */
-    public function changeReservation(string $carUuid, string $clientUuid, Money $dayPrice, RentalPeriod $period): self
+    public function changeReservation(Uuid $carUuid, Uuid $clientUuid, Money $dayPrice, RentalPeriod $period): self
     {
         $this->ensureStatus(RentalStatus::RESERVED, RentalError::CANNOT_EDIT);
 

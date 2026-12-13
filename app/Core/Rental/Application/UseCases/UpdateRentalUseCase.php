@@ -14,6 +14,7 @@ use App\Core\Rental\Domain\Roles\NoOverlappingRentalRole;
 use App\Core\Rental\Domain\ValueObjects\RentalPeriod;
 use App\Core\Shared\Domain\Exceptions\SharedDomainException;
 use App\Core\Shared\Domain\ValueObjects\Money;
+use App\Core\Shared\Domain\ValueObjects\Uuid;
 
 readonly class UpdateRentalUseCase
 {
@@ -33,8 +34,8 @@ readonly class UpdateRentalUseCase
         $rental = $this->repository->findByUuid($dto->uuid);
 
         $updatedRental = $rental->changeReservation(
-            carUuid: $dto->carUuid ?? $rental->carUuid,
-            clientUuid: $dto->clientUuid ?? $rental->clientUuid,
+            carUuid: Uuid::fromString($dto->carUuid ?? $rental->carUuid->value),
+            clientUuid: Uuid::fromString($dto->clientUuid ?? $rental->clientUuid->value),
             dayPrice: $this->resolveDayPrice($dto, $rental),
             period: $this->resolvePeriod($dto, $rental),
         );
@@ -51,7 +52,7 @@ readonly class UpdateRentalUseCase
      */
     private function validateChangedClient(Rental $currentRental, Rental $updatedRental): void
     {
-        if ($updatedRental->clientUuid === $currentRental->clientUuid) {
+        if ($updatedRental->clientUuid->equals($currentRental->clientUuid)) {
             return;
         }
 
@@ -63,7 +64,7 @@ readonly class UpdateRentalUseCase
      */
     private function validateChangedCar(Rental $currentRental, Rental $updatedRental): void
     {
-        if ($updatedRental->carUuid === $currentRental->carUuid) {
+        if ($updatedRental->carUuid->equals($currentRental->carUuid)) {
             return;
         }
 
@@ -75,7 +76,7 @@ readonly class UpdateRentalUseCase
      */
     private function validateChangedSchedule(Rental $currentRental, Rental $updatedRental): void
     {
-        $keepsCar = $updatedRental->carUuid === $currentRental->carUuid;
+        $keepsCar = $updatedRental->carUuid->equals($currentRental->carUuid);
         if ($keepsCar && $updatedRental->period->equals($currentRental->period)) {
             return;
         }

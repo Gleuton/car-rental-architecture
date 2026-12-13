@@ -7,6 +7,7 @@ namespace App\Core\Rental\Domain\Roles;
 use App\Core\Rental\Domain\Errors\RentalError;
 use App\Core\Rental\Domain\Exceptions\RentalDomainException;
 use App\Core\Rental\Domain\Queries\ClientDriverLicenseQueryInterface;
+use App\Core\Shared\Domain\ValueObjects\Uuid;
 use DateTimeImmutable;
 use DateTimeZone;
 
@@ -21,7 +22,7 @@ readonly class ClientHasValidDriverLicenseRole
     /**
      * @throws RentalDomainException
      */
-    public function validate(string $clientUuid, DateTimeImmutable $moment): void
+    public function validate(Uuid $clientUuid, DateTimeImmutable $moment): void
     {
         $momentDate = $moment->setTimezone(new DateTimeZone('UTC'))->format(self::DATE_FORMAT);
 

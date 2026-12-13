@@ -13,9 +13,11 @@ declare(strict_types=1);
 |
 */
 
+use App\Core\Shared\Domain\ValueObjects\Uuid;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Testing\TestResponse;
+use Mockery\Matcher\Closure;
 use Tests\TestCase;
 
 pest()->extend(TestCase::class)
@@ -71,4 +73,9 @@ function assertDomainNotFound(TestResponse $response, string $domain, int $appCo
         ->assertJsonPath('domain', $domain)
         ->assertJsonPath('code', 'NOT_FOUND')
         ->assertJsonPath('app_code', $appCode);
+}
+
+function sameUuid(string $expectedUuid): Closure
+{
+    return Mockery::on(static fn (mixed $actualUuid): bool => $actualUuid instanceof Uuid && $actualUuid->value === $expectedUuid);
 }

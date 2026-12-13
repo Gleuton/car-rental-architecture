@@ -16,6 +16,7 @@ use App\Core\Rental\Domain\ValueObjects\PickUp;
 use App\Core\Rental\Domain\ValueObjects\RentalPeriod;
 use App\Core\Shared\Application\Pagination\PaginatedResult;
 use App\Core\Shared\Domain\ValueObjects\Money;
+use App\Core\Shared\Domain\ValueObjects\Uuid;
 use App\Core\Shared\Infra\Adapters\LaravelPaginatorAdapter;
 use App\Models\Rental as EloquentRental;
 
@@ -24,7 +25,7 @@ class EloquentRentalRepository implements RentalRepositoryInterface
     public function save(DomainRental $rental): DomainRental
     {
         $model = EloquentRental::create([
-            'uuid' => $rental->uuid,
+            'uuid' => $rental->uuid->value,
             ...$this->toAttributes($rental),
         ]);
 
@@ -43,7 +44,7 @@ class EloquentRentalRepository implements RentalRepositoryInterface
 
     public function update(DomainRental $rental): DomainRental
     {
-        $model = $this->findModel($rental->uuid);
+        $model = $this->findModel($rental->uuid->value);
 
         $model->update($this->toAttributes($rental));
 
@@ -58,14 +59,14 @@ class EloquentRentalRepository implements RentalRepositoryInterface
         return EloquentRental::query()->where('uuid', $uuid)->first() ?? throw new RentalNotFoundException();
     }
 
-    public function existsOverlapping(string $carUuid, RentalPeriod $window, ?string $ignoredRentalUuid = null): bool
+    public function existsOverlapping(Uuid $carUuid, RentalPeriod $window, ?Uuid $ignoredRentalUuid = null): bool
     {
         return EloquentRental::query()
-            ->where('car_uuid', $carUuid)
+            ->where('car_uuid', $carUuid->value)
             ->where('status', '!=', RentalStatus::CANCELED->value)
             ->where('start_date', '<', $window->endDate())
             ->whereRaw('COALESCE(returned_at, end_date) > ?', [$window->startDate()])
-            ->when($ignoredRentalUuid, fn ($query) => $query->whereKeyNot($ignoredRentalUuid))
+            ->when($ignoredRentalUuid, fn ($query) => $query->whereKeyNot($ignoredRentalUuid?->value))
             ->exists();
     }
 
@@ -139,8 +140,8 @@ class EloquentRentalRepository implements RentalRepositoryInterface
     private function toAttributes(DomainRental $rental): array
     {
         return [
-            'car_uuid' => $rental->carUuid,
-            'client_uuid' => $rental->clientUuid,
+            'car_uuid' => $rental->carUuid->value,
+            'client_uuid' => $rental->clientUuid->value,
             'day_price_cents' => $rental->dayPrice->cents,
             'start_date' => $rental->period->startDate(),
             'end_date' => $rental->period->endDate(),

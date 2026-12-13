@@ -17,9 +17,9 @@ class RentalResource
     public static function toArray(Rental $rental): array
     {
         return [
-            'uuid' => $rental->uuid,
-            'carUuid' => $rental->carUuid,
-            'clientUuid' => $rental->clientUuid,
+            'uuid' => $rental->uuid->value,
+            'carUuid' => $rental->carUuid->value,
+            'clientUuid' => $rental->clientUuid->value,
             'dayPriceCents' => $rental->dayPrice->cents,
             'startDate' => $rental->period->startDate(),
             'endDate' => $rental->period->endDate(),
