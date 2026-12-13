@@ -4,35 +4,35 @@ declare(strict_types=1);
 
 use App\Core\Car\Application\DTOs\Car\CarUuidDTO;
 use App\Core\Car\Application\UseCases\Car\DeleteCarByUuidUseCase;
+use App\Core\Car\Domain\Exceptions\CarDomainException;
+use App\Core\Car\Domain\Queries\CarRentalsQueryInterface;
 use App\Core\Car\Domain\Repositories\CarRepositoryInterface;
+use App\Core\Car\Domain\Roles\CarWithoutRentalsRole;
 
-it('deletes a car successfully', function () {
-    $carUuid = '11111111-1111-4111-8111-111111111111';
-    $dto = CarUuidDTO::fromUuid($carUuid);
-
-    $repository = Mockery::mock(CarRepositoryInterface::class);
-    $repository->shouldReceive('deleteByUuid')
-        ->with($carUuid)
-        ->once();
-
-    $useCase = new DeleteCarByUuidUseCase($repository);
-    $useCase->execute($dto);
-
-    expect(true)->toBeTrue();
+beforeEach(function () {
+    $this->carUuid = '11111111-1111-4111-8111-111111111111';
+    $this->repository = Mockery::mock(CarRepositoryInterface::class);
+    $this->rentalsQuery = Mockery::mock(CarRentalsQueryInterface::class);
+    $this->useCase = new DeleteCarByUuidUseCase($this->repository, new CarWithoutRentalsRole($this->rentalsQuery));
 });
 
-it('propagates exception when car is not found during delete', function () {
-    $carUuid = '99999999-9999-4999-8999-999999999999';
-    $dto = CarUuidDTO::fromUuid($carUuid);
+it('deletes a car without rentals', function () {
+    $this->rentalsQuery->shouldReceive('hasRentals')->with($this->carUuid)->andReturn(false);
+    $this->repository->shouldReceive('deleteByUuid')->with($this->carUuid)->once();
 
-    $repository = Mockery::mock(CarRepositoryInterface::class);
-    $repository->shouldReceive('deleteByUuid')
-        ->with($carUuid)
-        ->once()
-        ->andThrow(new RuntimeException('Car not found'));
-
-    $useCase = new DeleteCarByUuidUseCase($repository);
-
-    expect(fn () => $useCase->execute($dto))
-        ->toThrow(RuntimeException::class);
+    $this->useCase->execute(CarUuidDTO::fromUuid($this->carUuid));
 });
+
+it('does not delete a car with rentals', function () {
+    $this->rentalsQuery->shouldReceive('hasRentals')->with($this->carUuid)->andReturn(true);
+    $this->repository->shouldNotReceive('deleteByUuid');
+
+    $this->useCase->execute(CarUuidDTO::fromUuid($this->carUuid));
+})->throws(CarDomainException::class);
+
+it('propagates the error when the car is not found', function () {
+    $this->rentalsQuery->shouldReceive('hasRentals')->andReturn(false);
+    $this->repository->shouldReceive('deleteByUuid')->andThrow(new RuntimeException('Car not found'));
+
+    $this->useCase->execute(CarUuidDTO::fromUuid($this->carUuid));
+})->throws(RuntimeException::class);

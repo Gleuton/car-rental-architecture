@@ -6,10 +6,12 @@ namespace App\Providers;
 
 use App\Core\Car\Application\Listeners\MarkCarAsRentedOnPickUp;
 use App\Core\Car\Application\Listeners\MarkCarAsReturnedOnDropOff;
+use App\Core\Car\Domain\Queries\CarRentalsQueryInterface;
 use App\Core\Car\Domain\Repositories\CarModelRepositoryInterface;
 use App\Core\Car\Domain\Repositories\CarRepositoryInterface;
 use App\Core\Car\Infra\Persistence\EloquentCarModelRepository;
 use App\Core\Car\Infra\Persistence\EloquentCarRepository;
+use App\Core\Car\Infra\Queries\EloquentCarRentalsQuery;
 use App\Core\Rental\Domain\Events\CarPickedUp;
 use App\Core\Rental\Domain\Events\CarReturned;
 use Illuminate\Support\Facades\Event;
@@ -31,6 +33,8 @@ class CarServiceProvider extends ServiceProvider
             CarModelRepositoryInterface::class,
             EloquentCarModelRepository::class
         );
+
+        $this->app->bind(CarRentalsQueryInterface::class, EloquentCarRentalsQuery::class);
     }
 
     /**

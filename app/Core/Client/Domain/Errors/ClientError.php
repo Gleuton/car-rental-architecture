@@ -14,6 +14,7 @@ enum ClientError: int
     case INVALID_PHONE = 8006;
     case INVALID_DRIVER_LICENSE_NUMBER = 8007;
     case INVALID_DRIVER_LICENSE_EXPIRATION = 8008;
+    case HAS_RENTALS = 8009;
 
     public function message(): string
     {
@@ -26,6 +27,7 @@ enum ClientError: int
             self::INVALID_PHONE => 'Phone must have 10 or 11 digits',
             self::INVALID_DRIVER_LICENSE_NUMBER => 'Driver license number must have 11 digits',
             self::INVALID_DRIVER_LICENSE_EXPIRATION => 'Invalid driver license expiration date',
+            self::HAS_RENTALS => 'Client has rentals and cannot be deleted',
         };
     }
 }
