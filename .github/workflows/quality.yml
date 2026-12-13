@@ -96,6 +96,9 @@ jobs:
       - name: Install dependencies
         run: composer install --no-interaction --prefer-dist --optimize-autoloader
 
+      - name: Generate testing APP_KEY
+        run: echo "APP_KEY=base64:$(openssl rand -base64 32)" >> "$GITHUB_ENV"
+
       - name: Run Feature Tests
         run: XDEBUG_MODE=off vendor/bin/pest --testsuite=Feature
 
@@ -124,6 +127,9 @@ jobs:
 
       - name: Install dependencies
         run: composer install --no-interaction --prefer-dist --optimize-autoloader
+
+      - name: Generate testing APP_KEY
+        run: echo "APP_KEY=base64:$(openssl rand -base64 32)" >> "$GITHUB_ENV"
 
       - name: Run Tests with Coverage
         run: vendor/bin/pest --coverage --min=85 --coverage-clover=coverage/clover.xml
