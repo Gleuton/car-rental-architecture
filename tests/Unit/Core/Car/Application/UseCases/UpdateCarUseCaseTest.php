@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Core\Car\Application\DTOs\UpdateCarDto;
+use App\Core\Car\Application\DTOs\UpdateCarDTO;
 use App\Core\Car\Application\UseCases\UpdateCarUseCase;
 use App\Core\Car\Domain\Entity\Car as DomainCar;
 use App\Core\Car\Domain\Errors\CarError;
@@ -41,7 +41,7 @@ it('updates license plate, color and availability', function () {
     $request->shouldReceive('input')->with('color')->andReturn($newColor);
     $request->shouldReceive('input')->with('is_available')->andReturn($newIsAvailable);
 
-    $dto = UpdateCarDto::fromRequest($request, $carUuid);
+    $dto = UpdateCarDTO::fromRequest($request, $carUuid);
 
     $this->repository->shouldReceive('findByUuid')
         ->with($carUuid)
@@ -101,7 +101,7 @@ it('does not validate license plate when it remains the same', function () {
     $request->shouldReceive('input')->with('color')->andReturn('Blue');
     $request->shouldReceive('input')->with('is_available')->andReturn(null);
 
-    $dto = UpdateCarDto::fromRequest($request, $carUuid);
+    $dto = UpdateCarDTO::fromRequest($request, $carUuid);
 
     $this->repository->shouldReceive('findByUuid')
         ->with($carUuid)
@@ -145,7 +145,7 @@ it('throws exception when new license plate already exists', function () {
     $request->shouldReceive('input')->with('color')->andReturn(null);
     $request->shouldReceive('input')->with('is_available')->andReturn(null);
 
-    $dto = UpdateCarDto::fromRequest($request, $carUuid);
+    $dto = UpdateCarDTO::fromRequest($request, $carUuid);
 
     $this->repository->shouldReceive('findByUuid')
         ->with($carUuid)
@@ -184,7 +184,7 @@ it('updates only color when other fields are null', function () {
     $request->shouldReceive('input')->with('color')->andReturn($newColor);
     $request->shouldReceive('input')->with('is_available')->andReturn(null);
 
-    $dto = UpdateCarDto::fromRequest($request, $carUuid);
+    $dto = UpdateCarDTO::fromRequest($request, $carUuid);
 
     $this->repository->shouldReceive('findByUuid')
         ->with($carUuid)
@@ -240,7 +240,7 @@ it('updates availability status successfully', function () {
     $request->shouldReceive('input')->with('color')->andReturn(null);
     $request->shouldReceive('input')->with('is_available')->andReturn($newIsAvailable);
 
-    $dto = UpdateCarDto::fromRequest($request, $carUuid);
+    $dto = UpdateCarDTO::fromRequest($request, $carUuid);
 
     $this->repository->shouldReceive('findByUuid')
         ->with($carUuid)

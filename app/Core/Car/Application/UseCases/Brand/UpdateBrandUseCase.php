@@ -9,13 +9,13 @@ use App\Core\Car\Application\Services\BrandLogoService;
 use App\Core\Car\Domain\Entity\Brand;
 use App\Core\Car\Domain\Exceptions\BrandDomainException;
 use App\Core\Car\Domain\Repositories\BrandRepositoryInterface;
-use App\Core\Car\Domain\Roles\UniqueBrandNameRule;
+use App\Core\Car\Domain\Roles\UniqueBrandNameRole;
 
 readonly class UpdateBrandUseCase
 {
     public function __construct(
         private BrandRepositoryInterface $repository,
-        private UniqueBrandNameRule $uniqueBrandNameRule,
+        private UniqueBrandNameRole $uniqueBrandNameRole,
         private BrandLogoService $logoService
     ) {}
 
@@ -27,7 +27,7 @@ readonly class UpdateBrandUseCase
         $brand = $this->repository->findByUuid($brandDto->uuid);
 
         if ($brandDto->name && $brandDto->name !== $brand->name()) {
-            $this->uniqueBrandNameRule->validate($brandDto->name);
+            $this->uniqueBrandNameRole->validate($brandDto->name);
         }
 
         $imagePath = $brand->imagePath();

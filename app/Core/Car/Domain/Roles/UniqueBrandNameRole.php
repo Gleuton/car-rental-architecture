@@ -8,7 +8,7 @@ use App\Core\Car\Domain\Errors\BrandError;
 use App\Core\Car\Domain\Exceptions\BrandDomainException;
 use App\Core\Car\Domain\Repositories\BrandRepositoryInterface;
 
-class UniqueBrandNameRule
+class UniqueBrandNameRole
 {
     public function __construct(
         private readonly BrandRepositoryInterface $repository

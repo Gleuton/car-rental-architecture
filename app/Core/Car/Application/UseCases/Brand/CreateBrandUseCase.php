@@ -9,14 +9,14 @@ use App\Core\Car\Application\Services\BrandLogoService;
 use App\Core\Car\Domain\Entity\Brand as DomainBrand;
 use App\Core\Car\Domain\Exceptions\BrandDomainException;
 use App\Core\Car\Domain\Repositories\BrandRepositoryInterface;
-use App\Core\Car\Domain\Roles\UniqueBrandNameRule;
+use App\Core\Car\Domain\Roles\UniqueBrandNameRole;
 use App\Core\Shared\Domain\Identity\UuidGeneratorInterface;
 
 readonly class CreateBrandUseCase
 {
     public function __construct(
         private BrandRepositoryInterface $repository,
-        private UniqueBrandNameRule $uniqueBrandNameRule,
+        private UniqueBrandNameRole $uniqueBrandNameRole,
         private BrandLogoService $logoService,
         private UuidGeneratorInterface $uuidGenerator,
     ) {}
@@ -26,7 +26,7 @@ readonly class CreateBrandUseCase
      */
     public function execute(CreateBrandDTO $dto): DomainBrand
     {
-        $this->uniqueBrandNameRule->validate($dto->name);
+        $this->uniqueBrandNameRole->validate($dto->name);
         $imagePath = $this->logoService->upload($dto->image, $dto->name);
 
         $brand = DomainBrand::new($this->uuidGenerator->generate(), $dto->name, $imagePath);

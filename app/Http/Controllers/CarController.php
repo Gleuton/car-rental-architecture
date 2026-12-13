@@ -7,7 +7,7 @@ namespace App\Http\Controllers;
 use App\Core\Car\Application\DTOs\CarUuidDTO;
 use App\Core\Car\Application\DTOs\CreateCarDTO;
 use App\Core\Car\Application\DTOs\ListCarDTO;
-use App\Core\Car\Application\DTOs\UpdateCarDto;
+use App\Core\Car\Application\DTOs\UpdateCarDTO;
 use App\Core\Car\Application\UseCases\CreateCarUseCase;
 use App\Core\Car\Application\UseCases\DeleteCarByUuidUseCase;
 use App\Core\Car\Application\UseCases\FindCarByUuidUseCase;
@@ -72,7 +72,7 @@ class CarController extends Controller
      */
     public function update(UpdateCarRequest $request, string $carUuid): JsonResponse
     {
-        $carDto = UpdateCarDto::fromRequest($request, $carUuid);
+        $carDto = UpdateCarDTO::fromRequest($request, $carUuid);
         $car = $this->updateCar->execute($carDto);
 
         return response()->json([

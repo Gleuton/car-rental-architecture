@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use App\Core\Car\Domain\Exceptions\BrandDomainException;
 use App\Core\Car\Domain\Repositories\BrandRepositoryInterface;
-use App\Core\Car\Domain\Roles\UniqueBrandNameRule;
+use App\Core\Car\Domain\Roles\UniqueBrandNameRole;
 
 it('validates successfully when the brand name is unique', function () {
     $repository = Mockery::mock(BrandRepositoryInterface::class);
@@ -13,7 +13,7 @@ it('validates successfully when the brand name is unique', function () {
         ->once()
         ->andReturn(false);
 
-    $rule = new UniqueBrandNameRule($repository);
+    $rule = new UniqueBrandNameRole($repository);
 
     $rule->validate('Fiat');
 
@@ -27,7 +27,7 @@ it('throws exception when the brand name already exists', function () {
         ->once()
         ->andReturn(true);
 
-    $rule = new UniqueBrandNameRule($repository);
+    $rule = new UniqueBrandNameRole($repository);
 
     $rule->validate('Fiat');
 })->throws(BrandDomainException::class, 'Brand already exists');

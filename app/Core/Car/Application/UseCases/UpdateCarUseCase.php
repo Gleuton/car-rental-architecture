@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Core\Car\Application\UseCases;
 
-use App\Core\Car\Application\DTOs\UpdateCarDto;
+use App\Core\Car\Application\DTOs\UpdateCarDTO;
 use App\Core\Car\Domain\Entity\Car;
 use App\Core\Car\Domain\Exceptions\CarDomainException;
 use App\Core\Car\Domain\Repositories\CarRepositoryInterface;
@@ -20,7 +20,7 @@ readonly class UpdateCarUseCase
     /**
      * @throws CarDomainException
      */
-    public function execute(UpdateCarDto $dto): Car
+    public function execute(UpdateCarDTO $dto): Car
     {
         $car = $this->repository->findByUuid($dto->uuid);
 

@@ -6,7 +6,7 @@ namespace App\Core\Car\Application\DTOs;
 
 use App\Http\Requests\Car\UpdateCarRequest;
 
-readonly class UpdateCarDto
+readonly class UpdateCarDTO
 {
     private function __construct(
         public string $uuid,

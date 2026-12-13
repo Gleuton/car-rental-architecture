@@ -9,7 +9,7 @@ use App\Core\Car\Domain\Entity\Brand;
 use App\Core\Car\Domain\Errors\BrandError;
 use App\Core\Car\Domain\Exceptions\BrandDomainException;
 use App\Core\Car\Domain\Repositories\BrandRepositoryInterface;
-use App\Core\Car\Domain\Roles\UniqueBrandNameRule;
+use App\Core\Car\Domain\Roles\UniqueBrandNameRole;
 use App\Http\Requests\Brand\UpdateBrandRequest;
 use Illuminate\Http\UploadedFile;
 
@@ -17,7 +17,7 @@ beforeEach(function () {
     $this->brandUuid = '11111111-1111-4111-8111-111111111111';
     $this->repository = Mockery::mock(BrandRepositoryInterface::class);
     $this->logoService = Mockery::mock(BrandLogoService::class);
-    $this->uniqueRule = Mockery::mock(UniqueBrandNameRule::class);
+    $this->uniqueRule = Mockery::mock(UniqueBrandNameRole::class);
 
     $this->useCase = new UpdateBrandUseCase(
         $this->repository,
