@@ -6,6 +6,7 @@ namespace App\Support\PHPStan\Rules;
 
 use PhpParser\Node;
 use PhpParser\Node\ComplexType;
+use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\FunctionLike;
 use PhpParser\Node\Name;
 use PhpParser\Node\Name\FullyQualified;
@@ -25,6 +26,12 @@ use PHPStan\Rules\RuleErrorBuilder;
 final class NoFrameworkInDomainRule implements Rule
 {
     private const string CONTEXT_DOMAIN_PATH_PATTERN = '#/app/Core/[^/]+/Domain/#';
+
+    private const array FRAMEWORK_HELPERS = [
+        'abort', 'app', 'bcrypt', 'cache', 'collect', 'config', 'data_get', 'data_set', 'decrypt',
+        'dispatch', 'encrypt', 'env', 'event', 'fake', 'info', 'logger', 'now', 'optional', 'report',
+        'request', 'resolve', 'response', 'session', 'str', 'tap', 'today', 'value',
+    ];
 
     /** @var list<string> */
     private array $forbiddenPrefixes;
@@ -57,6 +64,10 @@ final class NoFrameworkInDomainRule implements Rule
 
         if ($node instanceof GroupUse) {
             return $this->errorsForClassNames($this->groupImportedNamesOf($node));
+        }
+
+        if ($node instanceof FuncCall) {
+            return $this->errorsForHelperCall($node);
         }
 
         return $this->errorsForClassNames($this->inlineFullyQualifiedNamesOf($node));
@@ -126,6 +137,28 @@ final class NoFrameworkInDomainRule implements Rule
     }
 
     /**
+     * @return list<IdentifierRuleError>
+     */
+    private function errorsForHelperCall(FuncCall $call): array
+    {
+        if (! $call->name instanceof Name) {
+            return [];
+        }
+
+        $functionName = $call->name->toLowerString();
+
+        if (! in_array($functionName, self::FRAMEWORK_HELPERS, true)) {
+            return [];
+        }
+
+        return [
+            RuleErrorBuilder::message(sprintf('❌ Domain layer cannot call framework helper: %s()', $functionName))
+                ->identifier('architecture.domainFrameworkHelper')
+                ->build(),
+        ];
+    }
+
+    /**
      * @param  list<Name>  $classNames
      *
      * @return list<IdentifierRuleError>
@@ -137,17 +170,15 @@ final class NoFrameworkInDomainRule implements Rule
         return array_values(array_map(
             static fn (Name $className): IdentifierRuleError => RuleErrorBuilder::message(
                 sprintf('❌ Domain layer cannot depend on framework class: %s', $className->toString())
-            )->identifier('architecture.domainFrameworkDependency')->line($className->getStartLine())->build(),
+            )->identifier('architecture.domainFrameworkDependency')->build(),
             $forbiddenClassNames,
         ));
     }
 
     private function isForbiddenClassName(Name $className): bool
     {
-        $normalizedClassName = ltrim($className->toString(), '\\');
-
         foreach ($this->forbiddenPrefixes as $prefix) {
-            if (str_starts_with($normalizedClassName, $prefix)) {
+            if (str_starts_with($className->toString(), $prefix)) {
                 return true;
             }
         }

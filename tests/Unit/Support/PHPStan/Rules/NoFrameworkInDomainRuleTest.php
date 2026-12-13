@@ -96,6 +96,23 @@ final class NoFrameworkInDomainRuleTest extends RuleTestCase
         $this->analyse([self::FIXTURES.'/Application/ApplicationUsingGroupedImport.php'], []);
     }
 
+    public function test_reports_framework_helper_calls_inside_context_domain(): void
+    {
+        $this->analyse(
+            [self::FIXTURES.'/Domain/DomainCallingFrameworkHelpers.php'],
+            [
+                ['❌ Domain layer cannot call framework helper: now()', 11],
+                ['❌ Domain layer cannot call framework helper: collect()', 17],
+                ['❌ Domain layer cannot call framework helper: today()', 22],
+            ],
+        );
+    }
+
+    public function test_allows_framework_helper_calls_in_application_layer(): void
+    {
+        $this->analyse([self::FIXTURES.'/Application/ApplicationCallingFrameworkHelpers.php'], []);
+    }
+
     public function test_allows_framework_free_domain(): void
     {
         $this->analyse([self::FIXTURES.'/Domain/CleanDomain.php'], []);
