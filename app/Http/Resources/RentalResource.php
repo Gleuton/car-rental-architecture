@@ -7,9 +7,13 @@ namespace App\Http\Resources;
 use App\Core\Rental\Domain\Entity\Rental;
 use App\Core\Rental\Domain\Entity\RentalCollection;
 use App\Core\Shared\Application\Pagination\PaginatedResult;
+use App\Core\Shared\Domain\Exceptions\SharedDomainException;
 
 class RentalResource
 {
+    /**
+     * @throws SharedDomainException
+     */
     public static function toArray(Rental $rental): array
     {
         return [
@@ -21,12 +25,14 @@ class RentalResource
             'endDate' => $rental->period->endDate(),
             'initialKm' => $rental->initialKm,
             'finalKm' => $rental->finalKm,
-            'totalPrice' => $rental->totalPrice()->cents / 100,
+            'totalPriceCents' => $rental->totalPrice()->cents,
         ];
     }
 
     /**
      * @param PaginatedResult<RentalCollection> $rentals
+     *
+     * @throws SharedDomainException
      */
     public static function PaginatedToArray(PaginatedResult $rentals): array
     {

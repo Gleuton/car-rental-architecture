@@ -37,6 +37,7 @@ it('can update rental data', function () {
         ->assertJsonPath('data.endDate', '2026-03-12 08:00:00')
         ->assertJsonPath('data.initialKm', 2000)
         ->assertJsonPath('data.finalKm', 2200)
+        ->assertJsonPath('data.totalPriceCents', 14000)
         ->assertJsonMissingPath('data.id');
 
     $this->assertDatabaseHas('rentals', [
@@ -68,7 +69,27 @@ it('can partially update rental data', function () {
     $response->assertStatus(200)
         ->assertJsonPath('data.dayPriceCents', 8000)
         ->assertJsonPath('data.startDate', '2026-03-01 08:00:00')
-        ->assertJsonPath('data.endDate', '2026-03-05 08:00:00');
+        ->assertJsonPath('data.endDate', '2026-03-05 08:00:00')
+        ->assertJsonPath('data.totalPriceCents', 32000);
+});
+
+it('recalculates the total when only the period changes', function () {
+    authenticateApi();
+
+    /** @var Rental $rental */
+    $rental = Rental::factory()->create([
+        'day_price_cents' => 5000,
+        'start_date' => '2026-03-01 08:00:00',
+        'end_date' => '2026-03-05 08:00:00',
+    ]);
+
+    $response = $this->putJson('/api/rentals/'.$rental->uuid, [
+        'end_date' => '2026-03-02 09:00:00',
+    ]);
+
+    $response->assertStatus(200)
+        ->assertJsonPath('data.dayPriceCents', 5000)
+        ->assertJsonPath('data.totalPriceCents', 10000);
 });
 
 it('can update rental using car_uuid and client_uuid', function () {
