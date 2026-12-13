@@ -194,3 +194,8 @@ Os arquivos do [laravel-ide-helper](https://github.com/barryvdh/laravel-ide-help
 ```bash
 docker compose -f docker-compose.dev.yml exec locadora-app composer ide-helper
 ```
+
+O [Laravel Boost](https://github.com/laravel/boost) também é opcional e não roda mais no `composer update`. A configuração dele (`boost.json`) é de cada desenvolvedor e não é versionada:
+```bash
+docker compose -f docker-compose.dev.yml exec locadora-app php artisan boost:install
+```
