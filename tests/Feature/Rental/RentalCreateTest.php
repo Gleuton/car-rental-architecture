@@ -129,23 +129,50 @@ it('returns the total charging every started day of the period', function (strin
     'ten exact days' => ['2026-03-19 10:00:00', 50000],
 ]);
 
-it('rejects a negative day price with a domain error', function () {
-    authenticateApi();
-
-    $response = $this->postJson('/api/rentals', [
+function validRentalPayload(): array
+{
+    return [
         'client_uuid' => Client::factory()->create()->uuid,
         'car_uuid' => Car::factory()->create()->uuid,
         'start_date' => '2026-03-09 10:00:00',
         'end_date' => '2026-03-10 10:00:00',
-        'day_price_cents' => -1,
+        'day_price_cents' => 5000,
         'initial_km' => 1000,
         'final_km' => 1500,
-    ]);
+    ];
+}
 
-    $response->assertStatus(409)
-        ->assertJsonPath('domain', 'shared')
-        ->assertJsonPath('code', 'NEGATIVE_MONEY')
-        ->assertJsonPath('app_code', 1002);
+it('rejects a payload with invalid format before reaching the domain', function (string $field, mixed $invalidValue) {
+    authenticateApi();
+
+    $response = $this->postJson('/api/rentals', [...validRentalPayload(), $field => $invalidValue]);
+
+    $response->assertStatus(422)
+        ->assertJsonValidationErrors([$field]);
 
     $this->assertDatabaseCount('rentals', 0);
+})->with([
+    'start date without time' => ['start_date', '2026-03-09'],
+    'start date in another format' => ['start_date', '09/03/2026 10:00:00'],
+    'end date without time' => ['end_date', '2026-03-10'],
+    'end date in another format' => ['end_date', '10/03/2026 10:00:00'],
+    'negative day price' => ['day_price_cents', -1],
+    'negative initial km' => ['initial_km', -1],
+    'negative final km' => ['final_km', -1],
+]);
+
+it('accepts zero for day price and mileage', function () {
+    authenticateApi();
+
+    $response = $this->postJson('/api/rentals', [
+        ...validRentalPayload(),
+        'day_price_cents' => 0,
+        'initial_km' => 0,
+        'final_km' => 0,
+    ]);
+
+    $response->assertStatus(201)
+        ->assertJsonPath('data.dayPriceCents', 0)
+        ->assertJsonPath('data.initialKm', 0)
+        ->assertJsonPath('data.finalKm', 0);
 });
