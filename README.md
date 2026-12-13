@@ -34,6 +34,104 @@ A aplicação segue uma estrutura inspirada em camadas (Layered Architecture/Cle
 
 > A independência da camada **Domain** é verificada automaticamente pelo PHPStan através da regra customizada `app/Support/PHPStan/Rules/NoFrameworkInDomainRule.php`, que proíbe imports de `Illuminate\`, `App\Models\` e `App\Http\` em `app/Core/{Contexto}/Domain`.
 
+### Diagrama das camadas
+
+As setas indicam a direção das dependências: tudo aponta para o **Domain**, que não depende de nada fora dele.
+
+```mermaid
+flowchart TB
+    Client(["Cliente HTTP / Frontend Vue"])
+
+    subgraph Http["App/Http"]
+        Controllers["Controllers"]
+        Requests["Requests<br/>(validação de formato)"]
+        Resources["Resources<br/>(formato da resposta)"]
+    end
+
+    subgraph Core["App/Core/{Contexto}"]
+        subgraph Application["Application"]
+            UseCases["Use Cases"]
+            DTOs["DTOs"]
+        end
+
+        subgraph Domain["Domain"]
+            Entities["Entidades e Value Objects"]
+            Roles["Roles<br/>(regras de negócio)"]
+            Ports["Interfaces<br/>(repositórios e consultas)"]
+            Errors["Errors e Exceptions"]
+        end
+
+        subgraph Infra["Infra"]
+            Repositories["Repositórios Eloquent"]
+            Adapters["Adapters<br/>(storage, UUID, JWT)"]
+        end
+    end
+
+    Database[("PostgreSQL")]
+
+    Client --> Controllers
+    Controllers --> Requests
+    Controllers --> UseCases
+    Controllers --> Resources
+    UseCases --> DTOs
+    UseCases --> Entities
+    UseCases --> Roles
+    UseCases --> Ports
+    Roles --> Ports
+    Entities --> Errors
+    Repositories -. implementa .-> Ports
+    Adapters -. implementa .-> Ports
+    Repositories --> Database
+```
+
+- Os **bindings** entre interfaces do Domain e implementações da Infra ficam nos ServiceProviders de cada contexto (`app/Providers/{Contexto}ServiceProvider.php`).
+- Os contextos não importam o Domain uns dos outros. Quando o **Rental** precisa saber se um carro ou cliente existe, ele declara a própria porta em `Rental/Domain/Queries`, e a implementação em `Rental/Infra/Queries` consulta o banco.
+- Erros de domínio viram respostas HTTP no handler de `bootstrap/app.php` (veja [Erros](#erros)).
+
+## 📡 API
+
+Base: `/api`. Requisições e respostas em JSON; o cadastro e a edição de marcas e modelos usam `multipart/form-data` por causa da imagem.
+
+### Autenticação
+
+A API usa **JWT**. Faça login, guarde o `token` e envie-o nas demais rotas:
+
+```http
+Authorization: Bearer {token}
+```
+
+| Método | Rota | Autenticada | Descrição |
+|---|---|---|---|
+| `POST` | `/api/login` | não | Recebe `email` e `password`; devolve `token`, `token_type` e `expires_in` |
+| `POST` | `/api/refresh` | não (envia o token atual) | Devolve um token novo |
+| `GET` | `/api/me` | sim | Usuário autenticado (`id`, `name`, `email`) |
+| `POST` | `/api/logout` | sim | Invalida o token |
+
+### Recursos
+
+Todas as rotas abaixo exigem autenticação e seguem o padrão REST: `GET` (lista), `POST` (cria), `GET /{uuid}` (detalhe), `PUT`/`PATCH /{uuid}` (edita só os campos enviados) e `DELETE /{uuid}` (remove).
+
+| Recurso | Rota | Campos na criação | Filtros da listagem |
+|---|---|---|---|
+| Marcas | `/api/brands` | `name`, `image` | `search`; `order_by`: `name`, `created_at` |
+| Modelos | `/api/car-models` | `brand_uuid`, `name`, `image`, `doors_number` (2–5), `seats_number` (2–7), `airbags`, `abs` | `search`, `brand_uuid`; `order_by`: `name`, `created_at` |
+| Carros | `/api/cars` | `car_model_uuid`, `license_plate`, `color`, `is_available`, `km` | `license_plate`; `order_by`: `license_plate`, `created_at`, `uuid` |
+| Clientes | `/api/clients` | `name` | `search`; `order_by`: `name`, `created_at` |
+| Locações | `/api/rentals` | `client_uuid`, `car_uuid`, `start_date`, `end_date`, `day_price_cents`, `initial_km`, `final_km` | `start_date_from`, `start_date_to`, `end_date_from`, `end_date_to`; `order_by`: `start_date`, `end_date`, `created_at` |
+
+- Todas as listagens são paginadas e aceitam `direction` (`asc`, `desc`), `per_page` (1–100) e `page`.
+- Datas no formato `Y-m-d H:i:s`. Valores monetários em centavos (`day_price_cents`; a resposta traz `totalPriceCents`).
+- Regras de locação: o carro e o cliente precisam existir, o carro precisa estar disponível e deve haver pelo menos 2h entre duas locações do mesmo carro. Cada diária iniciada é cobrada, com mínimo de 1.
+
+### Erros
+
+| Status | Quando | Corpo |
+|---|---|---|
+| `401` | Token ausente, inválido ou credenciais erradas | `message` |
+| `404` | Recurso não encontrado | `type: NOT_FOUND`, `message` |
+| `409` | Regra de negócio violada | `type: DOMAIN_ERROR`, `domain`, `code`, `app_code`, `message` |
+| `422` | Formato inválido no request | `message`, `errors` por campo |
+
 ## 🏁 Como Executar
 
 ### Pré-requisitos
@@ -89,3 +187,10 @@ Para rodar mutation testing nativo do Pest apenas na suíte Unit:
 docker compose -f docker-compose.dev.yml exec locadora-app composer mutate:unit
 ```
 
+
+## 🧰 Autocomplete na IDE
+
+Os arquivos do [laravel-ide-helper](https://github.com/barryvdh/laravel-ide-helper) (`_ide_helper.php`, `_ide_helper_models.php` e `.phpstorm.meta.php`) não são versionados. Para gerá-los localmente (o banco precisa estar no ar, por isso dentro do container):
+```bash
+docker compose -f docker-compose.dev.yml exec locadora-app composer ide-helper
+```
