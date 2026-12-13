@@ -17,6 +17,7 @@ use App\Core\Client\Domain\ValueObjects\Phone;
 use App\Core\Shared\Application\Pagination\PaginatedResult;
 use App\Core\Shared\Infra\Adapters\LaravelPaginatorAdapter;
 use App\Models\Client as EloquentClient;
+use Illuminate\Database\Eloquent\Builder;
 
 class EloquentClientRepository implements ClientRepositoryInterface
 {
@@ -38,7 +39,7 @@ class EloquentClientRepository implements ClientRepositoryInterface
         $paginator = EloquentClient::query()
             ->when(
                 $filters->search,
-                fn ($q) => $q->whereRaw('LOWER(name) LIKE ?', ['%'.mb_strtolower($filters->search).'%'])
+                fn ($query) => $query->where(fn ($searchQuery) => $this->matchNameOrCpf($searchQuery, $filters))
             )
             ->orderBy($filters->orderBy, $filters->direction)
             ->paginate($filters->perPage, ['*'], 'page', $filters->page);
@@ -78,6 +79,17 @@ class EloquentClientRepository implements ClientRepositoryInterface
             ->where('cpf', $cpf->value)
             ->when($ignoredClientUuid, fn ($query) => $query->whereKeyNot($ignoredClientUuid))
             ->exists();
+    }
+
+    /**
+     * @param  Builder<EloquentClient>  $query
+     */
+    private function matchNameOrCpf(Builder $query, ClientFilter $filters): void
+    {
+        $cpfDigits = $filters->cpfDigits();
+
+        $query->whereRaw('LOWER(name) LIKE ?', ['%'.mb_strtolower((string) $filters->search).'%'])
+            ->when($cpfDigits, fn ($cpfQuery) => $cpfQuery->orWhere('cpf', 'like', '%'.$cpfDigits.'%'));
     }
 
     /**

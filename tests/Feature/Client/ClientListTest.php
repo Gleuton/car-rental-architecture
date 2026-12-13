@@ -45,6 +45,32 @@ it('can filter clients by name', function () {
         ->assertJsonCount(2, 'data');
 });
 
+it('can filter clients by cpf with or without mask', function (string $search) {
+    Auth::guard('api')->login(User::factory()->create());
+    Client::factory()->create(['name' => 'John Doe', 'cpf' => '52998224725']);
+    Client::factory()->create(['name' => 'Jane Smith', 'cpf' => '11144477735']);
+
+    $response = $this->getJson('/api/clients?search='.urlencode($search));
+
+    $response->assertStatus(200)
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.cpf', '52998224725');
+})->with([
+    'masked prefix' => '529.982',
+    'digits in the middle' => '98224',
+    'full cpf with mask' => '529.982.247-25',
+]);
+
+it('does not match the cpf when the search has no digits', function () {
+    Auth::guard('api')->login(User::factory()->create());
+    Client::factory()->create(['name' => 'John Doe', 'cpf' => '52998224725']);
+
+    $response = $this->getJson('/api/clients?search=xyz');
+
+    $response->assertStatus(200)
+        ->assertJsonCount(0, 'data');
+});
+
 it('can paginate clients', function () {
     Auth::guard('api')->login(User::factory()->create());
     Client::factory()->count(20)->create();
