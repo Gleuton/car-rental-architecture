@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Models\Car;
 use App\Models\CarModel;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -39,4 +40,17 @@ it('returns 401 when deleting a car model without authentication', function () {
     $carModel = CarModel::factory()->create();
     $response = $this->deleteJson('/api/car-models/'.$carModel->uuid);
     $response->assertStatus(401);
+});
+
+it('does not delete a car model that has cars', function () {
+    authenticateApi();
+    $car = Car::factory()->create();
+
+    $response = $this->deleteJson("/api/car-models/{$car->car_model_uuid}");
+
+    $response->assertStatus(409)
+        ->assertJsonPath('domain', 'car_model')
+        ->assertJsonPath('code', 'HAS_CARS')
+        ->assertJsonPath('app_code', 5005);
+    $this->assertDatabaseHas('car_models', ['uuid' => $car->car_model_uuid]);
 });

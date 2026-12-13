@@ -8,15 +8,21 @@ use App\Core\Car\Domain\Entity\Brand;
 use App\Core\Car\Domain\Errors\BrandError;
 use App\Core\Car\Domain\Exceptions\BrandDomainException;
 use App\Core\Car\Domain\Repositories\BrandRepositoryInterface;
+use App\Core\Car\Domain\Repositories\CarModelRepositoryInterface;
+use App\Core\Car\Domain\Roles\BrandWithoutModelsRole;
 
 beforeEach(function () {
     $this->brandUuid = '11111111-1111-4111-8111-111111111111';
     $this->repository = Mockery::mock(BrandRepositoryInterface::class);
     $this->logoService = Mockery::mock(BrandLogoService::class);
 
+    $this->carModelRepository = Mockery::mock(CarModelRepositoryInterface::class);
+    $this->carModelRepository->shouldReceive('existsByBrandUuid')->with($this->brandUuid)->andReturn(false)->byDefault();
+
     $this->useCase = new DeleteBrandByUuidUseCase(
         $this->repository,
-        $this->logoService
+        $this->logoService,
+        new BrandWithoutModelsRole($this->carModelRepository),
     );
 });
 
@@ -73,3 +79,12 @@ it('does not delete the brand when logo deletion fails', function () {
     expect(fn () => $this->useCase->execute($this->brandUuid))
         ->toThrow(RuntimeException::class, 'Storage unavailable');
 });
+
+it('does not delete the logo nor the brand when the brand has models', function () {
+    $this->repository->shouldReceive('findByUuid')->andReturn(Brand::restore('Fiat', 'brands/fiat.png', $this->brandUuid));
+    $this->carModelRepository->shouldReceive('existsByBrandUuid')->with($this->brandUuid)->andReturn(true);
+    $this->logoService->shouldNotReceive('delete');
+    $this->repository->shouldNotReceive('deleteByUuid');
+
+    $this->useCase->execute($this->brandUuid);
+})->throws(BrandDomainException::class, BrandError::HAS_MODELS->message());

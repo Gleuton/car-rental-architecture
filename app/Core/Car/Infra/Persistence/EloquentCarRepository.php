@@ -33,6 +33,11 @@ class EloquentCarRepository implements CarRepositoryInterface
         return $this->toDomainCar($eloquentCar->load('carModel.brand'));
     }
 
+    public function existsByCarModelUuid(string $carModelUuid): bool
+    {
+        return EloquentCar::query()->where('car_model_uuid', $carModelUuid)->exists();
+    }
+
     public function existsByLicensePlate(string $licensePlate): bool
     {
         return EloquentCar::where('license_plate', $licensePlate)->exists();

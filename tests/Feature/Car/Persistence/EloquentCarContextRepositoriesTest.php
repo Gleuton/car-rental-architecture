@@ -52,3 +52,14 @@ it('throws a domain not found error for an unknown car model', function (Closure
         $repository->update($carModel);
     }],
 ])->throws(CarModelNotFoundException::class, 'Car model not found');
+
+it('tells whether a brand has models and a model has cars', function () {
+    $car = Car::factory()->create();
+    $brandWithoutModels = Brand::factory()->create();
+    $modelWithoutCars = CarModel::factory()->create();
+
+    expect(app(CarModelRepositoryInterface::class)->existsByBrandUuid($car->carModel->brand_uuid))->toBeTrue()
+        ->and(app(CarModelRepositoryInterface::class)->existsByBrandUuid($brandWithoutModels->uuid))->toBeFalse()
+        ->and(app(CarRepositoryInterface::class)->existsByCarModelUuid($car->car_model_uuid))->toBeTrue()
+        ->and(app(CarRepositoryInterface::class)->existsByCarModelUuid($modelWithoutCars->uuid))->toBeFalse();
+});

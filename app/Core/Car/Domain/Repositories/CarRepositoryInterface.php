@@ -16,6 +16,8 @@ interface CarRepositoryInterface
 
     public function existsByLicensePlate(string $licensePlate): bool;
 
+    public function existsByCarModelUuid(string $carModelUuid): bool;
+
     /**
      * @throws CarNotFoundException
      */

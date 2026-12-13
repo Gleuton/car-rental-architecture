@@ -30,6 +30,8 @@ interface CarModelRepositoryInterface
 
     public function existsByUuid(string $uuid): bool;
 
+    public function existsByBrandUuid(string $brandUuid): bool;
+
     /**
      * @throws CarModelNotFoundException
      */
