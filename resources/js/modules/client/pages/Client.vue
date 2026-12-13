@@ -1,8 +1,12 @@
 <script setup>
 import TableClients from '@modules/client/components/TableClients.vue';
 import ClientCreateModal from '@modules/client/components/ClientCreateModal.vue';
+import ClientDetailsModal from '@modules/client/components/ClientDetailsModal.vue';
+import ClientEditModal from '@modules/client/components/ClientEditModal.vue';
 import { useClientList } from '@modules/client/composables/useClientList.js';
 import { useClientCreate } from '@modules/client/composables/useClientCreate.js';
+import { useClientDetails } from '@modules/client/composables/useClientDetails.js';
+import { useClientEdit } from '@modules/client/composables/useClientEdit.js';
 import SearchInput from '@shared/components/SearchInput.vue';
 import Pagination from '@shared/components/Pagination.vue';
 
@@ -22,6 +26,22 @@ const {
 } = useClientCreate({
     onSuccess: () => loadClientList(),
 });
+
+const {
+    detailsClient,
+    getDetailsInfo,
+    resetDetailsInfo,
+} = useClientDetails();
+
+const {
+    editInfo,
+    getEditInfo,
+    submitUpdate,
+    resetEditInfo,
+    alertsEditForm,
+} = useClientEdit({
+    onSuccess: () => loadClientList(),
+});
 </script>
 
 <template>
@@ -35,7 +55,11 @@ const {
                     <div class="card-header">Clientes</div>
 
                     <div class="card-body">
-                        <TableClients :clients="clientList" />
+                        <TableClients
+                            :clients="clientList"
+                            @details="getDetailsInfo"
+                            @edit="getEditInfo"
+                        />
                     </div>
 
                     <div class="card-footer d-flex justify-content-between align-items-center">
@@ -54,4 +78,15 @@ const {
             </div>
         </div>
     </div>
+
+    <ClientDetailsModal
+        :details-client="detailsClient"
+        @close="resetDetailsInfo"
+    />
+    <ClientEditModal
+        :edit-info="editInfo"
+        :alerts="alertsEditForm"
+        @confirm="submitUpdate"
+        @close="resetEditInfo"
+    />
 </template>
