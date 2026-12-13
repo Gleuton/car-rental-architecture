@@ -33,4 +33,14 @@ class CarFactory extends Factory
             'updated_at' => Carbon::now(),
         ];
     }
+
+    public function available(): static
+    {
+        return $this->state(['is_available' => true]);
+    }
+
+    public function unavailable(): static
+    {
+        return $this->state(['is_available' => false]);
+    }
 }
