@@ -86,6 +86,8 @@ flowchart TB
 
 - Os **bindings** entre interfaces do Domain e implementações da Infra ficam nos ServiceProviders de cada contexto (`app/Providers/{Contexto}ServiceProvider.php`).
 - Os contextos não importam o Domain uns dos outros. Quando o **Rental** precisa saber se um carro ou cliente existe, ele declara a própria porta em `Rental/Domain/Queries`, e a implementação em `Rental/Infra/Queries` consulta o banco.
+- Quando um contexto precisa reagir a outro, usa eventos de domínio: o **Rental** publica `CarPickedUp` e `CarReturned`, e listeners do **Car** atualizam disponibilidade e km. Do mesmo jeito, **Car** e **Client** consultam as locações por portas próprias antes de permitir a exclusão.
+- Todo contexto segue a mesma estrutura no Domain: `Entity`, `Collection`, `Filters`, `Queries` (portas), `Repositories`, `Roles`, `Errors`, `Exceptions` e `ValueObjects`.
 - Erros de domínio viram respostas HTTP no handler de `bootstrap/app.php` (veja [Erros](#erros)).
 
 ## 📡 API
