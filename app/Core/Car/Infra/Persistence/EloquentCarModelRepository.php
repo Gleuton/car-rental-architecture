@@ -62,8 +62,8 @@ class EloquentCarModelRepository implements CarModelRepositoryInterface
     public function save(DomainCarModel $carModel): DomainCarModel
     {
         $eloquentCarModel = EloquentCarModel::create([
-            'uuid' => $carModel->uuid,
-            'brand_uuid' => $carModel->brandUuid,
+            'uuid' => $carModel->uuid->value,
+            'brand_uuid' => $carModel->brandUuid->value,
             'name' => $carModel->name,
             'image' => $carModel->image,
             'doors' => $carModel->doorsNumber,
@@ -100,17 +100,16 @@ class EloquentCarModelRepository implements CarModelRepositoryInterface
      */
     public function update(DomainCarModel $carModel): DomainCarModel
     {
-        $carModelEloquent = $this->findModel($carModel->uuid);
+        $carModelEloquent = $this->findModel($carModel->uuid->value);
 
         $carModelEloquent->update([
-            'brand_uuid' => $carModel->brandUuid,
+            'brand_uuid' => $carModel->brandUuid->value,
             'name' => $carModel->name,
             'image' => $carModel->image,
             'doors' => $carModel->doorsNumber,
             'seats' => $carModel->seatsNumber,
             'airbags' => $carModel->airbags,
             'abs' => $carModel->abs,
-            'uuid' => $carModel->uuid,
         ]);
 
         return $this->toDomainCarModel($carModelEloquent->load('brand'));

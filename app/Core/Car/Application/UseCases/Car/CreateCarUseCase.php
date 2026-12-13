@@ -11,6 +11,7 @@ use App\Core\Car\Domain\Repositories\CarRepositoryInterface;
 use App\Core\Car\Domain\Roles\CarAlreadyExistsRole;
 use App\Core\Car\Domain\Roles\ExistsCarModelRole;
 use App\Core\Shared\Domain\Identity\UuidGeneratorInterface;
+use App\Core\Shared\Domain\ValueObjects\Uuid;
 
 readonly class CreateCarUseCase
 {
@@ -31,7 +32,7 @@ readonly class CreateCarUseCase
 
         $car = Car::new(
             $this->uuidGenerator->generate(),
-            $dto->carModelUuid,
+            Uuid::fromString($dto->carModelUuid),
             $dto->licensePlate,
             $dto->color,
             $dto->isAvailable,

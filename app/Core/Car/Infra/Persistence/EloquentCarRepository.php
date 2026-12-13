@@ -22,8 +22,8 @@ class EloquentCarRepository implements CarRepositoryInterface
     public function save(Car $car): Car
     {
         $eloquentCar = EloquentCar::create([
-            'uuid' => $car->uuid,
-            'car_model_uuid' => $car->carModelUuid,
+            'uuid' => $car->uuid->value,
+            'car_model_uuid' => $car->carModelUuid->value,
             'license_plate' => $car->licensePlate(),
             'color' => $car->color(),
             'is_available' => $car->isAvailable(),
@@ -100,10 +100,10 @@ class EloquentCarRepository implements CarRepositoryInterface
      */
     public function update(Car $car): Car
     {
-        $eloquentCar = $this->findModel($car->uuid);
+        $eloquentCar = $this->findModel($car->uuid->value);
 
         $eloquentCar->update([
-            'car_model_uuid' => $car->carModelUuid,
+            'car_model_uuid' => $car->carModelUuid->value,
             'license_plate' => $car->licensePlate(),
             'color' => $car->color(),
             'is_available' => $car->isAvailable(),

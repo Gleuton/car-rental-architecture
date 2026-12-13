@@ -84,8 +84,8 @@ it('creates a car model successfully', function () {
         ->once()
         ->with(
             Mockery::on(static function (DomainCarModel $carModel): bool {
-                return $carModel->uuid === TEST_CREATED_CAR_MODEL_UUID &&
-                    $carModel->brandUuid === '11111111-1111-4111-8111-111111111111' &&
+                return $carModel->uuid->value === TEST_CREATED_CAR_MODEL_UUID &&
+                    $carModel->brandUuid->value === '11111111-1111-4111-8111-111111111111' &&
                     $carModel->name === 'Civic' &&
                     $carModel->image === 'car_models/civic_stored.png' &&
                     $carModel->doorsNumber === 4 &&
@@ -98,8 +98,8 @@ it('creates a car model successfully', function () {
 
     $result = $this->useCase->execute($dto);
 
-    expect($result->uuid)->toBe(TEST_CREATED_CAR_MODEL_UUID)
-        ->and($result->brandUuid)->toBe('11111111-1111-4111-8111-111111111111')
+    expect($result->uuid->value)->toBe(TEST_CREATED_CAR_MODEL_UUID)
+        ->and($result->brandUuid->value)->toBe('11111111-1111-4111-8111-111111111111')
         ->and($result->name)->toBe('Civic')
         ->and($result->image)->toBe('car_models/civic_stored.png')
         ->and($result->doorsNumber)->toBe(4)

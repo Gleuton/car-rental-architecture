@@ -98,8 +98,8 @@ it('creates a car successfully', function () {
         ->once()
         ->with(
             Mockery::on(static function (DomainCar $car) use ($carModel, $licensePlate, $color, $km): bool {
-                return $car->uuid === TEST_CREATED_CAR_UUID &&
-                    $car->carModelUuid === $carModel->uuid &&
+                return $car->uuid->value === TEST_CREATED_CAR_UUID &&
+                    $car->carModelUuid->value === $carModel->uuid &&
                     $car->licensePlate() === $licensePlate &&
                     $car->color() === $color &&
                     $car->isAvailable() === true &&
@@ -117,8 +117,8 @@ it('creates a car successfully', function () {
 
     $result = $this->useCase->execute($dto);
 
-    expect($result->uuid)->toBe(TEST_CREATED_CAR_UUID)
-        ->and($result->carModelUuid)->toBe($carModel->uuid)
+    expect($result->uuid->value)->toBe(TEST_CREATED_CAR_UUID)
+        ->and($result->carModelUuid->value)->toBe($carModel->uuid)
         ->and($result->licensePlate())->toBe($licensePlate)
         ->and($result->color())->toBe($color)
         ->and($result->isAvailable())->toBe(true)

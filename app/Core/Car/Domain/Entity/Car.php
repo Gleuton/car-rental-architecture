@@ -8,13 +8,14 @@ use App\Core\Car\Domain\Exceptions\CarDomainException;
 use App\Core\Car\Domain\ValueObjects\Color;
 use App\Core\Car\Domain\ValueObjects\LicensePlate;
 use App\Core\Car\Domain\ValueObjects\Mileage;
+use App\Core\Shared\Domain\Exceptions\SharedDomainException;
 use App\Core\Shared\Domain\ValueObjects\Uuid;
 
 class Car
 {
     private function __construct(
-        public readonly string $uuid,
-        public readonly string $carModelUuid,
+        public readonly Uuid $uuid,
+        public readonly Uuid $carModelUuid,
         public readonly ?string $carModelName,
         public readonly ?string $brandName,
         private LicensePlate $licensePlate,
@@ -26,10 +27,10 @@ class Car
     /**
      * @throws CarDomainException
      */
-    public static function new(Uuid $uuid, string $carModelUuid, string $licensePlate, string $color, bool $isAvailable, int $km): self
+    public static function new(Uuid $uuid, Uuid $carModelUuid, string $licensePlate, string $color, bool $isAvailable, int $km): self
     {
         return new self(
-            $uuid->value,
+            $uuid,
             $carModelUuid,
             null,
             null,
@@ -42,6 +43,7 @@ class Car
 
     /**
      * @throws CarDomainException
+     * @throws SharedDomainException
      */
     public static function restore(
         string $carModelUuid,
@@ -54,8 +56,8 @@ class Car
         ?string $brandName = null,
     ): self {
         return new self(
-            $uuid,
-            $carModelUuid,
+            Uuid::fromString($uuid),
+            Uuid::fromString($carModelUuid),
             $carModelName,
             $brandName,
             new LicensePlate($licensePlate),

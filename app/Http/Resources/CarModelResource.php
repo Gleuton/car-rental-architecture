@@ -31,8 +31,8 @@ class CarModelResource
     public static function toArray(CarModel $carModel): array
     {
         return [
-            'uuid' => $carModel->uuid,
-            'brandUuid' => $carModel->brandUuid,
+            'uuid' => $carModel->uuid->value,
+            'brandUuid' => $carModel->brandUuid->value,
             'brandName' => $carModel->brandName(),
             'name' => $carModel->name,
             'image' => $carModel->image,

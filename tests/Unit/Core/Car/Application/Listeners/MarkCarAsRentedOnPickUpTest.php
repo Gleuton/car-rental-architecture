@@ -14,7 +14,7 @@ it('marks the picked up car as unavailable', function () {
     $repository->shouldReceive('findByUuid')->with($carUuid)->once()->andReturn($car);
     $repository->shouldReceive('update')
         ->once()
-        ->with(Mockery::on(static fn (Car $updatedCar): bool => $updatedCar->uuid === $carUuid
+        ->with(Mockery::on(static fn (Car $updatedCar): bool => $updatedCar->uuid->value === $carUuid
             && $updatedCar->isAvailable() === false
             && $updatedCar->km() === 10000))
         ->andReturnArg(0);

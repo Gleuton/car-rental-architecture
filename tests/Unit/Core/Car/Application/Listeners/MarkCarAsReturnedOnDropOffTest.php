@@ -18,7 +18,7 @@ beforeEach(function () {
 it('marks the returned car as available with the final km', function () {
     $this->repository->shouldReceive('update')
         ->once()
-        ->with(Mockery::on(fn (Car $updatedCar): bool => $updatedCar->uuid === $this->carUuid
+        ->with(Mockery::on(fn (Car $updatedCar): bool => $updatedCar->uuid->value === $this->carUuid
             && $updatedCar->isAvailable() === true
             && $updatedCar->km() === 10350))
         ->andReturnArg(0);

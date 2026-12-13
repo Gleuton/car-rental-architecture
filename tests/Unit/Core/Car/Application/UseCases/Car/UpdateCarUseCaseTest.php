@@ -57,8 +57,8 @@ it('updates license plate, color and availability', function () {
         ->once()
         ->with(
             Mockery::on(static function (DomainCar $car) use ($carUuid, $newLicensePlate, $newColor, $newIsAvailable): bool {
-                return $car->uuid === $carUuid &&
-                    $car->carModelUuid === '22222222-2222-4222-8222-222222222222' &&
+                return $car->uuid->value === $carUuid &&
+                    $car->carModelUuid->value === '22222222-2222-4222-8222-222222222222' &&
                     $car->licensePlate() === $newLicensePlate &&
                     $car->color() === $newColor &&
                     $car->isAvailable() === $newIsAvailable &&
@@ -79,7 +79,7 @@ it('updates license plate, color and availability', function () {
     expect($result->licensePlate())->toBe($newLicensePlate)
         ->and($result->color())->toBe($newColor)
         ->and($result->isAvailable())->toBe($newIsAvailable)
-        ->and($result->carModelUuid)->toBe('22222222-2222-4222-8222-222222222222')
+        ->and($result->carModelUuid->value)->toBe('22222222-2222-4222-8222-222222222222')
         ->and($result->km())->toBe(10000);
 });
 
@@ -198,11 +198,11 @@ it('updates only color when other fields are null', function () {
         ->once()
         ->with(
             Mockery::on(static function (DomainCar $car) use ($carUuid, $newColor): bool {
-                return $car->uuid === $carUuid &&
+                return $car->uuid->value === $carUuid &&
                     $car->licensePlate() === 'ABC-1234' &&
                     $car->color() === $newColor &&
                     $car->km() === 10000 &&
-                    $car->carModelUuid === '22222222-2222-4222-8222-222222222222' &&
+                    $car->carModelUuid->value === '22222222-2222-4222-8222-222222222222' &&
                     $car->isAvailable() === true;
             })
         )
