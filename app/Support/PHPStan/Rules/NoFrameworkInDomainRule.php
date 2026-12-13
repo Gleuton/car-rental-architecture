@@ -10,6 +10,7 @@ use PhpParser\Node\FunctionLike;
 use PhpParser\Node\Name;
 use PhpParser\Node\Name\FullyQualified;
 use PhpParser\Node\Param;
+use PhpParser\Node\Stmt\GroupUse;
 use PhpParser\Node\Stmt\Use_;
 use PhpParser\Node\UseItem;
 use PhpParser\NodeFinder;
@@ -54,6 +55,10 @@ final class NoFrameworkInDomainRule implements Rule
             return $this->errorsForClassNames($this->importedNamesOf($node));
         }
 
+        if ($node instanceof GroupUse) {
+            return $this->errorsForClassNames($this->groupImportedNamesOf($node));
+        }
+
         return $this->errorsForClassNames($this->inlineFullyQualifiedNamesOf($node));
     }
 
@@ -63,6 +68,17 @@ final class NoFrameworkInDomainRule implements Rule
     private function importedNamesOf(Use_ $import): array
     {
         return array_map(static fn (UseItem $useItem): Name => $useItem->name, $import->uses);
+    }
+
+    /**
+     * @return list<Name>
+     */
+    private function groupImportedNamesOf(GroupUse $groupImport): array
+    {
+        return array_map(
+            static fn (UseItem $useItem): Name => Name::concat($groupImport->prefix, $useItem->name, $useItem->name->getAttributes()),
+            $groupImport->uses,
+        );
     }
 
     /**
