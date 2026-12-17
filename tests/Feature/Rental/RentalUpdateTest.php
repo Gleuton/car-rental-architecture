@@ -111,6 +111,14 @@ it('can update rental using car_uuid and client_uuid', function () {
     ]);
 });
 
+it('returns 404 when updating a rental whose uuid is malformed', function () {
+    authenticateApi();
+
+    $response = $this->putJson('/api/rentals/not-a-uuid', ['day_price_cents' => 6000]);
+
+    assertDomainNotFound($response, 'rental', 7017);
+});
+
 it('returns 404 when updating non-existent rental', function () {
     authenticateApi();
 

@@ -9,4 +9,6 @@ use App\Core\Shared\Domain\ValueObjects\Uuid;
 interface CarLockInterface
 {
     public function lock(Uuid $carUuid): void;
+
+    public function lockCarOfRental(Uuid $rentalUuid, Uuid ...$otherCarUuids): void;
 }
