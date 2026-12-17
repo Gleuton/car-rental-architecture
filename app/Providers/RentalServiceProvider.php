@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Core\Rental\Application\Locks\CarLockInterface;
 use App\Core\Rental\Domain\Queries\CarAvailabilityQueryInterface;
 use App\Core\Rental\Domain\Queries\CarMileageQueryInterface;
 use App\Core\Rental\Domain\Queries\ClientDriverLicenseQueryInterface;
 use App\Core\Rental\Domain\Queries\ClientExistsQueryInterface;
 use App\Core\Rental\Domain\Repositories\RentalRepositoryInterface;
+use App\Core\Rental\Infra\Locks\EloquentCarLock;
 use App\Core\Rental\Infra\Persistence\EloquentRentalRepository;
 use App\Core\Rental\Infra\Queries\EloquentCarAvailabilityQuery;
 use App\Core\Rental\Infra\Queries\EloquentCarMileageQuery;
@@ -32,5 +34,6 @@ class RentalServiceProvider extends ServiceProvider
         $this->app->bind(ClientExistsQueryInterface::class, EloquentClientExistsQuery::class);
         $this->app->bind(CarMileageQueryInterface::class, EloquentCarMileageQuery::class);
         $this->app->bind(ClientDriverLicenseQueryInterface::class, EloquentClientDriverLicenseQuery::class);
+        $this->app->bind(CarLockInterface::class, EloquentCarLock::class);
     }
 }
