@@ -13,6 +13,7 @@ use App\Core\Rental\Domain\Repositories\RentalRepositoryInterface;
 use App\Core\Rental\Domain\Roles\CarIsAvailableRole;
 use App\Core\Rental\Domain\Roles\ClientHasValidDriverLicenseRole;
 use App\Core\Rental\Domain\ValueObjects\PickUp;
+use App\Core\Shared\Application\Transaction\TransactionManagerInterface;
 use App\Core\Shared\Domain\Clock\ClockInterface;
 use App\Core\Shared\Domain\Events\DomainEventDispatcherInterface;
 
@@ -25,6 +26,7 @@ readonly class PickUpCarUseCase
         private ClientHasValidDriverLicenseRole $clientHasValidDriverLicenseRole,
         private ClockInterface $clock,
         private DomainEventDispatcherInterface $events,
+        private TransactionManagerInterface $transaction,
     ) {}
 
     /**
@@ -40,6 +42,11 @@ readonly class PickUpCarUseCase
         $this->carIsAvailableRole->validate($activeRental->carUuid);
         $this->clientHasValidDriverLicenseRole->validate($activeRental->clientUuid, $now);
 
+        return $this->transaction->run(fn (): Rental => $this->saveAndAnnounce($activeRental));
+    }
+
+    private function saveAndAnnounce(Rental $activeRental): Rental
+    {
         $savedRental = $this->repository->update($activeRental);
         $this->events->dispatch(new CarPickedUp($savedRental->carUuid->value));
 
