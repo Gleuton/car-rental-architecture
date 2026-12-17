@@ -3,12 +3,14 @@
 declare(strict_types=1);
 
 use App\Core\Rental\Application\DTOs\RentalUuidDTO;
+use App\Core\Rental\Application\Locks\CarLockInterface;
 use App\Core\Rental\Application\UseCases\PickUpCarUseCase;
 use App\Core\Rental\Domain\Entity\Rental;
 use App\Core\Rental\Domain\Enums\RentalStatus;
 use App\Core\Rental\Domain\Errors\RentalError;
 use App\Core\Rental\Domain\Events\CarPickedUp;
 use App\Core\Rental\Domain\Exceptions\RentalDomainException;
+use App\Core\Rental\Domain\Exceptions\RentalNotFoundException;
 use App\Core\Rental\Domain\Queries\CarAvailabilityQueryInterface;
 use App\Core\Rental\Domain\Queries\CarMileageQueryInterface;
 use App\Core\Rental\Domain\Queries\ClientDriverLicenseQueryInterface;
@@ -51,6 +53,8 @@ beforeEach(function () {
     $this->clock = Mockery::mock(ClockInterface::class);
     $this->clock->shouldReceive('now')->andReturn(new DateTimeImmutable('2030-05-10 10:15:00 UTC'));
     $this->events = Mockery::mock(DomainEventDispatcherInterface::class);
+    $this->carLock = Mockery::mock(CarLockInterface::class);
+    $this->carLock->shouldReceive('lockCarOfRental')->byDefault();
     $this->transaction = new TransactionManagerSpy();
 
     $this->useCase = new PickUpCarUseCase(
@@ -60,6 +64,7 @@ beforeEach(function () {
         new ClientHasValidDriverLicenseRole($this->clientDriverLicense),
         $this->clock,
         $this->events,
+        $this->carLock,
         $this->transaction,
     );
 });
@@ -83,25 +88,49 @@ it('activates the rental with the current car km and moment and announces the pi
     expect($result->status)->toBe(RentalStatus::ACTIVE);
 });
 
-it('saves the rental and announces the pick-up inside one transaction', function () {
-    $writesInsideTransaction = [];
-    $this->repository->shouldReceive('update')
+it('locks the car of the rental before reading it, and checks the car, saves and announces inside the same transaction', function () {
+    $timeline = [];
+    $recordStep = function (string $step) use (&$timeline): void {
+        $timeline[] = [$step, $this->transaction->isRunning()];
+    };
+    $this->carLock->shouldReceive('lockCarOfRental')
         ->once()
-        ->andReturnUsing(function (Rental $rental) use (&$writesInsideTransaction): Rental {
-            $writesInsideTransaction['update'] = $this->transaction->isRunning();
+        ->with(sameUuid(PICK_UP_RENTAL_UUID))
+        ->andReturnUsing(static fn () => $recordStep('lockCarOfRental'));
+    $this->repository->shouldReceive('findByUuid')->once()->andReturnUsing(static function () use ($recordStep): Rental {
+        $recordStep('findByUuid');
 
-            return $rental;
-        });
-    $this->events->shouldReceive('dispatch')
-        ->once()
-        ->andReturnUsing(function () use (&$writesInsideTransaction): void {
-            $writesInsideTransaction['dispatch'] = $this->transaction->isRunning();
-        });
+        return rentalToPickUp();
+    });
+    $this->carAvailability->shouldReceive('isAvailable')->once()->andReturnUsing(static function () use ($recordStep): bool {
+        $recordStep('isAvailable');
+
+        return true;
+    });
+    $this->repository->shouldReceive('update')->once()->andReturnUsing(static function (Rental $rental) use ($recordStep): Rental {
+        $recordStep('update');
+
+        return $rental;
+    });
+    $this->events->shouldReceive('dispatch')->once()->andReturnUsing(static fn () => $recordStep('dispatch'));
 
     $this->useCase->execute(RentalUuidDTO::fromUuid(PICK_UP_RENTAL_UUID));
 
-    expect($writesInsideTransaction)->toBe(['update' => true, 'dispatch' => true]);
+    expect($timeline)->toBe([
+        ['lockCarOfRental', true],
+        ['findByUuid', true],
+        ['isAvailable', true],
+        ['update', true],
+        ['dispatch', true],
+    ]);
 });
+
+it('answers not found for a malformed rental uuid without locking or reading anything', function () {
+    $this->carLock->shouldNotReceive('lockCarOfRental');
+    $this->repository->shouldReceive('findByUuid')->never()->andReturn(rentalToPickUp());
+
+    $this->useCase->execute(RentalUuidDTO::fromUuid('not-a-uuid'));
+})->throws(RentalNotFoundException::class);
 
 it('does not pick up a rental that breaks a rule', function (Closure $breakRule, RentalError $expectedError) {
     $breakRule($this);

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Core\Rental\Application\DTOs\UpdateRentalDTO;
+use App\Core\Rental\Application\Locks\CarLockInterface;
 use App\Core\Rental\Application\UseCases\UpdateRentalUseCase;
 use App\Core\Rental\Domain\Entity\Rental;
 use App\Core\Rental\Domain\Enums\RentalStatus;
@@ -18,6 +19,7 @@ use App\Core\Rental\Domain\Roles\NoOverlappingRentalRole;
 use App\Core\Rental\Domain\ValueObjects\RentalPeriod;
 use App\Core\Shared\Domain\ValueObjects\Money;
 use App\Http\Requests\Rental\UpdateRentalRequest;
+use Tests\Fixtures\Transaction\TransactionManagerSpy;
 
 const TEST_UPDATED_RENTAL_UUID = '77777777-7777-4777-8777-777777777777';
 const TEST_CURRENT_CAR_UUID = '55555555-5555-4555-8555-555555555555';
@@ -52,11 +54,17 @@ beforeEach(function () {
     $this->clientQuery = Mockery::mock(ClientExistsQueryInterface::class);
     $this->clientQuery->shouldReceive('exists')->andReturn(true)->byDefault();
 
+    $this->carLock = Mockery::mock(CarLockInterface::class);
+    $this->carLock->shouldReceive('lockCarOfRental')->byDefault();
+    $this->transaction = new TransactionManagerSpy();
+
     $this->useCase = new UpdateRentalUseCase(
         $this->repository,
         new ExistsClientRole($this->clientQuery),
         new ExistsCarRole($this->carQuery),
         new NoOverlappingRentalRole($this->repository),
+        $this->carLock,
+        $this->transaction,
     );
 });
 
@@ -89,6 +97,59 @@ it('updates a rental successfully', function () {
         ->and($result->carUuid->value)->toBe(TEST_CURRENT_CAR_UUID)
         ->and($result->clientUuid->value)->toBe(TEST_CURRENT_CLIENT_UUID)
         ->and($result->uuid->value)->toBe(TEST_UPDATED_RENTAL_UUID);
+});
+
+it('locks the car of the rental before reading it, and checks the schedule and saves inside the same transaction', function () {
+    $timeline = [];
+    $recordStep = function (string $step) use (&$timeline): void {
+        $timeline[] = [$step, $this->transaction->isRunning()];
+    };
+    $this->carLock->shouldReceive('lockCarOfRental')
+        ->once()
+        ->with(sameUuid(TEST_UPDATED_RENTAL_UUID))
+        ->andReturnUsing(static fn () => $recordStep('lockCarOfRental'));
+    $this->repository->shouldReceive('findByUuid')->once()->andReturnUsing(function () use ($recordStep): Rental {
+        $recordStep('findByUuid');
+
+        return $this->existingRental;
+    });
+    $this->repository->shouldReceive('existsOverlapping')->once()->andReturnUsing(static function () use ($recordStep): bool {
+        $recordStep('existsOverlapping');
+
+        return false;
+    });
+    $this->repository->shouldReceive('update')->once()->andReturnUsing(static function (Rental $rental) use ($recordStep): Rental {
+        $recordStep('update');
+
+        return $rental;
+    });
+
+    $this->useCase->execute(updateRentalDTO(['end_date' => '2026-03-06 08:00:00']));
+
+    expect($timeline)->toBe([
+        ['lockCarOfRental', true],
+        ['findByUuid', true],
+        ['existsOverlapping', true],
+        ['update', true],
+    ]);
+});
+
+it('answers not found for a malformed rental uuid without locking or reading anything', function () {
+    $this->carLock->shouldNotReceive('lockCarOfRental');
+    $this->repository->shouldReceive('findByUuid')->never()->andReturn($this->existingRental);
+
+    $request = UpdateRentalRequest::create('/api/rentals/not-a-uuid', 'PUT', []);
+    $this->useCase->execute(UpdateRentalDTO::fromRequest($request, 'not-a-uuid'));
+})->throws(RentalNotFoundException::class);
+
+it('locks the new car together with the car of the rental when the car changes', function () {
+    $this->carLock->shouldReceive('lockCarOfRental')
+        ->once()
+        ->with(sameUuid(TEST_UPDATED_RENTAL_UUID), sameUuid(TEST_OTHER_CAR_UUID));
+
+    $result = $this->useCase->execute(updateRentalDTO(['car_uuid' => TEST_OTHER_CAR_UUID]));
+
+    expect($result->carUuid->value)->toBe(TEST_OTHER_CAR_UUID);
 });
 
 it('keeps the current values of absent fields and recalculates the total', function (

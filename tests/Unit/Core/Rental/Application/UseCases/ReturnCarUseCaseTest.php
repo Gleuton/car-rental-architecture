@@ -3,12 +3,14 @@
 declare(strict_types=1);
 
 use App\Core\Rental\Application\DTOs\ReturnCarDTO;
+use App\Core\Rental\Application\Locks\CarLockInterface;
 use App\Core\Rental\Application\UseCases\ReturnCarUseCase;
 use App\Core\Rental\Domain\Entity\Rental;
 use App\Core\Rental\Domain\Enums\RentalStatus;
 use App\Core\Rental\Domain\Errors\RentalError;
 use App\Core\Rental\Domain\Events\CarReturned;
 use App\Core\Rental\Domain\Exceptions\RentalDomainException;
+use App\Core\Rental\Domain\Exceptions\RentalNotFoundException;
 use App\Core\Rental\Domain\Repositories\RentalRepositoryInterface;
 use App\Core\Rental\Domain\ValueObjects\PickUp;
 use App\Core\Rental\Domain\ValueObjects\RentalPeriod;
@@ -40,9 +42,11 @@ beforeEach(function () {
     $this->clock = Mockery::mock(ClockInterface::class);
     $this->clock->shouldReceive('now')->andReturn(new DateTimeImmutable('2030-05-13 09:00:00 UTC'));
     $this->events = Mockery::mock(DomainEventDispatcherInterface::class);
+    $this->carLock = Mockery::mock(CarLockInterface::class);
+    $this->carLock->shouldReceive('lockCarOfRental')->byDefault();
     $this->transaction = new TransactionManagerSpy();
 
-    $this->useCase = new ReturnCarUseCase($this->repository, $this->clock, $this->events, $this->transaction);
+    $this->useCase = new ReturnCarUseCase($this->repository, $this->clock, $this->events, $this->carLock, $this->transaction);
 });
 
 it('returns the car with the final km and moment and announces the return', function () {
@@ -65,25 +69,43 @@ it('returns the car with the final km and moment and announces the return', func
     expect($result->totalPrice()->cents)->toBe(15000);
 });
 
-it('saves the rental and announces the return inside one transaction', function () {
-    $writesInsideTransaction = [];
-    $this->repository->shouldReceive('update')
+it('locks the car of the rental before reading it, and saves and announces inside the same transaction', function () {
+    $timeline = [];
+    $recordStep = function (string $step) use (&$timeline): void {
+        $timeline[] = [$step, $this->transaction->isRunning()];
+    };
+    $this->carLock->shouldReceive('lockCarOfRental')
         ->once()
-        ->andReturnUsing(function (Rental $rental) use (&$writesInsideTransaction): Rental {
-            $writesInsideTransaction['update'] = $this->transaction->isRunning();
+        ->with(sameUuid(RETURN_RENTAL_UUID))
+        ->andReturnUsing(static fn () => $recordStep('lockCarOfRental'));
+    $this->repository->shouldReceive('findByUuid')->once()->andReturnUsing(static function () use ($recordStep): Rental {
+        $recordStep('findByUuid');
 
-            return $rental;
-        });
-    $this->events->shouldReceive('dispatch')
-        ->once()
-        ->andReturnUsing(function () use (&$writesInsideTransaction): void {
-            $writesInsideTransaction['dispatch'] = $this->transaction->isRunning();
-        });
+        return rentalToReturn();
+    });
+    $this->repository->shouldReceive('update')->once()->andReturnUsing(static function (Rental $rental) use ($recordStep): Rental {
+        $recordStep('update');
+
+        return $rental;
+    });
+    $this->events->shouldReceive('dispatch')->once()->andReturnUsing(static fn () => $recordStep('dispatch'));
 
     $this->useCase->execute(new ReturnCarDTO(RETURN_RENTAL_UUID, 15350));
 
-    expect($writesInsideTransaction)->toBe(['update' => true, 'dispatch' => true]);
+    expect($timeline)->toBe([
+        ['lockCarOfRental', true],
+        ['findByUuid', true],
+        ['update', true],
+        ['dispatch', true],
+    ]);
 });
+
+it('answers not found for a malformed rental uuid without locking or reading anything', function () {
+    $this->carLock->shouldNotReceive('lockCarOfRental');
+    $this->repository->shouldReceive('findByUuid')->never()->andReturn(rentalToReturn());
+
+    $this->useCase->execute(new ReturnCarDTO('not-a-uuid', 15350));
+})->throws(RentalNotFoundException::class);
 
 it('does not return a rental that breaks a rule', function (Closure $breakRule, int $finalKm, RentalError $expectedError) {
     $breakRule($this);
