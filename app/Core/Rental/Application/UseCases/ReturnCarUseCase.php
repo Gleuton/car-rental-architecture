@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Core\Rental\Application\UseCases;
 
 use App\Core\Rental\Application\DTOs\ReturnCarDTO;
+use App\Core\Rental\Application\Identity\ExistingRentalUuid;
+use App\Core\Rental\Application\Locks\CarLockInterface;
 use App\Core\Rental\Domain\Entity\Rental;
 use App\Core\Rental\Domain\Events\CarReturned;
 use App\Core\Rental\Domain\Exceptions\RentalDomainException;
@@ -20,6 +22,7 @@ readonly class ReturnCarUseCase
         private RentalRepositoryInterface $repository,
         private ClockInterface $clock,
         private DomainEventDispatcherInterface $events,
+        private CarLockInterface $carLock,
         private TransactionManagerInterface $transaction,
     ) {}
 
@@ -28,11 +31,20 @@ readonly class ReturnCarUseCase
      */
     public function execute(ReturnCarDTO $dto): Rental
     {
+        return $this->transaction->run(fn (): Rental => $this->returnLockedRental($dto));
+    }
+
+    /**
+     * @throws RentalDomainException
+     */
+    private function returnLockedRental(ReturnCarDTO $dto): Rental
+    {
+        $this->carLock->lockCarOfRental(ExistingRentalUuid::fromString($dto->uuid));
         $rental = $this->repository->findByUuid($dto->uuid);
 
         $returnedRental = $rental->returnCar(DropOff::at($dto->finalKm, $this->clock->now()));
 
-        return $this->transaction->run(fn (): Rental => $this->saveAndAnnounce($returnedRental, $dto->finalKm));
+        return $this->saveAndAnnounce($returnedRental, $dto->finalKm);
     }
 
     private function saveAndAnnounce(Rental $returnedRental, int $finalKm): Rental

@@ -136,7 +136,7 @@ it('locks the car of the rental before reading it, and checks the schedule and s
 
 it('answers not found for a malformed rental uuid without locking or reading anything', function () {
     $this->carLock->shouldNotReceive('lockCarOfRental');
-    $this->repository->shouldNotReceive('findByUuid');
+    $this->repository->shouldReceive('findByUuid')->never()->andReturn($this->existingRental);
 
     $request = UpdateRentalRequest::create('/api/rentals/not-a-uuid', 'PUT', []);
     $this->useCase->execute(UpdateRentalDTO::fromRequest($request, 'not-a-uuid'));

@@ -98,3 +98,9 @@ it('returns 404 when returning an unknown rental', function () {
 it('returns 401 when returning without authentication', function () {
     $this->postJson('/api/rentals/11111111-1111-4111-8111-111111111111/return', ['final_km' => 10])->assertUnauthorized();
 });
+
+it('returns 404 when returning a rental whose uuid is malformed', function () {
+    authenticateApi();
+
+    assertDomainNotFound($this->postJson('/api/rentals/not-a-uuid/return', ['final_km' => 10]), 'rental', 7017);
+});

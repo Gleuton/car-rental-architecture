@@ -99,3 +99,9 @@ it('returns 401 when picking up without authentication', function () {
 
     $this->postJson("/api/rentals/{$rental->uuid}/pick-up")->assertUnauthorized();
 });
+
+it('returns 404 when picking up a rental whose uuid is malformed', function () {
+    authenticateApi();
+
+    assertDomainNotFound($this->postJson('/api/rentals/not-a-uuid/pick-up'), 'rental', 7017);
+});

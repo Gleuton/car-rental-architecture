@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Core\Rental\Application\UseCases;
 
 use App\Core\Rental\Application\DTOs\RentalUuidDTO;
+use App\Core\Rental\Application\Identity\ExistingRentalUuid;
+use App\Core\Rental\Application\Locks\CarLockInterface;
 use App\Core\Rental\Domain\Entity\Rental;
 use App\Core\Rental\Domain\Events\CarPickedUp;
 use App\Core\Rental\Domain\Exceptions\RentalDomainException;
@@ -26,6 +28,7 @@ readonly class PickUpCarUseCase
         private ClientHasValidDriverLicenseRole $clientHasValidDriverLicenseRole,
         private ClockInterface $clock,
         private DomainEventDispatcherInterface $events,
+        private CarLockInterface $carLock,
         private TransactionManagerInterface $transaction,
     ) {}
 
@@ -34,6 +37,15 @@ readonly class PickUpCarUseCase
      */
     public function execute(RentalUuidDTO $dto): Rental
     {
+        return $this->transaction->run(fn (): Rental => $this->pickUpLockedRental($dto));
+    }
+
+    /**
+     * @throws RentalDomainException
+     */
+    private function pickUpLockedRental(RentalUuidDTO $dto): Rental
+    {
+        $this->carLock->lockCarOfRental(ExistingRentalUuid::fromString($dto->uuid));
         $rental = $this->repository->findByUuid($dto->uuid);
         $now = $this->clock->now();
 
@@ -42,7 +54,7 @@ readonly class PickUpCarUseCase
         $this->carIsAvailableRole->validate($activeRental->carUuid);
         $this->clientHasValidDriverLicenseRole->validate($activeRental->clientUuid, $now);
 
-        return $this->transaction->run(fn (): Rental => $this->saveAndAnnounce($activeRental));
+        return $this->saveAndAnnounce($activeRental);
     }
 
     private function saveAndAnnounce(Rental $activeRental): Rental
