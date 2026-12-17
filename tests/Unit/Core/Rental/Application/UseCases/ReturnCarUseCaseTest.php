@@ -15,6 +15,7 @@ use App\Core\Rental\Domain\ValueObjects\RentalPeriod;
 use App\Core\Shared\Domain\Clock\ClockInterface;
 use App\Core\Shared\Domain\Events\DomainEventDispatcherInterface;
 use App\Core\Shared\Domain\ValueObjects\Money;
+use Tests\Fixtures\Transaction\TransactionManagerSpy;
 
 const RETURN_RENTAL_UUID = '11111111-1111-4111-8111-111111111111';
 const RETURN_CAR_UUID = '22222222-2222-4222-8222-222222222222';
@@ -39,8 +40,9 @@ beforeEach(function () {
     $this->clock = Mockery::mock(ClockInterface::class);
     $this->clock->shouldReceive('now')->andReturn(new DateTimeImmutable('2030-05-13 09:00:00 UTC'));
     $this->events = Mockery::mock(DomainEventDispatcherInterface::class);
+    $this->transaction = new TransactionManagerSpy();
 
-    $this->useCase = new ReturnCarUseCase($this->repository, $this->clock, $this->events);
+    $this->useCase = new ReturnCarUseCase($this->repository, $this->clock, $this->events, $this->transaction);
 });
 
 it('returns the car with the final km and moment and announces the return', function () {
@@ -61,6 +63,26 @@ it('returns the car with the final km and moment and announces the return', func
     $result = $this->useCase->execute(new ReturnCarDTO(RETURN_RENTAL_UUID, 15350));
 
     expect($result->totalPrice()->cents)->toBe(15000);
+});
+
+it('saves the rental and announces the return inside one transaction', function () {
+    $writesInsideTransaction = [];
+    $this->repository->shouldReceive('update')
+        ->once()
+        ->andReturnUsing(function (Rental $rental) use (&$writesInsideTransaction): Rental {
+            $writesInsideTransaction['update'] = $this->transaction->isRunning();
+
+            return $rental;
+        });
+    $this->events->shouldReceive('dispatch')
+        ->once()
+        ->andReturnUsing(function () use (&$writesInsideTransaction): void {
+            $writesInsideTransaction['dispatch'] = $this->transaction->isRunning();
+        });
+
+    $this->useCase->execute(new ReturnCarDTO(RETURN_RENTAL_UUID, 15350));
+
+    expect($writesInsideTransaction)->toBe(['update' => true, 'dispatch' => true]);
 });
 
 it('does not return a rental that breaks a rule', function (Closure $breakRule, int $finalKm, RentalError $expectedError) {

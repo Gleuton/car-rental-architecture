@@ -2,9 +2,11 @@
 
 declare(strict_types=1);
 
+use App\Core\Rental\Domain\Events\CarReturned;
 use App\Models\Car;
 use App\Models\Rental;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Event;
 
 uses(RefreshDatabase::class);
 
@@ -45,6 +47,17 @@ it('returns the car charging the real days and puts it back in the yard', functi
     'return at the contracted end' => ['2030-05-12 10:00:00', 10000],
     'late return charges the extra day' => ['2030-05-12 10:00:01', 15000],
 ]);
+
+it('keeps the rental active and the car out of the yard when reacting to the return fails', function () {
+    authenticateApi();
+    $rental = activeRentalToReturn();
+    Event::listen(CarReturned::class, static fn (): never => throw new RuntimeException('listener failed'));
+
+    $this->postJson("/api/rentals/{$rental->uuid}/return", ['final_km' => 15350])->assertServerError();
+
+    $this->assertDatabaseHas('rentals', ['uuid' => $rental->uuid, 'status' => 'active', 'final_km' => null, 'returned_at' => null]);
+    $this->assertDatabaseHas('cars', ['uuid' => $rental->car_uuid, 'is_available' => false, 'km' => 15000]);
+});
 
 it('does not return a rental that breaks a rule', function (Closure $rentalFactory, int $finalKm, string $expectedCode, int $expectedAppCode) {
     authenticateApi();

@@ -2,10 +2,12 @@
 
 declare(strict_types=1);
 
+use App\Core\Rental\Domain\Events\CarPickedUp;
 use App\Models\Car;
 use App\Models\Client;
 use App\Models\Rental;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Event;
 
 uses(RefreshDatabase::class);
 
@@ -45,6 +47,17 @@ it('picks up the car of a reservation', function () {
         'picked_up_at' => '2030-05-10 10:15:00',
     ]);
     $this->assertDatabaseHas('cars', ['uuid' => $rental->car_uuid, 'is_available' => false, 'km' => 15320]);
+});
+
+it('keeps the reservation and the car untouched when reacting to the pick-up fails', function () {
+    authenticateApi();
+    $rental = reservationForPickUp();
+    Event::listen(CarPickedUp::class, static fn (): never => throw new RuntimeException('listener failed'));
+
+    $this->postJson("/api/rentals/{$rental->uuid}/pick-up")->assertServerError();
+
+    $this->assertDatabaseHas('rentals', ['uuid' => $rental->uuid, 'status' => 'reserved', 'initial_km' => null, 'picked_up_at' => null]);
+    $this->assertDatabaseHas('cars', ['uuid' => $rental->car_uuid, 'is_available' => true]);
 });
 
 it('picks up with a driver license that expires on the same day', function () {
