@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Core\Rental\Application\DTOs\CreateRentalDTO;
+use App\Core\Rental\Application\Locks\CarLockInterface;
 use App\Core\Rental\Application\UseCases\CreateRentalUseCase;
 use App\Core\Rental\Domain\Entity\Rental;
 use App\Core\Rental\Domain\Enums\RentalStatus;
@@ -21,6 +22,7 @@ use App\Core\Shared\Domain\Identity\UuidGeneratorInterface;
 use App\Core\Shared\Domain\ValueObjects\Money;
 use App\Core\Shared\Domain\ValueObjects\Uuid;
 use App\Http\Requests\Rental\StoreRentalRequest;
+use Tests\Fixtures\Transaction\TransactionManagerSpy;
 
 const TEST_CREATED_RENTAL_UUID = '44444444-4444-4444-8444-444444444444';
 const TEST_RENTAL_CAR_UUID = '55555555-5555-4555-8555-555555555555';
@@ -38,12 +40,18 @@ beforeEach(function () {
     $this->clientQuery = Mockery::mock(ClientExistsQueryInterface::class);
     $this->clientQuery->shouldReceive('exists')->with(sameUuid(TEST_RENTAL_CLIENT_UUID))->andReturn(true)->byDefault();
 
+    $this->carLock = Mockery::mock(CarLockInterface::class);
+    $this->carLock->shouldReceive('lock')->byDefault();
+    $this->transaction = new TransactionManagerSpy();
+
     $this->useCase = new CreateRentalUseCase(
         $this->repository,
         $this->uuidGenerator,
         new ExistsClientRole($this->clientQuery),
         new ExistsCarRole($this->carQuery),
         new NoOverlappingRentalRole($this->repository),
+        $this->carLock,
+        $this->transaction,
     );
 });
 
@@ -143,6 +151,30 @@ it('does not save the rental when the car does not exist', function () {
     RentalError::CAR_NOT_FOUND->value,
 );
 
+it('locks the car before checking its schedule and saves inside the same transaction', function () {
+    $timeline = [];
+    $recordStep = function (string $step) use (&$timeline): Closure {
+        return function () use (&$timeline, $step): void {
+            $timeline[] = [$step, $this->transaction->isRunning()];
+        };
+    };
+    $this->carLock->shouldReceive('lock')->once()->with(sameUuid(TEST_RENTAL_CAR_UUID))->andReturnUsing($recordStep('lock'));
+    $this->repository->shouldReceive('existsOverlapping')->once()->andReturnUsing(static function () use ($recordStep): bool {
+        $recordStep('existsOverlapping')();
+
+        return false;
+    });
+    $this->repository->shouldReceive('save')->once()->andReturnUsing(static function (Rental $rental) use ($recordStep): Rental {
+        $recordStep('save')();
+
+        return $rental;
+    });
+
+    $this->useCase->execute(createRentalDTO());
+
+    expect($timeline)->toBe([['lock', true], ['existsOverlapping', true], ['save', true]]);
+});
+
 it('reserves a car that is not in the yard now', function () {
     $this->carQuery->shouldNotReceive('isAvailable');
     $this->repository->shouldReceive('save')->once()->andReturnArg(0);
@@ -153,6 +185,7 @@ it('reserves a car that is not in the yard now', function () {
 });
 
 it('does not query car and client when the rental data is invalid', function () {
+    $this->carLock->shouldNotReceive('lock');
     $this->clientQuery->shouldNotReceive('exists');
     $this->carQuery->shouldNotReceive('exists');
     $this->repository->shouldNotReceive('existsOverlapping');
