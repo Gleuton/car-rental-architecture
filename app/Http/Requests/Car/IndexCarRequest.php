@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Requests\Car;
 
 use App\Core\Car\Application\DTOs\Car\ListCarDTO;
-use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class IndexCarRequest extends FormRequest
@@ -16,7 +15,7 @@ class IndexCarRequest extends FormRequest
     }
 
     /**
-     * @return array<string, ValidationRule|array|string>
+     * @return array<string, list<string>>
      */
     public function rules(): array
     {

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use Carbon\Carbon;
+use Database\Factories\RentalFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -27,6 +28,7 @@ use Illuminate\Support\Str;
  */
 class Rental extends Model
 {
+    /** @use HasFactory<RentalFactory> */
     use HasFactory;
 
     protected $primaryKey = 'uuid';
@@ -63,8 +65,6 @@ class Rental extends Model
         return 'uuid';
     }
 
-    protected array $dates = ['start_date', 'end_date'];
-
     protected $casts = [
         'start_date' => 'datetime',
         'end_date' => 'datetime',
@@ -72,11 +72,13 @@ class Rental extends Model
         'returned_at' => 'datetime',
     ];
 
+    /** @return BelongsTo<Car, $this> */
     public function car(): BelongsTo
     {
         return $this->belongsTo(Car::class, 'car_uuid', 'uuid');
     }
 
+    /** @return BelongsTo<Client, $this> */
     public function client(): BelongsTo
     {
         return $this->belongsTo(Client::class, 'client_uuid', 'uuid');

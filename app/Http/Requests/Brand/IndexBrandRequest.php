@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Requests\Brand;
 
 use App\Core\Car\Application\DTOs\Brand\FilterBrandDTO;
-use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class IndexBrandRequest extends FormRequest
@@ -16,7 +15,7 @@ class IndexBrandRequest extends FormRequest
     }
 
     /**
-     * @return array<string, ValidationRule|array|string>
+     * @return array<string, list<string>>
      */
     public function rules(): array
     {

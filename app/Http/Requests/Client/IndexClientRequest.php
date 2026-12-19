@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Requests\Client;
 
 use App\Core\Client\Application\DTOs\FilterClientDTO;
-use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class IndexClientRequest extends FormRequest
@@ -16,7 +15,7 @@ class IndexClientRequest extends FormRequest
     }
 
     /**
-     * @return array<string, ValidationRule|array|string>
+     * @return array<string, list<string>>
      */
     public function rules(): array
     {

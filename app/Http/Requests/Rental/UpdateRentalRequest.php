@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Requests\Rental;
 
 use App\Core\Rental\Application\DTOs\UpdateRentalDTO;
-use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateRentalRequest extends FormRequest
@@ -16,7 +15,7 @@ class UpdateRentalRequest extends FormRequest
     }
 
     /**
-     * @return array<string, ValidationRule|array|string>
+     * @return array<string, list<string>>
      */
     public function rules(): array
     {

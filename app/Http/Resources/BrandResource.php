@@ -8,8 +8,16 @@ use App\Core\Car\Domain\Collection\BrandCollection;
 use App\Core\Car\Domain\Entity\Brand;
 use App\Core\Shared\Domain\Pagination\PaginatedResult;
 
+/**
+ * @phpstan-type BrandPayload array{uuid: string, name: string, image: string}
+ *
+ * @phpstan-import-type PaginationMeta from PaginationMetaResource
+ */
 class BrandResource
 {
+    /**
+     * @return BrandPayload
+     */
     public static function BrandToArray(Brand $brand): array
     {
         return [
@@ -21,6 +29,8 @@ class BrandResource
 
     /**
      * @param PaginatedResult<BrandCollection> $brands
+     *
+     * @return array{data: list<BrandPayload>, meta: PaginationMeta}
      */
     public static function PaginatedToArray(PaginatedResult $brands): array
     {
@@ -28,12 +38,7 @@ class BrandResource
 
         return [
             'data' => $items,
-            'meta' => [
-                'current_page' => $brands->page,
-                'per_page' => $brands->perPage,
-                'total' => $brands->total,
-                'last_page' => $brands->lastPage,
-            ],
+            'meta' => PaginationMetaResource::toArray($brands),
         ];
     }
 }

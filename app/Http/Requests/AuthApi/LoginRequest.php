@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Requests\AuthApi;
 
 use App\Core\ApiAuth\Application\DTOs\LoginDTO;
-use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class LoginRequest extends FormRequest
@@ -16,7 +15,7 @@ class LoginRequest extends FormRequest
     }
 
     /**
-     * @return array<string, ValidationRule|array|string>
+     * @return array<string, string>
      */
     public function rules(): array
     {

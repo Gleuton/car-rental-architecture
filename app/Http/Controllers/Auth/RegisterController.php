@@ -45,6 +45,8 @@ class RegisterController extends Controller
     /**
      * Get a validator for an incoming registration request.
      *
+     * @param  array<string, string>  $data
+     *
      * @return \Illuminate\Contracts\Validation\Validator
      */
     protected function validator(array $data)
@@ -58,6 +60,8 @@ class RegisterController extends Controller
 
     /**
      * Create a new user instance after a valid registration.
+     *
+     * @param  array<string, string>  $data
      *
      * @return User
      */

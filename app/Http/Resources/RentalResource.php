@@ -9,9 +9,16 @@ use App\Core\Rental\Domain\Entity\Rental;
 use App\Core\Shared\Domain\Exceptions\SharedDomainException;
 use App\Core\Shared\Domain\Pagination\PaginatedResult;
 
+/**
+ * @phpstan-type RentalPayload array{uuid: string, carUuid: string, clientUuid: string, dayPriceCents: int, startDate: string, endDate: string, status: string, initialKm: int|null, pickedUpAt: string|null, finalKm: int|null, returnedAt: string|null, totalPriceCents: int}
+ *
+ * @phpstan-import-type PaginationMeta from PaginationMetaResource
+ */
 class RentalResource
 {
     /**
+     * @return RentalPayload
+     *
      * @throws SharedDomainException
      */
     public static function toArray(Rental $rental): array
@@ -35,6 +42,8 @@ class RentalResource
     /**
      * @param PaginatedResult<RentalCollection> $rentals
      *
+     * @return array{data: list<RentalPayload>, meta: PaginationMeta}
+     *
      * @throws SharedDomainException
      */
     public static function PaginatedToArray(PaginatedResult $rentals): array
@@ -43,12 +52,7 @@ class RentalResource
 
         return [
             'data' => $items,
-            'meta' => [
-                'current_page' => $rentals->page,
-                'per_page' => $rentals->perPage,
-                'total' => $rentals->total,
-                'last_page' => $rentals->lastPage,
-            ],
+            'meta' => PaginationMetaResource::toArray($rentals),
         ];
     }
 }
