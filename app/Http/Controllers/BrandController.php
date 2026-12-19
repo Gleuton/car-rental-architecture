@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Core\Car\Application\DTOs\Brand\CreateBrandDTO;
-use App\Core\Car\Application\DTOs\Brand\UpdateBrandDTO;
 use App\Core\Car\Application\UseCases\Brand\CreateBrandUseCase;
 use App\Core\Car\Application\UseCases\Brand\DeleteBrandByUuidUseCase;
 use App\Core\Car\Application\UseCases\Brand\FindBrandByUuidUseCase;
@@ -45,9 +43,7 @@ class BrandController extends Controller
      */
     public function store(StoreBrandRequest $request): JsonResponse
     {
-        $dto = CreateBrandDTO::fromRequest($request);
-
-        $brand = $this->createBrandUseCase->execute($dto);
+        $brand = $this->createBrandUseCase->execute($request->toDTO());
 
         return response()->json(['data' => BrandResource::BrandToArray($brand)], 201);
     }
@@ -71,9 +67,7 @@ class BrandController extends Controller
      */
     public function update(UpdateBrandRequest $request, string $brandUuid): JsonResponse
     {
-        $brandDto = UpdateBrandDTO::fromRequestUuid($request, $brandUuid);
-
-        $brand = $this->updateBrandUseCase->execute($brandDto);
+        $brand = $this->updateBrandUseCase->execute($request->toDTO($brandUuid));
 
         return response()->json([
             'data' => BrandResource::BrandToArray($brand),
