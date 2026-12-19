@@ -1,26 +1,18 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useImagePreview } from '@shared/composables/useImagePreview.js';
 import { mountComposable } from '../../support/mountComposable.js';
-
-function imageFile(name) {
-    return new File(['image-bytes'], name, { type: 'image/png' });
-}
-
-function fileSelection(...files) {
-    return { target: { files, value: files.length ? `C:\\fakepath\\${files[0].name}` : '' } };
-}
+import { removeObjectUrlStubs, stubObjectUrls } from '../../support/objectUrls.js';
+import { fileSelection, imageFile } from '../../support/fileSelection.js';
 
 let onFileSelected;
 
 beforeEach(() => {
     onFileSelected = vi.fn();
-    URL.createObjectURL = vi.fn((file) => `blob:${file.name}`);
-    URL.revokeObjectURL = vi.fn();
+    stubObjectUrls();
 });
 
 afterEach(() => {
-    delete URL.createObjectURL;
-    delete URL.revokeObjectURL;
+    removeObjectUrlStubs();
 });
 
 describe('useImagePreview', () => {

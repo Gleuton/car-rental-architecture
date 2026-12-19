@@ -1,23 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { Modal } from 'bootstrap';
 import { useEntityDelete } from '@shared/composables/useEntityDelete.js';
-
-function detailsResponse(entity) {
-    return { data: { data: entity } };
-}
+import { openBootstrapModal } from '../../support/bootstrapModal.js';
+import { detailsResponse } from '../../support/apiResponses.js';
 
 function domainConflict(message) {
     return { response: { status: 409, data: { type: 'DOMAIN_ERROR', message } } };
-}
-
-function openModal() {
-    const modalElement = document.createElement('div');
-    modalElement.className = 'modal show';
-    document.body.append(modalElement);
-    const modal = new Modal(modalElement);
-    vi.spyOn(modal, 'hide').mockImplementation(() => {});
-
-    return modal;
 }
 
 let fetchDetails;
@@ -84,7 +71,7 @@ describe('getDeleteInfo', () => {
 
 describe('deleteSubmit', () => {
     it('deletes the entity, notifies the page, closes the modal and clears the confirmation', async () => {
-        const modal = openModal();
+        const modal = openBootstrapModal();
         const { deleteInfo, deleteSubmit, getDeleteInfo } = useEntityDelete({
             fetchDetailsFn: fetchDetails,
             deleteFn: deleteEntity,
@@ -109,7 +96,7 @@ describe('deleteSubmit', () => {
     });
 
     it('shows the api error and keeps the confirmation open when the deletion fails', async () => {
-        const modal = openModal();
+        const modal = openBootstrapModal();
         deleteEntity.mockRejectedValue(domainConflict('A marca tem modelos.'));
         const { alertsDelete, deleteInfo, deleteSubmit, getDeleteInfo } = useEntityDelete({
             fetchDetailsFn: fetchDetails,
