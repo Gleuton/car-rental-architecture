@@ -6,5 +6,6 @@ export default mergeConfig(viteConfig, defineConfig({
         include: ['tests/js/**/*.test.js'],
         environment: 'jsdom',
         restoreMocks: true,
+        unstubGlobals: true,
     },
 }));
