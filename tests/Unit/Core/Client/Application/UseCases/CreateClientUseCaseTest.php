@@ -11,7 +11,6 @@ use App\Core\Client\Domain\Repositories\ClientRepositoryInterface;
 use App\Core\Client\Domain\Roles\UniqueClientCpfRole;
 use App\Core\Shared\Domain\Identity\UuidGeneratorInterface;
 use App\Core\Shared\Domain\ValueObjects\Uuid;
-use App\Http\Requests\Client\StoreClientRequest;
 
 beforeEach(function () {
     $this->generatedUuid = '11111111-1111-4111-8111-111111111111';
@@ -42,10 +41,14 @@ function createClientDTO(array $overrides = []): CreateClientDTO
         'driver_license_expires_at' => '2030-05-20',
     ], $overrides);
 
-    $request = Mockery::mock(StoreClientRequest::class);
-    $request->shouldReceive('input')->andReturnUsing(static fn (string $key) => $payload[$key] ?? null);
-
-    return CreateClientDTO::fromRequest($request);
+    return new CreateClientDTO(
+        name: $payload['name'],
+        cpf: $payload['cpf'],
+        email: $payload['email'],
+        phone: $payload['phone'] ?? null,
+        driverLicenseNumber: $payload['driver_license_number'],
+        driverLicenseExpiresAt: $payload['driver_license_expires_at'],
+    );
 }
 
 it('creates a client with a generated uuid and normalized data', function () {

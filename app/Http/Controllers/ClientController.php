@@ -5,9 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Core\Client\Application\DTOs\ClientUuidDTO;
-use App\Core\Client\Application\DTOs\CreateClientDTO;
-use App\Core\Client\Application\DTOs\FilterClientDTO;
-use App\Core\Client\Application\DTOs\UpdateClientDTO;
 use App\Core\Client\Application\UseCases\CreateClientUseCase;
 use App\Core\Client\Application\UseCases\DeleteClientByUuidUseCase;
 use App\Core\Client\Application\UseCases\FindClientByUuidUseCase;
@@ -35,9 +32,7 @@ class ClientController extends Controller
      */
     public function index(IndexClientRequest $request): JsonResponse
     {
-        $filters = FilterClientDTO::fromRequest($request);
-
-        $clients = $this->listClientsUseCase->execute($filters);
+        $clients = $this->listClientsUseCase->execute($request->toDTO());
 
         return response()->json([
             'data' => array_map(static fn ($client) => ClientResource::toArray($client), $clients->items->all()),
@@ -57,9 +52,7 @@ class ClientController extends Controller
      */
     public function store(StoreClientRequest $request): JsonResponse
     {
-        $dto = CreateClientDTO::fromRequest($request);
-
-        $client = $this->createClientUseCase->execute($dto);
+        $client = $this->createClientUseCase->execute($request->toDTO());
 
         return response()->json(['data' => ClientResource::toArray($client)], 201);
     }
@@ -83,9 +76,7 @@ class ClientController extends Controller
      */
     public function update(UpdateClientRequest $request, string $client): JsonResponse
     {
-        $dto = UpdateClientDTO::fromRequest($request, $client);
-
-        $updatedClient = $this->updateClientUseCase->execute($dto);
+        $updatedClient = $this->updateClientUseCase->execute($request->toDTO($client));
 
         return response()->json(['data' => ClientResource::toArray($updatedClient)]);
     }

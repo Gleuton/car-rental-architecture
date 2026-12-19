@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Client;
 
+use App\Core\Client\Application\DTOs\FilterClientDTO;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -35,5 +36,16 @@ class IndexClientRequest extends FormRequest
             'direction' => $this->direction ?? 'asc',
             'per_page' => $this->per_page ?? 15,
         ]);
+    }
+
+    public function toDTO(): FilterClientDTO
+    {
+        return new FilterClientDTO(
+            search: $this->input('search'),
+            orderBy: $this->string('order_by')->toString(),
+            direction: $this->string('direction')->toString(),
+            perPage: $this->integer('per_page'),
+            page: $this->integer('page', 1),
+        );
     }
 }
