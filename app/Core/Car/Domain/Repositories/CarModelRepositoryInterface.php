@@ -8,7 +8,7 @@ use App\Core\Car\Domain\Collection\CarModelCollection;
 use App\Core\Car\Domain\Entity\CarModel;
 use App\Core\Car\Domain\Exceptions\CarModelNotFoundException;
 use App\Core\Car\Domain\Filters\CarModelFilter;
-use App\Core\Shared\Application\Pagination\PaginatedResult;
+use App\Core\Shared\Domain\Pagination\PaginatedResult;
 
 interface CarModelRepositoryInterface
 {

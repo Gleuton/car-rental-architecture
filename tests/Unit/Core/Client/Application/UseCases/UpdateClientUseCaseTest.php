@@ -15,7 +15,6 @@ use App\Core\Client\Domain\ValueObjects\Cpf;
 use App\Core\Client\Domain\ValueObjects\DriverLicense;
 use App\Core\Client\Domain\ValueObjects\Email;
 use App\Core\Client\Domain\ValueObjects\Phone;
-use App\Http\Requests\Client\UpdateClientRequest;
 
 const UPDATED_CLIENT_UUID = '22222222-2222-4222-8222-222222222222';
 
@@ -47,10 +46,15 @@ function updateClientUseCase(ClientRepositoryInterface $repository): UpdateClien
  */
 function updateClientDTO(array $payload): UpdateClientDTO
 {
-    $request = Mockery::mock(UpdateClientRequest::class);
-    $request->shouldReceive('input')->andReturnUsing(static fn (string $key) => $payload[$key] ?? null);
-
-    return UpdateClientDTO::fromRequest($request, UPDATED_CLIENT_UUID);
+    return new UpdateClientDTO(
+        uuid: UPDATED_CLIENT_UUID,
+        name: $payload['name'] ?? null,
+        cpf: $payload['cpf'] ?? null,
+        email: $payload['email'] ?? null,
+        phone: $payload['phone'] ?? null,
+        driverLicenseNumber: $payload['driver_license_number'] ?? null,
+        driverLicenseExpiresAt: $payload['driver_license_expires_at'] ?? null,
+    );
 }
 
 it('applies every field sent', function () {

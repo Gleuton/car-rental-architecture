@@ -6,8 +6,8 @@ namespace App\Http\Resources;
 
 use App\Core\Rental\Domain\Collection\RentalCollection;
 use App\Core\Rental\Domain\Entity\Rental;
-use App\Core\Shared\Application\Pagination\PaginatedResult;
 use App\Core\Shared\Domain\Exceptions\SharedDomainException;
+use App\Core\Shared\Domain\Pagination\PaginatedResult;
 
 class RentalResource
 {

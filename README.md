@@ -32,7 +32,7 @@ A aplicação segue uma estrutura inspirada em camadas (Layered Architecture/Cle
     - **Infra**: Implementações concretas de repositórios, serviços externos e persistência (Eloquent).
 - **App/Http**: Camada de entrada (Controllers, Requests, Resources) que faz a ponte entre o mundo externo e a camada de aplicação.
 
-> A independência da camada **Domain** é verificada automaticamente pelo PHPStan através da regra customizada `app/Support/PHPStan/Rules/NoFrameworkInDomainRule.php`, que proíbe em `app/Core/{Contexto}/Domain` qualquer dependência de `Illuminate\`, `App\Models\` e `App\Http\`, seja por `use` (inclusive agrupado), seja por nome totalmente qualificado no código ou nos tipos. A regra também proíbe os helpers globais do Laravel (`now()`, `collect()`, `app()`, `config()`, `data_get()` etc.).
+> A independência da camada **Domain** é verificada automaticamente pelo PHPStan através da regra customizada `app/Support/PHPStan/Rules/NoFrameworkInDomainRule.php`, que proíbe em `app/Core/{Contexto}/Domain` qualquer dependência de `Illuminate\`, `App\Models\` e `App\Http\`, seja por `use` (inclusive agrupado), seja por nome totalmente qualificado no código ou nos tipos. A regra também proíbe os helpers globais do Laravel (`now()`, `collect()`, `app()`, `config()`, `data_get()` etc.). A camada **Application** segue as mesmas restrições, verificadas por `app/Support/PHPStan/Rules/NoFrameworkInApplicationRule.php`: ela recebe dados primitivos ou objetos do Core, nunca requests, uploads ou helpers do Laravel. As mesmas regras também verificam a direção das dependências dentro do Core: **Domain** não depende de **Application** nem de **Infra**, e **Application** não depende de **Infra**.
 
 ### Diagrama das camadas
 

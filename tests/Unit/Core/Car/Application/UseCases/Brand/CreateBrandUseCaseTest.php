@@ -10,9 +10,8 @@ use App\Core\Car\Domain\Exceptions\BrandDomainException;
 use App\Core\Car\Domain\Repositories\BrandRepositoryInterface;
 use App\Core\Car\Domain\Roles\UniqueBrandNameRole;
 use App\Core\Shared\Domain\Identity\UuidGeneratorInterface;
+use App\Core\Shared\Domain\Storage\DomainFile;
 use App\Core\Shared\Domain\ValueObjects\Uuid;
-use App\Http\Requests\Brand\StoreBrandRequest;
-use Illuminate\Http\UploadedFile;
 
 const TEST_CREATED_BRAND_UUID = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';
 
@@ -31,18 +30,8 @@ beforeEach(function () {
 });
 
 it('creates a brand successfully when name is unique', function () {
-    $file = UploadedFile::fake()->create('fiat.png', 100);
-    $request = Mockery::mock(StoreBrandRequest::class);
-
-    $request->shouldReceive('file')
-        ->with('image')
-        ->andReturn($file);
-
-    $request->shouldReceive('input')
-        ->with('name')
-        ->andReturn('Fiat');
-
-    $dto = CreateBrandDTO::fromRequest($request);
+    $file = new DomainFile('fiat.png', 'image/png', 'logo-content');
+    $dto = new CreateBrandDTO('Fiat', $file);
 
     $this->repository->shouldReceive('existsByName')
         ->with('Fiat')
@@ -73,12 +62,7 @@ it('creates a brand successfully when name is unique', function () {
 });
 
 it('throws exception when brand name already exists', function () {
-    $file = UploadedFile::fake()->create('fiat.png', 100);
-    $request = Mockery::mock(StoreBrandRequest::class);
-
-    $request->shouldReceive('file')->with('image')->andReturn($file);
-    $request->shouldReceive('input')->with('name')->andReturn('Fiat');
-    $dto = CreateBrandDTO::fromRequest($request);
+    $dto = new CreateBrandDTO('Fiat', new DomainFile('fiat.png', 'image/png', 'logo-content'));
 
     $this->repository->shouldReceive('existsByName')->with('Fiat')->once()->andReturn(true);
     $this->uuidGenerator->shouldNotReceive('generate');

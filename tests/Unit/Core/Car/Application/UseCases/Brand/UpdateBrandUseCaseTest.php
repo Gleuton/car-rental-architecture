@@ -11,8 +11,7 @@ use App\Core\Car\Domain\Exceptions\BrandDomainException;
 use App\Core\Car\Domain\Exceptions\BrandNotFoundException;
 use App\Core\Car\Domain\Repositories\BrandRepositoryInterface;
 use App\Core\Car\Domain\Roles\UniqueBrandNameRole;
-use App\Http\Requests\Brand\UpdateBrandRequest;
-use Illuminate\Http\UploadedFile;
+use App\Core\Shared\Domain\Storage\DomainFile;
 
 beforeEach(function () {
     $this->brandUuid = '11111111-1111-4111-8111-111111111111';
@@ -30,13 +29,8 @@ beforeEach(function () {
 });
 
 it('updates a brand with name and image successfully', function () {
-    $file = UploadedFile::fake()->create('fiat_updated.png', 100);
-    $requestMock = Mockery::mock(UpdateBrandRequest::class);
-
-    $requestMock->shouldReceive('file')->with('image')->andReturn($file);
-    $requestMock->shouldReceive('input')->with('name')->andReturn('Fiat Updated');
-
-    $dto = UpdateBrandDTO::fromRequestUuid($requestMock, $this->brandUuid);
+    $file = new DomainFile('fiat_updated.png', 'image/png', 'logo-content');
+    $dto = new UpdateBrandDTO($this->brandUuid, 'Fiat Updated', $file);
 
     $this->uniqueRule->shouldReceive('validate')->with('Fiat Updated')->once();
 
@@ -64,12 +58,7 @@ it('updates a brand with name and image successfully', function () {
 });
 
 it('updates a brand name only without changing image', function () {
-    $requestMock = Mockery::mock(UpdateBrandRequest::class);
-
-    $requestMock->shouldReceive('file')->with('image')->andReturn(null);
-    $requestMock->shouldReceive('input')->with('name')->andReturn('Toyota');
-
-    $dto = UpdateBrandDTO::fromRequestUuid($requestMock, $this->brandUuid);
+    $dto = new UpdateBrandDTO($this->brandUuid, 'Toyota', null);
 
     $this->uniqueRule->shouldReceive('validate')->with('Toyota')->once();
 
@@ -94,13 +83,8 @@ it('updates a brand name only without changing image', function () {
 });
 
 it('updates a brand image only without validating name uniqueness', function () {
-    $file = UploadedFile::fake()->create('fiat_new.png', 100);
-    $requestMock = Mockery::mock(UpdateBrandRequest::class);
-
-    $requestMock->shouldReceive('file')->with('image')->andReturn($file);
-    $requestMock->shouldReceive('input')->with('name')->andReturn(null);
-
-    $dto = UpdateBrandDTO::fromRequestUuid($requestMock, $this->brandUuid);
+    $file = new DomainFile('fiat_new.png', 'image/png', 'logo-content');
+    $dto = new UpdateBrandDTO($this->brandUuid, null, $file);
 
     $this->uniqueRule->shouldNotReceive('validate');
 
@@ -128,12 +112,7 @@ it('updates a brand image only without validating name uniqueness', function () 
 });
 
 it('throws exception when updating brand with duplicate name', function () {
-    $requestMock = Mockery::mock(UpdateBrandRequest::class);
-
-    $requestMock->shouldReceive('file')->with('image')->andReturn(null);
-    $requestMock->shouldReceive('input')->with('name')->andReturn('Toyota');
-
-    $dto = UpdateBrandDTO::fromRequestUuid($requestMock, $this->brandUuid);
+    $dto = new UpdateBrandDTO($this->brandUuid, 'Toyota', null);
 
     $this->repository->shouldReceive('findByUuid')
         ->with($this->brandUuid)
@@ -150,12 +129,7 @@ it('throws exception when updating brand with duplicate name', function () {
 });
 
 it('propagates exception when brand is not found during update', function () {
-    $requestMock = Mockery::mock(UpdateBrandRequest::class);
-
-    $requestMock->shouldReceive('file')->with('image')->andReturn(null);
-    $requestMock->shouldReceive('input')->with('name')->andReturn(null);
-
-    $dto = UpdateBrandDTO::fromRequestUuid($requestMock, '99999999-9999-4999-8999-999999999999');
+    $dto = new UpdateBrandDTO('99999999-9999-4999-8999-999999999999', null, null);
 
     $this->repository->shouldReceive('findByUuid')
         ->with('99999999-9999-4999-8999-999999999999')

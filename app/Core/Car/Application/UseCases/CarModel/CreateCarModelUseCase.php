@@ -14,7 +14,6 @@ use App\Core\Car\Domain\Roles\ExistsBrandRole;
 use App\Core\Shared\Domain\Identity\UuidGeneratorInterface;
 use App\Core\Shared\Domain\Storage\FileStorageInterface;
 use App\Core\Shared\Domain\ValueObjects\Uuid;
-use App\Core\Shared\Infra\Adapters\LaravelUploadedFileAdapter;
 
 readonly class CreateCarModelUseCase
 {
@@ -34,8 +33,7 @@ readonly class CreateCarModelUseCase
         $this->existeBrandRole->validate($dto->brandUuid);
         $this->carModelAlreadyRole->validate($dto->name, $dto->brandUuid);
 
-        $image = LaravelUploadedFileAdapter::adapt($dto->image);
-        $imagePath = $this->storage->upload($image, 'car_models')->path;
+        $imagePath = $this->storage->upload($dto->image, 'car_models')->path;
 
         try {
             $carModel = CarModel::new(

@@ -6,20 +6,17 @@ use App\Core\Car\Application\DTOs\Brand\FilterBrandDTO;
 use App\Core\Car\Application\UseCases\Brand\ListBrandsUseCase;
 use App\Core\Car\Domain\Filters\BrandFilter;
 use App\Core\Car\Domain\Repositories\BrandRepositoryInterface;
-use App\Core\Shared\Application\Pagination\PaginatedResult;
-use App\Http\Requests\Brand\IndexBrandRequest;
+use App\Core\Shared\Domain\Pagination\PaginatedResult;
 
 it('lists brands successfully', function () {
 
-    $request = Mockery::mock(IndexBrandRequest::class);
-
-    $request->shouldReceive('input')->with('search')->andReturn('Fiat');
-    $request->shouldReceive('input')->with('order_by')->andReturn('name');
-    $request->shouldReceive('input')->with('direction')->andReturn('asc');
-    $request->shouldReceive('input')->with('per_page')->andReturn('15');
-    $request->shouldReceive('input')->with('page')->andReturn(null);
-
-    $dto = FilterBrandDTO::fromRequest($request);
+    $dto = new FilterBrandDTO(
+        search: 'Fiat',
+        orderBy: 'name',
+        direction: 'asc',
+        perPage: 15,
+        page: 1,
+    );
 
     $repository = Mockery::mock(BrandRepositoryInterface::class);
     $paginatedResult = Mockery::mock(PaginatedResult::class);
@@ -53,15 +50,13 @@ it('lists brands successfully', function () {
 
 it('lists brands successfully with page', function () {
 
-    $request = Mockery::mock(IndexBrandRequest::class);
-
-    $request->shouldReceive('input')->with('search')->andReturn('Fiat');
-    $request->shouldReceive('input')->with('order_by')->andReturn('name');
-    $request->shouldReceive('input')->with('direction')->andReturn('asc');
-    $request->shouldReceive('input')->with('per_page')->andReturn('15');
-    $request->shouldReceive('input')->with('page')->andReturn('2');
-
-    $dto = FilterBrandDTO::fromRequest($request);
+    $dto = new FilterBrandDTO(
+        search: 'Fiat',
+        orderBy: 'name',
+        direction: 'asc',
+        perPage: 15,
+        page: 2,
+    );
 
     $repository = Mockery::mock(BrandRepositoryInterface::class);
     $paginatedResult = Mockery::mock(PaginatedResult::class);

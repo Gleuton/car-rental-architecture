@@ -12,7 +12,6 @@ use App\Core\Car\Domain\Repositories\CarModelRepositoryInterface;
 use App\Core\Car\Domain\Roles\CarModelAlreadyExistsRole;
 use App\Core\Car\Domain\Roles\ExistsBrandRole;
 use App\Core\Shared\Domain\Storage\FileStorageInterface;
-use App\Core\Shared\Infra\Adapters\LaravelUploadedFileAdapter;
 
 readonly class UpdateCarModelUseCase
 {
@@ -56,8 +55,7 @@ readonly class UpdateCarModelUseCase
     private function updateImage(UpdateCarModelDTO $carModelDTO, CarModel $brand, string $imagePath): string
     {
         if ($carModelDTO->image) {
-            $image = LaravelUploadedFileAdapter::adapt($carModelDTO->image);
-            $imagePath = $this->storage->upload($image, 'car_models')->path;
+            $imagePath = $this->storage->upload($carModelDTO->image, 'car_models')->path;
             $this->storage->delete($brand->image);
         }
 

@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 namespace App\Core\Rental\Application\DTOs;
 
-use App\Http\Requests\Rental\UpdateRentalRequest;
-
 readonly class UpdateRentalDTO
 {
-    private function __construct(
+    public function __construct(
         public string $uuid,
         public ?string $carUuid,
         public ?string $clientUuid,
@@ -16,16 +14,4 @@ readonly class UpdateRentalDTO
         public ?string $startDate,
         public ?string $endDate,
     ) {}
-
-    public static function fromRequest(UpdateRentalRequest $request, string $rental): self
-    {
-        return new self(
-            uuid: $rental,
-            carUuid: $request->input('car_uuid'),
-            clientUuid: $request->input('client_uuid'),
-            dayPriceCents: $request->has('day_price_cents') ? $request->integer('day_price_cents') : null,
-            startDate: $request->input('start_date'),
-            endDate: $request->input('end_date'),
-        );
-    }
 }

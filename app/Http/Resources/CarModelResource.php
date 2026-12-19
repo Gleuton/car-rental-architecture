@@ -6,7 +6,7 @@ namespace App\Http\Resources;
 
 use App\Core\Car\Domain\Collection\CarModelCollection;
 use App\Core\Car\Domain\Entity\CarModel;
-use App\Core\Shared\Application\Pagination\PaginatedResult;
+use App\Core\Shared\Domain\Pagination\PaginatedResult;
 
 class CarModelResource
 {

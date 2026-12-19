@@ -8,38 +8,28 @@ use App\Core\Rental\Domain\Collection\RentalCollection;
 use App\Core\Rental\Domain\Enums\RentalStatus;
 use App\Core\Rental\Domain\Filters\RentalFilter;
 use App\Core\Rental\Domain\Repositories\RentalRepositoryInterface;
-use App\Core\Shared\Application\Pagination\PaginatedResult;
-use App\Http\Requests\Rental\IndexRentalRequest;
+use App\Core\Shared\Domain\Pagination\PaginatedResult;
 
 beforeEach(function () {
     $this->repository = Mockery::mock(RentalRepositoryInterface::class);
     $this->useCase = new ListRentalsUseCase($this->repository);
 
-    $this->makeDto = static function (array $inputs): FilterRentalDTO {
-        $request = Mockery::mock(IndexRentalRequest::class);
-
-        foreach ($inputs as $key => $value) {
-            $request->shouldReceive('input')->with($key)->andReturn($value);
-        }
-
-        return FilterRentalDTO::fromRequest($request);
-    };
 });
 
 it('maps every filter from the DTO to the domain filter', function () {
-    $dto = ($this->makeDto)([
-        'start_date_from' => '2026-01-01',
-        'start_date_to' => '2026-01-31',
-        'end_date_from' => '2026-02-01',
-        'end_date_to' => '2026-02-28',
-        'status' => 'returned',
-        'client_uuid' => '11111111-1111-4111-8111-111111111111',
-        'car_uuid' => '22222222-2222-4222-8222-222222222222',
-        'order_by' => 'start_date',
-        'direction' => 'desc',
-        'per_page' => '10',
-        'page' => '3',
-    ]);
+    $dto = new FilterRentalDTO(
+        startDateFrom: '2026-01-01',
+        startDateTo: '2026-01-31',
+        endDateFrom: '2026-02-01',
+        endDateTo: '2026-02-28',
+        status: RentalStatus::RETURNED,
+        clientUuid: '11111111-1111-4111-8111-111111111111',
+        carUuid: '22222222-2222-4222-8222-222222222222',
+        orderBy: 'start_date',
+        direction: 'desc',
+        perPage: 10,
+        page: 3,
+    );
 
     $expectedResult = new PaginatedResult(new RentalCollection(), 3, 10, 0, 1);
 
@@ -63,20 +53,20 @@ it('maps every filter from the DTO to the domain filter', function () {
     expect($result)->toBe($expectedResult);
 });
 
-it('lists rentals without date filters and defaults to the first page', function () {
-    $dto = ($this->makeDto)([
-        'start_date_from' => null,
-        'start_date_to' => null,
-        'end_date_from' => null,
-        'end_date_to' => null,
-        'status' => null,
-        'client_uuid' => null,
-        'car_uuid' => null,
-        'order_by' => 'created_at',
-        'direction' => 'asc',
-        'per_page' => '15',
-        'page' => null,
-    ]);
+it('lists rentals without filters', function () {
+    $dto = new FilterRentalDTO(
+        startDateFrom: null,
+        startDateTo: null,
+        endDateFrom: null,
+        endDateTo: null,
+        status: null,
+        clientUuid: null,
+        carUuid: null,
+        orderBy: 'created_at',
+        direction: 'asc',
+        perPage: 15,
+        page: 1,
+    );
 
     $expectedResult = new PaginatedResult(new RentalCollection(), 1, 15, 0, 1);
 

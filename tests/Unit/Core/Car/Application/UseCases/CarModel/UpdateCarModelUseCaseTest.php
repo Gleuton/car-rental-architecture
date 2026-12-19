@@ -16,8 +16,6 @@ use App\Core\Car\Domain\Roles\ExistsBrandRole;
 use App\Core\Shared\Domain\Storage\DomainFile;
 use App\Core\Shared\Domain\Storage\FileStorageInterface;
 use App\Core\Shared\Domain\Storage\StoredFile;
-use App\Http\Requests\CarModel\UpdateCarModelRequest;
-use Illuminate\Http\UploadedFile;
 
 const TEST_EXISTING_CAR_MODEL_UUID = '99999999-9999-4999-8999-999999999999';
 
@@ -46,40 +44,30 @@ beforeEach(function () {
     );
 });
 
-function mockUpdateRequest(
+function updateCarModelDTO(
+    string $carModelUuid,
     ?string $brandUuid = null,
     ?string $name = null,
-    ?UploadedFile $image = null,
+    ?DomainFile $image = null,
     ?int $doorsNumber = null,
     ?int $seatsNumber = null,
     ?bool $airbags = null,
     ?bool $abs = null,
-): UpdateCarModelRequest {
-    $request = Mockery::mock(UpdateCarModelRequest::class);
-    $request->shouldReceive('input')->with('brand_uuid')->andReturn($brandUuid);
-    $request->shouldReceive('input')->with('name')->andReturn($name);
-    $request->shouldReceive('file')->with('image')->andReturn($image);
-    $request->shouldReceive('input')->with('doors_number')->andReturn($doorsNumber);
-    $request->shouldReceive('input')->with('seats_number')->andReturn($seatsNumber);
-    $request->shouldReceive('input')->with('airbags')->andReturn($airbags);
-    $request->shouldReceive('input')->with('abs')->andReturn($abs);
-
-    return $request;
+): UpdateCarModelDTO {
+    return new UpdateCarModelDTO($carModelUuid, $brandUuid, $name, $image, $doorsNumber, $seatsNumber, $airbags, $abs);
 }
 
 it('updates a car model with all fields successfully', function () {
-    $file = UploadedFile::fake()->create('corolla.png', 100);
-    $request = mockUpdateRequest(
+    $dto = updateCarModelDTO(
+        'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
         brandUuid: '22222222-2222-4222-8222-222222222222',
         name: 'Corolla',
-        image: $file,
+        image: new DomainFile('corolla.png', 'image/png', 'image-content'),
         doorsNumber: 5,
         seatsNumber: 7,
         airbags: false,
-        abs: false
+        abs: false,
     );
-
-    $dto = UpdateCarModelDTO::fromRequest($request, 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');
 
     $this->existsBrand->shouldReceive('validate')->with('22222222-2222-4222-8222-222222222222')->once();
 
@@ -127,8 +115,7 @@ it('updates a car model with all fields successfully', function () {
 });
 
 it('updates car model name only', function () {
-    $request = mockUpdateRequest(name: 'Accord');
-    $dto = UpdateCarModelDTO::fromRequest($request, 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');
+    $dto = updateCarModelDTO('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', name: 'Accord');
 
     $this->existsBrand->shouldNotReceive('validate');
 
@@ -161,8 +148,7 @@ it('updates car model name only', function () {
 });
 
 it('updates car model brand only', function () {
-    $request = mockUpdateRequest(brandUuid: '22222222-2222-4222-8222-222222222222');
-    $dto = UpdateCarModelDTO::fromRequest($request, 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');
+    $dto = updateCarModelDTO('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', brandUuid: '22222222-2222-4222-8222-222222222222');
 
     $this->existsBrand->shouldReceive('validate')->with('22222222-2222-4222-8222-222222222222')->once();
 
@@ -191,9 +177,7 @@ it('updates car model brand only', function () {
 });
 
 it('updates car model image only without validating name or brand', function () {
-    $file = UploadedFile::fake()->create('civic_new.png', 100);
-    $request = mockUpdateRequest(image: $file);
-    $dto = UpdateCarModelDTO::fromRequest($request, 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');
+    $dto = updateCarModelDTO('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', image: new DomainFile('civic_new.png', 'image/png', 'image-content'));
 
     $this->existsBrand->shouldNotReceive('validate');
 
@@ -229,8 +213,7 @@ it('updates car model image only without validating name or brand', function () 
 });
 
 it('skips name uniqueness validation when name is the same', function () {
-    $request = mockUpdateRequest(name: 'Civic');
-    $dto = UpdateCarModelDTO::fromRequest($request, 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');
+    $dto = updateCarModelDTO('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', name: 'Civic');
 
     $this->existsBrand->shouldNotReceive('validate');
 
@@ -254,8 +237,7 @@ it('skips name uniqueness validation when name is the same', function () {
 });
 
 it('throws exception when brand does not exist during update', function () {
-    $request = mockUpdateRequest(brandUuid: '99999999-9999-4999-8999-999999999999');
-    $dto = UpdateCarModelDTO::fromRequest($request, 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');
+    $dto = updateCarModelDTO('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', brandUuid: '99999999-9999-4999-8999-999999999999');
 
     $this->existsBrand->shouldReceive('validate')
         ->with('99999999-9999-4999-8999-999999999999')
@@ -267,8 +249,7 @@ it('throws exception when brand does not exist during update', function () {
 });
 
 it('throws exception when car model name already exists for the brand', function () {
-    $request = mockUpdateRequest(name: 'Corolla');
-    $dto = UpdateCarModelDTO::fromRequest($request, 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');
+    $dto = updateCarModelDTO('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', name: 'Corolla');
 
     $this->repository->shouldReceive('findByUuid')
         ->with('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa')
@@ -285,8 +266,7 @@ it('throws exception when car model name already exists for the brand', function
 });
 
 it('propagates exception when car model is not found during update', function () {
-    $request = mockUpdateRequest(name: 'Corolla');
-    $dto = UpdateCarModelDTO::fromRequest($request, '99999999-9999-4999-8999-999999999999');
+    $dto = updateCarModelDTO('99999999-9999-4999-8999-999999999999', name: 'Corolla');
 
     $this->repository->shouldReceive('findByUuid')
         ->with('99999999-9999-4999-8999-999999999999')

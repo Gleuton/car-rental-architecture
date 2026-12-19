@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Core\Shared\Infra\Adapters;
 
-use App\Core\Shared\Application\Pagination\PaginatedResult;
+use App\Core\Shared\Domain\Pagination\PaginatedResult;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 /**

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Core\Shared\Application\Pagination;
+namespace App\Core\Shared\Domain\Pagination;
 
 /**
  * @template T

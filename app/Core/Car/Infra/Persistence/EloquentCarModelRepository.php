@@ -10,7 +10,7 @@ use App\Core\Car\Domain\Exceptions\CarModelDomainException;
 use App\Core\Car\Domain\Exceptions\CarModelNotFoundException;
 use App\Core\Car\Domain\Filters\CarModelFilter;
 use App\Core\Car\Domain\Repositories\CarModelRepositoryInterface;
-use App\Core\Shared\Application\Pagination\PaginatedResult;
+use App\Core\Shared\Domain\Pagination\PaginatedResult;
 use App\Core\Shared\Infra\Adapters\LaravelPaginatorAdapter;
 use App\Models\CarModel as EloquentCarModel;
 

@@ -8,7 +8,7 @@ use App\Core\Car\Application\DTOs\Car\ListCarDTO;
 use App\Core\Car\Domain\Collection\CarCollection;
 use App\Core\Car\Domain\Filters\CarFilter;
 use App\Core\Car\Domain\Repositories\CarRepositoryInterface;
-use App\Core\Shared\Application\Pagination\PaginatedResult;
+use App\Core\Shared\Domain\Pagination\PaginatedResult;
 
 readonly class ListCarUseCase
 {

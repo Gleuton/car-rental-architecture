@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Core\Rental\Application\DTOs\RentalUuidDTO;
-use App\Core\Rental\Application\DTOs\ReturnCarDTO;
 use App\Core\Rental\Application\UseCases\CancelRentalUseCase;
 use App\Core\Rental\Application\UseCases\PickUpCarUseCase;
 use App\Core\Rental\Application\UseCases\ReturnCarUseCase;
@@ -37,7 +36,7 @@ class RentalLifecycleController extends Controller
      */
     public function returnCar(string $rental, ReturnCarRequest $request): JsonResponse
     {
-        $returnedRental = $this->returnCarUseCase->execute(ReturnCarDTO::fromRequest($rental, $request));
+        $returnedRental = $this->returnCarUseCase->execute($request->toDTO($rental));
 
         return response()->json(['data' => RentalResource::toArray($returnedRental)]);
     }

@@ -4,10 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Core\Rental\Application\DTOs\CreateRentalDTO;
-use App\Core\Rental\Application\DTOs\FilterRentalDTO;
 use App\Core\Rental\Application\DTOs\RentalUuidDTO;
-use App\Core\Rental\Application\DTOs\UpdateRentalDTO;
 use App\Core\Rental\Application\UseCases\CreateRentalUseCase;
 use App\Core\Rental\Application\UseCases\DeleteRentalUseCase;
 use App\Core\Rental\Application\UseCases\FindRentalByUuidUseCase;
@@ -38,8 +35,7 @@ class RentalController extends Controller
      */
     public function index(IndexRentalRequest $request): JsonResponse
     {
-        $filters = FilterRentalDTO::fromRequest($request);
-        $rentals = $this->listRentalsUseCase->execute($filters);
+        $rentals = $this->listRentalsUseCase->execute($request->toDTO());
 
         return response()->json(RentalResource::PaginatedToArray($rentals));
     }
@@ -52,8 +48,7 @@ class RentalController extends Controller
      */
     public function store(StoreRentalRequest $request): JsonResponse
     {
-        $dto = CreateRentalDTO::fromRequest($request);
-        $rental = $this->createRentalUseCase->execute($dto);
+        $rental = $this->createRentalUseCase->execute($request->toDTO());
 
         return response()->json(['data' => RentalResource::toArray($rental)], 201);
     }
@@ -79,8 +74,7 @@ class RentalController extends Controller
      */
     public function update(UpdateRentalRequest $request, string $rental): JsonResponse
     {
-        $dto = UpdateRentalDTO::fromRequest($request, $rental);
-        $updatedRental = $this->updateRentalUseCase->execute($dto);
+        $updatedRental = $this->updateRentalUseCase->execute($request->toDTO($rental));
 
         return response()->json(['data' => RentalResource::toArray($updatedRental)]);
     }

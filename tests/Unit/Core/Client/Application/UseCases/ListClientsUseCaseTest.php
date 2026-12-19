@@ -6,20 +6,11 @@ use App\Core\Client\Application\DTOs\FilterClientDTO;
 use App\Core\Client\Application\UseCases\ListClientsUseCase;
 use App\Core\Client\Domain\Filters\ClientFilter;
 use App\Core\Client\Domain\Repositories\ClientRepositoryInterface;
-use App\Core\Shared\Application\Pagination\PaginatedResult;
-use App\Http\Requests\Client\IndexClientRequest;
+use App\Core\Shared\Domain\Pagination\PaginatedResult;
 
 it('lists clients successfully', function () {
 
-    $request = Mockery::mock(IndexClientRequest::class);
-
-    $request->shouldReceive('input')->with('search')->andReturn('John');
-    $request->shouldReceive('input')->with('order_by')->andReturn('name');
-    $request->shouldReceive('input')->with('direction')->andReturn('asc');
-    $request->shouldReceive('input')->with('per_page')->andReturn('15');
-    $request->shouldReceive('input')->with('page')->andReturn(null);
-
-    $dto = FilterClientDTO::fromRequest($request);
+    $dto = new FilterClientDTO(search: 'John', orderBy: 'name', direction: 'asc', perPage: 15, page: 1);
 
     $repository = Mockery::mock(ClientRepositoryInterface::class);
     $paginatedResult = Mockery::mock(PaginatedResult::class);
@@ -53,15 +44,7 @@ it('lists clients successfully', function () {
 
 it('lists clients successfully with page', function () {
 
-    $request = Mockery::mock(IndexClientRequest::class);
-
-    $request->shouldReceive('input')->with('search')->andReturn('John');
-    $request->shouldReceive('input')->with('order_by')->andReturn('name');
-    $request->shouldReceive('input')->with('direction')->andReturn('asc');
-    $request->shouldReceive('input')->with('per_page')->andReturn('15');
-    $request->shouldReceive('input')->with('page')->andReturn('2');
-
-    $dto = FilterClientDTO::fromRequest($request);
+    $dto = new FilterClientDTO(search: 'John', orderBy: 'name', direction: 'asc', perPage: 15, page: 2);
 
     $repository = Mockery::mock(ClientRepositoryInterface::class);
     $paginatedResult = Mockery::mock(PaginatedResult::class);

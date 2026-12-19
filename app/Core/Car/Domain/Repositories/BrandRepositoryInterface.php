@@ -8,7 +8,7 @@ use App\Core\Car\Domain\Collection\BrandCollection;
 use App\Core\Car\Domain\Entity\Brand;
 use App\Core\Car\Domain\Exceptions\BrandNotFoundException;
 use App\Core\Car\Domain\Filters\BrandFilter;
-use App\Core\Shared\Application\Pagination\PaginatedResult;
+use App\Core\Shared\Domain\Pagination\PaginatedResult;
 
 interface BrandRepositoryInterface
 {

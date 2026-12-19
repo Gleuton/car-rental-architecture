@@ -5,9 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Core\Car\Application\DTOs\Car\CarUuidDTO;
-use App\Core\Car\Application\DTOs\Car\CreateCarDTO;
-use App\Core\Car\Application\DTOs\Car\ListCarDTO;
-use App\Core\Car\Application\DTOs\Car\UpdateCarDTO;
 use App\Core\Car\Application\UseCases\Car\CreateCarUseCase;
 use App\Core\Car\Application\UseCases\Car\DeleteCarByUuidUseCase;
 use App\Core\Car\Application\UseCases\Car\FindCarByUuidUseCase;
@@ -35,8 +32,7 @@ class CarController extends Controller
      */
     public function index(IndexCarRequest $request): JsonResponse
     {
-        $dto = ListCarDTO::fromRequest($request);
-        $cars = $this->listCar->execute($dto);
+        $cars = $this->listCar->execute($request->toDTO());
 
         return response()->json(CarResource::PaginatedToArray($cars));
     }
@@ -48,8 +44,7 @@ class CarController extends Controller
      */
     public function store(StoreCarRequest $request): JsonResponse
     {
-        $dto = CreateCarDTO::fromRequest($request);
-        $car = $this->createCar->execute($dto);
+        $car = $this->createCar->execute($request->toDTO());
 
         return response()->json(['data' => CarResource::CarToArray($car)]);
     }
@@ -72,8 +67,7 @@ class CarController extends Controller
      */
     public function update(UpdateCarRequest $request, string $carUuid): JsonResponse
     {
-        $carDto = UpdateCarDTO::fromRequest($request, $carUuid);
-        $car = $this->updateCar->execute($carDto);
+        $car = $this->updateCar->execute($request->toDTO($carUuid));
 
         return response()->json([
             'data' => CarResource::CarToArray($car),

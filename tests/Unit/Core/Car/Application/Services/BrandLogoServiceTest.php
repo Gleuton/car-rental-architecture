@@ -3,73 +3,79 @@
 declare(strict_types=1);
 
 use App\Core\Car\Application\Services\BrandLogoService;
+use App\Core\Shared\Domain\Clock\ClockInterface;
 use App\Core\Shared\Domain\Storage\DomainFile;
 use App\Core\Shared\Domain\Storage\FileStorageInterface;
 use App\Core\Shared\Domain\Storage\StoredFile;
-use Illuminate\Http\UploadedFile;
+use App\Core\Shared\Domain\Text\SlugGeneratorInterface;
 
-it('uploads a logo successfully', function () {
-    $file = UploadedFile::fake()->create('fiat.png', 100);
+const BRAND_LOGO_NAME_PATTERN = '/^20260315103000-land-rover-[a-f0-9]{6}\.png$/';
 
-    $storage = Mockery::mock(FileStorageInterface::class);
-    $storedFile = new StoredFile('brands/generated.png', '');
+beforeEach(function () {
+    $this->storage = Mockery::mock(FileStorageInterface::class);
+    $clock = Mockery::mock(ClockInterface::class);
+    $clock->shouldReceive('now')->andReturn(new DateTimeImmutable('2026-03-15 10:30:00'));
+    $slugGenerator = Mockery::mock(SlugGeneratorInterface::class);
+    $slugGenerator->shouldReceive('slugify')->with('Land Rover')->andReturn('land-rover');
 
-    $storage->shouldReceive('upload')
-        ->with(
-            Mockery::on(function (DomainFile $domainFile) {
-                expect($domainFile->name)
-                    ->toMatch('/^\d{14}-fiat-[a-z0-9]{6}\.png$/');
-
-                return true;
-            }),
-            'brands'
-        )
-        ->once()
-        ->andReturn($storedFile);
-
-    $service = new BrandLogoService($storage);
-    $result = $service->upload($file, 'Fiat');
-
-    expect($result)->toBe('brands/generated.png');
+    $this->service = new BrandLogoService($this->storage, $clock, $slugGenerator);
+    $this->logo = new DomainFile('LOGO.PNG', 'image/png', 'logo-content');
 });
 
-it('deletes a logo successfully', function () {
-    $storage = Mockery::mock(FileStorageInterface::class);
-    $storage->shouldReceive('delete')
-        ->with('brands/fiat.png')
-        ->once();
+it('stores the logo in the brands folder named after the upload moment, the brand and a random suffix', function () {
+    $this->storage->shouldReceive('upload')
+        ->once()
+        ->with(Mockery::on(static fn (DomainFile $storedLogo): bool => preg_match(BRAND_LOGO_NAME_PATTERN, $storedLogo->name) === 1
+            && $storedLogo->mimeType === 'image/png'
+            && $storedLogo->content === 'logo-content'), 'brands')
+        ->andReturn(new StoredFile('brands/stored.png', ''));
 
-    $service = new BrandLogoService($storage);
-    $service->delete('brands/fiat.png');
-
-    expect(true)->toBeTrue();
+    expect($this->service->upload($this->logo, 'Land Rover'))->toBe('brands/stored.png');
 });
 
-it('replaces a logo successfully', function () {
-    $newFile = UploadedFile::fake()->create('fiat_new.png', 100);
+it('gives each stored logo a different name', function () {
+    $storedNames = [];
+    $this->storage->shouldReceive('upload')
+        ->twice()
+        ->andReturnUsing(static function (DomainFile $storedLogo) use (&$storedNames): StoredFile {
+            $storedNames[] = $storedLogo->name;
 
-    $storage = Mockery::mock(FileStorageInterface::class);
-    $storedFile = new StoredFile('brands/generated.png', '');
+            return new StoredFile('brands/'.$storedLogo->name, '');
+        });
 
-    $storage->shouldReceive('upload')
-        ->with(
-            Mockery::on(function (DomainFile $domainFile) {
-                expect($domainFile->name)
-                    ->toMatch('/^\d{14}-fiat-[a-z0-9]{6}\.png$/');
+    $this->service->upload($this->logo, 'Land Rover');
+    $this->service->upload($this->logo, 'Land Rover');
 
-                return true;
-            }),
-            'brands'
-        )
+    expect($storedNames[0])->not->toBe($storedNames[1]);
+});
+
+it('deletes a logo', function () {
+    $this->storage->shouldReceive('delete')->once()->with('brands/fiat.png');
+
+    $this->service->delete('brands/fiat.png');
+});
+
+it('stores the new logo before deleting the old one when replacing it', function () {
+    $steps = [];
+    $this->storage->shouldReceive('upload')
         ->once()
-        ->andReturn($storedFile);
+        ->with(Mockery::on(static fn (DomainFile $storedLogo): bool => preg_match(BRAND_LOGO_NAME_PATTERN, $storedLogo->name) === 1), 'brands')
+        ->andReturnUsing(static function () use (&$steps): StoredFile {
+            $steps[] = 'upload';
 
-    $storage->shouldReceive('delete')
-        ->with('brands/fiat_old.png')
-        ->once();
+            return new StoredFile('brands/stored.png', '');
+        });
+    $this->storage->shouldReceive('delete')
+        ->once()
+        ->with('brands/old.png')
+        ->andReturnUsing(static function () use (&$steps): bool {
+            $steps[] = 'delete';
 
-    $service = new BrandLogoService($storage);
-    $result = $service->replace($newFile, 'brands/fiat_old.png', 'Fiat');
+            return true;
+        });
 
-    expect($result)->toBe('brands/generated.png');
+    $newPath = $this->service->replace($this->logo, 'brands/old.png', 'Land Rover');
+
+    expect($newPath)->toBe('brands/stored.png')
+        ->and($steps)->toBe(['upload', 'delete']);
 });
