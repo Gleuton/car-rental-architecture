@@ -17,14 +17,18 @@ function buildResponse(config, reply) {
     };
 }
 
-export function installFakeHttpAdapter() {
+function decodedBody(body) {
+    return typeof body === 'string' ? JSON.parse(body) : body;
+}
+
+export function installFakeHttpAdapter({ unmatchedReply = NOT_FOUND } = {}) {
     const sentRequests = [];
     const repliesByRoute = new Map();
     const originalAdapter = axios.defaults.adapter;
 
     axios.defaults.adapter = async (config) => {
         sentRequests.push(config);
-        const reply = repliesByRoute.get(routeKey(config.method, config.url))?.shift() ?? NOT_FOUND;
+        const reply = repliesByRoute.get(routeKey(config.method, config.url))?.shift() ?? unmatchedReply;
 
         if (reply.networkError) {
             throw new AxiosError('Network Error', AxiosError.ERR_NETWORK, config, {});
@@ -46,6 +50,11 @@ export function installFakeHttpAdapter() {
         },
         requestsTo(method, url) {
             return sentRequests.filter((request) => routeKey(request.method, request.url) === routeKey(method, url));
+        },
+        lastRequest() {
+            const { method, url, params, data } = sentRequests.at(-1);
+
+            return { method, url, params, body: decodedBody(data) };
         },
         uninstall() {
             axios.defaults.adapter = originalAdapter;
