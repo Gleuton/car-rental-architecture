@@ -37,7 +37,14 @@ abstract class FrameworkFreeLayerRule implements Rule
         'App\\Http\\',
     ];
 
+    private const string CORE_LAYER_NAMESPACE_PATTERN = '#^App\\\\Core\\\\[^\\\\]+\\\\(?<layer>[^\\\\]+)\\\\#';
+
     abstract protected function layerName(): string;
+
+    /**
+     * @return list<string>
+     */
+    abstract protected function forbiddenCoreLayers(): array;
 
     public function getNodeType(): string
     {
@@ -157,17 +164,25 @@ abstract class FrameworkFreeLayerRule implements Rule
      */
     private function errorsForClassNames(array $classNames): array
     {
-        $forbiddenClassNames = array_filter($classNames, $this->isForbiddenClassName(...));
-
-        return array_values(array_map(
-            fn (Name $className): IdentifierRuleError => RuleErrorBuilder::message(
-                sprintf('❌ %s layer cannot depend on framework class: %s', $this->layerName(), $className->toString())
-            )->identifier(sprintf('architecture.%sFrameworkDependency', lcfirst($this->layerName())))->build(),
-            $forbiddenClassNames,
-        ));
+        return array_values(array_filter(array_map($this->errorForClassName(...), $classNames)));
     }
 
-    private function isForbiddenClassName(Name $className): bool
+    private function errorForClassName(Name $className): ?IdentifierRuleError
+    {
+        if ($this->isFrameworkClassName($className)) {
+            return $this->frameworkDependencyError($className);
+        }
+
+        $forbiddenCoreLayer = $this->forbiddenCoreLayerOf($className);
+
+        if ($forbiddenCoreLayer === null) {
+            return null;
+        }
+
+        return $this->coreLayerDependencyError($className, $forbiddenCoreLayer);
+    }
+
+    private function isFrameworkClassName(Name $className): bool
     {
         foreach (self::FORBIDDEN_NAMESPACE_PREFIXES as $prefix) {
             if (str_starts_with($className->toString(), $prefix)) {
@@ -176,6 +191,33 @@ abstract class FrameworkFreeLayerRule implements Rule
         }
 
         return false;
+    }
+
+    private function forbiddenCoreLayerOf(Name $className): ?string
+    {
+        if (preg_match(self::CORE_LAYER_NAMESPACE_PATTERN, $className->toString(), $matches) !== 1) {
+            return null;
+        }
+
+        if (! in_array($matches['layer'], $this->forbiddenCoreLayers(), true)) {
+            return null;
+        }
+
+        return $matches['layer'];
+    }
+
+    private function frameworkDependencyError(Name $className): IdentifierRuleError
+    {
+        return RuleErrorBuilder::message(
+            sprintf('❌ %s layer cannot depend on framework class: %s', $this->layerName(), $className->toString())
+        )->identifier(sprintf('architecture.%sFrameworkDependency', lcfirst($this->layerName())))->build();
+    }
+
+    private function coreLayerDependencyError(Name $className, string $forbiddenCoreLayer): IdentifierRuleError
+    {
+        return RuleErrorBuilder::message(
+            sprintf('❌ %s layer cannot depend on %s layer class: %s', $this->layerName(), $forbiddenCoreLayer, $className->toString())
+        )->identifier(sprintf('architecture.%s%sDependency', lcfirst($this->layerName()), $forbiddenCoreLayer))->build();
     }
 
     private function isLayerFile(string $file): bool

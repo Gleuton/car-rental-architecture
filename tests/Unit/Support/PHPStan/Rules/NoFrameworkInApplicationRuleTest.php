@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Support\PHPStan\Rules;
 
+use App\Core\Shared\Infra\Adapters\LaravelUploadedFileAdapter;
+use App\Core\Shared\Infra\Clock\LaravelClock;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Support\PHPStan\Rules\NoFrameworkInApplicationRule;
@@ -116,6 +118,32 @@ final class NoFrameworkInApplicationRuleTest extends RuleTestCase
     public function test_allows_illuminate_import_in_infra_subfolder_named_application(): void
     {
         $this->analyse([self::FIXTURES.'/Infra/Application/InfraSubfolderNamedApplicationUsingIlluminate.php'], []);
+    }
+
+    public function test_reports_infra_layer_import_inside_context_application(): void
+    {
+        $this->analyse(
+            [self::FIXTURES.'/Application/ApplicationUsingInfra.php'],
+            [[$this->layerErrorFor(LaravelUploadedFileAdapter::class), self::IMPORT_LINE]],
+        );
+    }
+
+    public function test_reports_inline_fully_qualified_infra_name_inside_context_application(): void
+    {
+        $this->analyse(
+            [self::FIXTURES.'/Application/ApplicationUsingInlineFullyQualifiedInfraName.php'],
+            [[$this->layerErrorFor(LaravelClock::class), 11]],
+        );
+    }
+
+    public function test_allows_application_of_another_context_inside_context_application(): void
+    {
+        $this->analyse([self::FIXTURES.'/Application/ApplicationUsingAnotherApplication.php'], []);
+    }
+
+    private function layerErrorFor(string $import): string
+    {
+        return sprintf('❌ Application layer cannot depend on Infra layer class: %s', $import);
     }
 
     private function errorFor(string $import): string

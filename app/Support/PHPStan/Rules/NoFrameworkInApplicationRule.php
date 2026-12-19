@@ -10,4 +10,12 @@ final class NoFrameworkInApplicationRule extends FrameworkFreeLayerRule
     {
         return 'Application';
     }
+
+    /**
+     * @return list<string>
+     */
+    protected function forbiddenCoreLayers(): array
+    {
+        return ['Infra'];
+    }
 }
