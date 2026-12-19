@@ -17,6 +17,7 @@ chmod +x .githooks/pre-commit .githooks/pre-push
 - **pre-push**: runs the full quality pipeline locally before pushing:
   1. PHPStan (static analysis)
   2. Tests + Code Coverage (fails if any test fails or coverage drops below 85%)
+  3. Frontend tests (Vitest, through `npm test`)
 
 > The coverage threshold must match the value configured in
 > `.github/workflows/quality.yml` (`--min=85`).
