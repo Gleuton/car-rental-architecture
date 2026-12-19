@@ -8,8 +8,16 @@ use App\Core\Car\Domain\Collection\CarCollection;
 use App\Core\Car\Domain\Entity\Car;
 use App\Core\Shared\Domain\Pagination\PaginatedResult;
 
+/**
+ * @phpstan-type CarPayload array{uuid: string, licensePlate: string, color: string, isAvailable: bool, carModelName: string|null, brandName: string|null, km: int}
+ *
+ * @phpstan-import-type PaginationMeta from PaginationMetaResource
+ */
 class CarResource
 {
+    /**
+     * @return CarPayload
+     */
     public static function CarToArray(Car $car): array
     {
         return [
@@ -25,6 +33,8 @@ class CarResource
 
     /**
      * @param PaginatedResult<CarCollection> $cars
+     *
+     * @return array{data: list<CarPayload>, meta: PaginationMeta}
      */
     public static function PaginatedToArray(PaginatedResult $cars): array
     {
@@ -32,12 +42,7 @@ class CarResource
 
         return [
             'data' => $items,
-            'meta' => [
-                'current_page' => $cars->page,
-                'per_page' => $cars->perPage,
-                'total' => $cars->total,
-                'last_page' => $cars->lastPage,
-            ],
+            'meta' => PaginationMetaResource::toArray($cars),
         ];
     }
 }
