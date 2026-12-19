@@ -6,6 +6,9 @@ parameters:
 
     paths:
         - app/Core
+        - app/Http
+        - app/Models
+        - app/Providers
         - app/Support/PHPStan/Rules
 
     tmpDir: .phpstan/cache

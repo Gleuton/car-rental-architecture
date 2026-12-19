@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use Carbon\Carbon;
+use Database\Factories\CarFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -23,6 +24,7 @@ use Illuminate\Support\Str;
  */
 class Car extends Model
 {
+    /** @use HasFactory<CarFactory> */
     use HasFactory;
 
     protected $primaryKey = 'uuid';
@@ -47,7 +49,7 @@ class Car extends Model
         return 'uuid';
     }
 
-    /** @return BelongsTo<CarModel, Car> */
+    /** @return BelongsTo<CarModel, $this> */
     public function carModel(): BelongsTo
     {
         return $this->belongsTo(CarModel::class, 'car_model_uuid', 'uuid');
