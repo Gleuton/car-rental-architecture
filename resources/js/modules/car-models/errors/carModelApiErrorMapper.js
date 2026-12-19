@@ -17,7 +17,7 @@ const CAR_MODEL_APP_CODE_MESSAGES = {
 };
 
 export function mapCarModelDomainError(data) {
-    if (!data || data.domain !== 'car-model') {
+    if (!data || data.domain !== 'car_model') {
         return null;
     }
 
