@@ -175,9 +175,10 @@ docker compose -f docker-compose.dev.yml run --rm locadora-app composer install
 docker compose -f docker-compose.dev.yml up -d
 ```
 
-5. Gere a chave da aplicação:
+5. Gere a chave da aplicação e o segredo de assinatura do JWT:
 ```bash
 docker compose -f docker-compose.dev.yml exec locadora-app php artisan key:generate
+docker compose -f docker-compose.dev.yml exec locadora-app php artisan jwt:secret --force
 ```
 
 6. Execute as migrations:
