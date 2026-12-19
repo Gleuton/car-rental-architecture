@@ -34,15 +34,7 @@ class ClientController extends Controller
     {
         $clients = $this->listClientsUseCase->execute($request->toDTO());
 
-        return response()->json([
-            'data' => array_map(static fn ($client) => ClientResource::toArray($client), $clients->items->all()),
-            'meta' => [
-                'current_page' => $clients->page,
-                'per_page' => $clients->perPage,
-                'total' => $clients->total,
-                'last_page' => $clients->lastPage,
-            ],
-        ]);
+        return response()->json(ClientResource::PaginatedToArray($clients));
     }
 
     /**
