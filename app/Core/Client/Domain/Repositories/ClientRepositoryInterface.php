@@ -9,7 +9,7 @@ use App\Core\Client\Domain\Entity\Client;
 use App\Core\Client\Domain\Exceptions\ClientNotFoundException;
 use App\Core\Client\Domain\Filters\ClientFilter;
 use App\Core\Client\Domain\ValueObjects\Cpf;
-use App\Core\Shared\Application\Pagination\PaginatedResult;
+use App\Core\Shared\Domain\Pagination\PaginatedResult;
 
 interface ClientRepositoryInterface
 {

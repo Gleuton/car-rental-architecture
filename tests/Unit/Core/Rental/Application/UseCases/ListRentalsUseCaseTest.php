@@ -8,7 +8,7 @@ use App\Core\Rental\Domain\Collection\RentalCollection;
 use App\Core\Rental\Domain\Enums\RentalStatus;
 use App\Core\Rental\Domain\Filters\RentalFilter;
 use App\Core\Rental\Domain\Repositories\RentalRepositoryInterface;
-use App\Core\Shared\Application\Pagination\PaginatedResult;
+use App\Core\Shared\Domain\Pagination\PaginatedResult;
 
 beforeEach(function () {
     $this->repository = Mockery::mock(RentalRepositoryInterface::class);

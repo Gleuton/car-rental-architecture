@@ -14,7 +14,7 @@ use App\Core\Rental\Domain\Repositories\RentalRepositoryInterface;
 use App\Core\Rental\Domain\ValueObjects\DropOff;
 use App\Core\Rental\Domain\ValueObjects\PickUp;
 use App\Core\Rental\Domain\ValueObjects\RentalPeriod;
-use App\Core\Shared\Application\Pagination\PaginatedResult;
+use App\Core\Shared\Domain\Pagination\PaginatedResult;
 use App\Core\Shared\Domain\ValueObjects\Money;
 use App\Core\Shared\Domain\ValueObjects\Uuid;
 use App\Core\Shared\Infra\Adapters\LaravelPaginatorAdapter;

@@ -6,7 +6,7 @@ use App\Core\Car\Application\DTOs\Brand\FilterBrandDTO;
 use App\Core\Car\Application\UseCases\Brand\ListBrandsUseCase;
 use App\Core\Car\Domain\Filters\BrandFilter;
 use App\Core\Car\Domain\Repositories\BrandRepositoryInterface;
-use App\Core\Shared\Application\Pagination\PaginatedResult;
+use App\Core\Shared\Domain\Pagination\PaginatedResult;
 
 it('lists brands successfully', function () {
 

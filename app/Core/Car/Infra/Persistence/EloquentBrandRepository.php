@@ -10,8 +10,8 @@ use App\Core\Car\Domain\Exceptions\BrandDomainException;
 use App\Core\Car\Domain\Exceptions\BrandNotFoundException;
 use App\Core\Car\Domain\Filters\BrandFilter;
 use App\Core\Car\Domain\Repositories\BrandRepositoryInterface;
-use App\Core\Shared\Application\Pagination\PaginatedResult;
 use App\Core\Shared\Domain\Exceptions\SharedDomainException;
+use App\Core\Shared\Domain\Pagination\PaginatedResult;
 use App\Core\Shared\Infra\Adapters\LaravelPaginatorAdapter;
 use App\Models\Brand as EloquentBrand;
 

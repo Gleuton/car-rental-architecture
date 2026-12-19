@@ -6,7 +6,7 @@ use App\Core\Client\Application\DTOs\FilterClientDTO;
 use App\Core\Client\Application\UseCases\ListClientsUseCase;
 use App\Core\Client\Domain\Filters\ClientFilter;
 use App\Core\Client\Domain\Repositories\ClientRepositoryInterface;
-use App\Core\Shared\Application\Pagination\PaginatedResult;
+use App\Core\Shared\Domain\Pagination\PaginatedResult;
 
 it('lists clients successfully', function () {
 

@@ -15,7 +15,7 @@ use App\Core\Client\Domain\ValueObjects\Cpf;
 use App\Core\Client\Domain\ValueObjects\DriverLicense;
 use App\Core\Client\Domain\ValueObjects\Email;
 use App\Core\Client\Domain\ValueObjects\Phone;
-use App\Core\Shared\Application\Pagination\PaginatedResult;
+use App\Core\Shared\Domain\Pagination\PaginatedResult;
 use App\Core\Shared\Infra\Adapters\LaravelPaginatorAdapter;
 use App\Models\Client as EloquentClient;
 use Illuminate\Database\Eloquent\Builder;
