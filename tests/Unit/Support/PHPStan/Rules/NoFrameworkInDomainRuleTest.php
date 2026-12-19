@@ -75,7 +75,7 @@ final class NoFrameworkInDomainRuleTest extends RuleTestCase
         );
     }
 
-    public function test_allows_inline_fully_qualified_name_in_application_layer(): void
+    public function test_leaves_application_inline_fully_qualified_name_to_the_application_rule(): void
     {
         $this->analyse([self::FIXTURES.'/Application/ApplicationUsingInlineFullyQualifiedName.php'], []);
     }
@@ -91,7 +91,7 @@ final class NoFrameworkInDomainRuleTest extends RuleTestCase
         );
     }
 
-    public function test_allows_grouped_import_in_application_layer(): void
+    public function test_leaves_application_grouped_import_to_the_application_rule(): void
     {
         $this->analyse([self::FIXTURES.'/Application/ApplicationUsingGroupedImport.php'], []);
     }
@@ -108,7 +108,7 @@ final class NoFrameworkInDomainRuleTest extends RuleTestCase
         );
     }
 
-    public function test_allows_framework_helper_calls_in_application_layer(): void
+    public function test_leaves_application_framework_helper_calls_to_the_application_rule(): void
     {
         $this->analyse([self::FIXTURES.'/Application/ApplicationCallingFrameworkHelpers.php'], []);
     }
@@ -118,7 +118,7 @@ final class NoFrameworkInDomainRuleTest extends RuleTestCase
         $this->analyse([self::FIXTURES.'/Domain/CleanDomain.php'], []);
     }
 
-    public function test_allows_illuminate_import_in_application_layer(): void
+    public function test_leaves_application_illuminate_import_to_the_application_rule(): void
     {
         $this->analyse([self::FIXTURES.'/Application/ApplicationUsingIlluminate.php'], []);
     }
