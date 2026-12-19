@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Core\ApiAuth\Application\DTOs\LoginDTO;
 use App\Core\ApiAuth\Application\UseCases\GetAuthenticatedUserUseCase;
 use App\Core\ApiAuth\Application\UseCases\LoginUseCase;
 use App\Core\ApiAuth\Application\UseCases\LogoutUseCase;
@@ -23,8 +22,7 @@ class AuthController extends Controller
 
     public function login(LoginRequest $request): JsonResponse
     {
-        $dto = LoginDTO::fromRequest($request);
-        $token = $this->loginUseCase->execute($dto);
+        $token = $this->loginUseCase->execute($request->toDTO());
 
         if ($token === null) {
             return response()->json([
