@@ -20,9 +20,6 @@ use Illuminate\Support\ServiceProvider;
 
 class RentalServiceProvider extends ServiceProvider
 {
-    /**
-     * Register services.
-     */
     public function register(): void
     {
         $this->app->bind(
