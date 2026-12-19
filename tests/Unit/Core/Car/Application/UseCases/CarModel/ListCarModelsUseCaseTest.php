@@ -7,20 +7,17 @@ use App\Core\Car\Application\UseCases\CarModel\ListCarModelsUseCase;
 use App\Core\Car\Domain\Filters\CarModelFilter;
 use App\Core\Car\Domain\Repositories\CarModelRepositoryInterface;
 use App\Core\Shared\Application\Pagination\PaginatedResult;
-use App\Http\Requests\CarModel\IndexCarModelRequest;
 
 it('lists car models successfully', function () {
 
-    $request = Mockery::mock(IndexCarModelRequest::class);
-
-    $request->shouldReceive('input')->with('search')->andReturn('Corolla');
-    $request->shouldReceive('input')->with('brand_uuid')->andReturn(null);
-    $request->shouldReceive('input')->with('order_by')->andReturn('name');
-    $request->shouldReceive('input')->with('direction')->andReturn('asc');
-    $request->shouldReceive('input')->with('per_page')->andReturn('15');
-    $request->shouldReceive('input')->with('page')->andReturn(null);
-
-    $dto = FilterCarModelDTO::fromRequest($request);
+    $dto = new FilterCarModelDTO(
+        search: 'Corolla',
+        brandUuid: null,
+        orderBy: 'name',
+        direction: 'asc',
+        perPage: 15,
+        page: 1,
+    );
 
     $repository = Mockery::mock(CarModelRepositoryInterface::class);
     $paginatedResult = Mockery::mock(PaginatedResult::class);
@@ -54,16 +51,14 @@ it('lists car models successfully', function () {
 
 it('lists car models successfully with page', function () {
 
-    $request = Mockery::mock(IndexCarModelRequest::class);
-
-    $request->shouldReceive('input')->with('search')->andReturn('Civic');
-    $request->shouldReceive('input')->with('brand_uuid')->andReturn(null);
-    $request->shouldReceive('input')->with('order_by')->andReturn('name');
-    $request->shouldReceive('input')->with('direction')->andReturn('desc');
-    $request->shouldReceive('input')->with('per_page')->andReturn('10');
-    $request->shouldReceive('input')->with('page')->andReturn('2');
-
-    $dto = FilterCarModelDTO::fromRequest($request);
+    $dto = new FilterCarModelDTO(
+        search: 'Civic',
+        brandUuid: null,
+        orderBy: 'name',
+        direction: 'desc',
+        perPage: 10,
+        page: 2,
+    );
 
     $repository = Mockery::mock(CarModelRepositoryInterface::class);
     $paginatedResult = Mockery::mock(PaginatedResult::class);

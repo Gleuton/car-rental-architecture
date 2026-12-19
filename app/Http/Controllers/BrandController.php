@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Core\Car\Application\DTOs\Brand\CreateBrandDTO;
-use App\Core\Car\Application\DTOs\Brand\FilterBrandDTO;
 use App\Core\Car\Application\DTOs\Brand\UpdateBrandDTO;
 use App\Core\Car\Application\UseCases\Brand\CreateBrandUseCase;
 use App\Core\Car\Application\UseCases\Brand\DeleteBrandByUuidUseCase;
@@ -34,9 +33,7 @@ class BrandController extends Controller
      */
     public function index(IndexBrandRequest $request): JsonResponse
     {
-        $filters = FilterBrandDTO::fromRequest($request);
-
-        $brands = $this->listBrandsUseCase->execute($filters);
+        $brands = $this->listBrandsUseCase->execute($request->toDTO());
 
         return response()->json(BrandResource::PaginatedToArray($brands));
     }

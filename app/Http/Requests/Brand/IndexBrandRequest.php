@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Brand;
 
+use App\Core\Car\Application\DTOs\Brand\FilterBrandDTO;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -35,5 +36,16 @@ class IndexBrandRequest extends FormRequest
             'direction' => $this->direction ?? 'asc',
             'per_page' => $this->per_page ?? 10,
         ]);
+    }
+
+    public function toDTO(): FilterBrandDTO
+    {
+        return new FilterBrandDTO(
+            search: $this->input('search'),
+            orderBy: $this->string('order_by')->toString(),
+            direction: $this->string('direction')->toString(),
+            perPage: $this->integer('per_page'),
+            page: $this->integer('page', 1),
+        );
     }
 }

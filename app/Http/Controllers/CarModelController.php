@@ -6,7 +6,6 @@ namespace App\Http\Controllers;
 
 use App\Core\Car\Application\DTOs\CarModel\CarModelUuidDTO;
 use App\Core\Car\Application\DTOs\CarModel\CreateCarModelDTO;
-use App\Core\Car\Application\DTOs\CarModel\FilterCarModelDTO;
 use App\Core\Car\Application\DTOs\CarModel\UpdateCarModelDTO;
 use App\Core\Car\Application\UseCases\CarModel\CreateCarModelUseCase;
 use App\Core\Car\Application\UseCases\CarModel\DeleteCarModelUseCase;
@@ -36,9 +35,7 @@ class CarModelController extends Controller
      */
     public function index(IndexCarModelRequest $request): JsonResponse
     {
-        $filters = FilterCarModelDTO::fromRequest($request);
-
-        $carModels = $this->listCarModels->execute($filters);
+        $carModels = $this->listCarModels->execute($request->toDTO());
 
         return response()->json(CarModelResource::paginateToArray($carModels));
     }

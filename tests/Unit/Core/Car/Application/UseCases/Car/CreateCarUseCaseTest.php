@@ -12,7 +12,6 @@ use App\Core\Car\Domain\Roles\CarAlreadyExistsRole;
 use App\Core\Car\Domain\Roles\ExistsCarModelRole;
 use App\Core\Shared\Domain\Identity\UuidGeneratorInterface;
 use App\Core\Shared\Domain\ValueObjects\Uuid;
-use App\Http\Requests\Car\StoreCarRequest;
 use App\Models\Brand;
 use App\Models\CarModel;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -65,18 +64,11 @@ beforeEach(function () {
 });
 
 it('creates a car successfully', function () {
-    $request = Mockery::mock(StoreCarRequest::class);
     $carModel = createPersistedCarModelForTests();
     $licensePlate = 'ABC-1234';
     $color = 'Red';
 
     $km = 10000;
-
-    $request->shouldReceive('input')->with('car_model_uuid')->andReturn($carModel->uuid);
-    $request->shouldReceive('input')->with('license_plate')->andReturn($licensePlate);
-    $request->shouldReceive('input')->with('color')->andReturn($color);
-    $request->shouldReceive('input')->with('is_available')->andReturn(true);
-    $request->shouldReceive('input')->with('km')->andReturn($km);
 
     $this->carAlreadyExistsRole
         ->shouldReceive('validate')
@@ -92,7 +84,13 @@ it('creates a car successfully', function () {
         ->once()
         ->andReturn(Uuid::fromString(TEST_CREATED_CAR_UUID));
 
-    $dto = CreateCarDTO::fromRequest($request);
+    $dto = new CreateCarDTO(
+        carModelUuid: $carModel->uuid,
+        licensePlate: $licensePlate,
+        color: $color,
+        isAvailable: true,
+        km: $km,
+    );
 
     $this->repository->shouldReceive('save')
         ->once()
@@ -126,15 +124,8 @@ it('creates a car successfully', function () {
 });
 
 it('throws exception when car with license plate already exists', function () {
-    $request = Mockery::mock(StoreCarRequest::class);
     $carModel = createPersistedCarModelForTests();
     $licensePlate = 'ABC-1234';
-
-    $request->shouldReceive('input')->with('car_model_uuid')->andReturn($carModel->uuid);
-    $request->shouldReceive('input')->with('license_plate')->andReturn($licensePlate);
-    $request->shouldReceive('input')->with('color')->andReturn('Red');
-    $request->shouldReceive('input')->with('is_available')->andReturn(true);
-    $request->shouldReceive('input')->with('km')->andReturn(10000);
 
     $this->carAlreadyExistsRole
         ->shouldReceive('validate')
@@ -144,7 +135,13 @@ it('throws exception when car with license plate already exists', function () {
 
     $this->existsCarModelRole->shouldNotReceive('validate');
 
-    $dto = CreateCarDTO::fromRequest($request);
+    $dto = new CreateCarDTO(
+        carModelUuid: $carModel->uuid,
+        licensePlate: $licensePlate,
+        color: 'Red',
+        isAvailable: true,
+        km: 10000,
+    );
 
     $this->useCase->execute($dto);
 })->throws(
@@ -153,15 +150,8 @@ it('throws exception when car with license plate already exists', function () {
 );
 
 it('validates license plate before creating car', function () {
-    $request = Mockery::mock(StoreCarRequest::class);
     $carModel = createPersistedCarModelForTests();
     $licensePlate = 'ABC-1234';
-
-    $request->shouldReceive('input')->with('car_model_uuid')->andReturn($carModel->uuid);
-    $request->shouldReceive('input')->with('license_plate')->andReturn($licensePlate);
-    $request->shouldReceive('input')->with('color')->andReturn('Red');
-    $request->shouldReceive('input')->with('is_available')->andReturn(true);
-    $request->shouldReceive('input')->with('km')->andReturn(10000);
 
     $this->carAlreadyExistsRole
         ->shouldReceive('validate')
@@ -174,7 +164,13 @@ it('validates license plate before creating car', function () {
     $this->repository->shouldNotReceive('save');
     $this->uuidGenerator->shouldNotReceive('generate');
 
-    $dto = CreateCarDTO::fromRequest($request);
+    $dto = new CreateCarDTO(
+        carModelUuid: $carModel->uuid,
+        licensePlate: $licensePlate,
+        color: 'Red',
+        isAvailable: true,
+        km: 10000,
+    );
 
     $this->useCase->execute($dto);
 })->throws(CarDomainException::class);

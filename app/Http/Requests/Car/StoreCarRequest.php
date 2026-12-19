@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Car;
 
+use App\Core\Car\Application\DTOs\Car\CreateCarDTO;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -31,5 +32,16 @@ class StoreCarRequest extends FormRequest
             'is_available' => 'boolean',
             'km' => 'integer|min:0',
         ];
+    }
+
+    public function toDTO(): CreateCarDTO
+    {
+        return new CreateCarDTO(
+            carModelUuid: $this->string('car_model_uuid')->toString(),
+            licensePlate: $this->string('license_plate')->toString(),
+            color: $this->string('color')->toString(),
+            isAvailable: $this->boolean('is_available', true),
+            km: $this->integer('km'),
+        );
     }
 }

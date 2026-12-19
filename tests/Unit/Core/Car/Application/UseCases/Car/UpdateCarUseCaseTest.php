@@ -9,7 +9,6 @@ use App\Core\Car\Domain\Errors\CarError;
 use App\Core\Car\Domain\Exceptions\CarDomainException;
 use App\Core\Car\Domain\Repositories\CarRepositoryInterface;
 use App\Core\Car\Domain\Roles\CarAlreadyExistsRole;
-use App\Http\Requests\Car\UpdateCarRequest;
 
 beforeEach(function () {
     $this->repository = Mockery::mock(CarRepositoryInterface::class);
@@ -36,12 +35,12 @@ it('updates license plate, color and availability', function () {
         $carUuid,
     );
 
-    $request = Mockery::mock(UpdateCarRequest::class);
-    $request->shouldReceive('input')->with('license_plate')->andReturn($newLicensePlate);
-    $request->shouldReceive('input')->with('color')->andReturn($newColor);
-    $request->shouldReceive('input')->with('is_available')->andReturn($newIsAvailable);
-
-    $dto = UpdateCarDTO::fromRequest($request, $carUuid);
+    $dto = new UpdateCarDTO(
+        uuid: $carUuid,
+        licensePlate: $newLicensePlate,
+        color: $newColor,
+        isAvailable: $newIsAvailable,
+    );
 
     $this->repository->shouldReceive('findByUuid')
         ->with($carUuid)
@@ -96,12 +95,12 @@ it('does not validate license plate when it remains the same', function () {
         $carUuid,
     );
 
-    $request = Mockery::mock(UpdateCarRequest::class);
-    $request->shouldReceive('input')->with('license_plate')->andReturn($existingLicensePlate);
-    $request->shouldReceive('input')->with('color')->andReturn('Blue');
-    $request->shouldReceive('input')->with('is_available')->andReturn(null);
-
-    $dto = UpdateCarDTO::fromRequest($request, $carUuid);
+    $dto = new UpdateCarDTO(
+        uuid: $carUuid,
+        licensePlate: $existingLicensePlate,
+        color: 'Blue',
+        isAvailable: null,
+    );
 
     $this->repository->shouldReceive('findByUuid')
         ->with($carUuid)
@@ -140,12 +139,12 @@ it('throws exception when new license plate already exists', function () {
         $carUuid,
     );
 
-    $request = Mockery::mock(UpdateCarRequest::class);
-    $request->shouldReceive('input')->with('license_plate')->andReturn($newLicensePlate);
-    $request->shouldReceive('input')->with('color')->andReturn(null);
-    $request->shouldReceive('input')->with('is_available')->andReturn(null);
-
-    $dto = UpdateCarDTO::fromRequest($request, $carUuid);
+    $dto = new UpdateCarDTO(
+        uuid: $carUuid,
+        licensePlate: $newLicensePlate,
+        color: null,
+        isAvailable: null,
+    );
 
     $this->repository->shouldReceive('findByUuid')
         ->with($carUuid)
@@ -179,12 +178,12 @@ it('updates only color when other fields are null', function () {
         $carUuid,
     );
 
-    $request = Mockery::mock(UpdateCarRequest::class);
-    $request->shouldReceive('input')->with('license_plate')->andReturn(null);
-    $request->shouldReceive('input')->with('color')->andReturn($newColor);
-    $request->shouldReceive('input')->with('is_available')->andReturn(null);
-
-    $dto = UpdateCarDTO::fromRequest($request, $carUuid);
+    $dto = new UpdateCarDTO(
+        uuid: $carUuid,
+        licensePlate: null,
+        color: $newColor,
+        isAvailable: null,
+    );
 
     $this->repository->shouldReceive('findByUuid')
         ->with($carUuid)
@@ -235,12 +234,12 @@ it('updates availability status successfully', function () {
         $carUuid,
     );
 
-    $request = Mockery::mock(UpdateCarRequest::class);
-    $request->shouldReceive('input')->with('license_plate')->andReturn(null);
-    $request->shouldReceive('input')->with('color')->andReturn(null);
-    $request->shouldReceive('input')->with('is_available')->andReturn($newIsAvailable);
-
-    $dto = UpdateCarDTO::fromRequest($request, $carUuid);
+    $dto = new UpdateCarDTO(
+        uuid: $carUuid,
+        licensePlate: null,
+        color: null,
+        isAvailable: $newIsAvailable,
+    );
 
     $this->repository->shouldReceive('findByUuid')
         ->with($carUuid)
