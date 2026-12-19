@@ -30,3 +30,7 @@ services:
         class: App\Support\PHPStan\Rules\NoFrameworkInDomainRule
         tags:
             - phpstan.rules.rule
+    -
+        class: App\Support\PHPStan\Rules\NoFrameworkInApplicationRule
+        tags:
+            - phpstan.rules.rule
