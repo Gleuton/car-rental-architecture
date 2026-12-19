@@ -6,7 +6,6 @@ namespace App\Http\Requests\Brand;
 
 use App\Core\Car\Application\DTOs\Brand\CreateBrandDTO;
 use App\Http\Requests\Concerns\BuildsDomainFiles;
-use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreBrandRequest extends FormRequest
@@ -19,7 +18,7 @@ class StoreBrandRequest extends FormRequest
     }
 
     /**
-     * @return array<string, ValidationRule|array|string>
+     * @return array<string, string>
      */
     public function rules(): array
     {

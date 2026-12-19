@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Requests\Client;
 
 use App\Core\Client\Application\DTOs\CreateClientDTO;
-use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreClientRequest extends FormRequest
@@ -16,7 +15,7 @@ class StoreClientRequest extends FormRequest
     }
 
     /**
-     * @return array<string, ValidationRule|array|string>
+     * @return array<string, string>
      */
     public function rules(): array
     {

@@ -6,7 +6,6 @@ namespace App\Http\Requests\CarModel;
 
 use App\Core\Car\Application\DTOs\CarModel\UpdateCarModelDTO;
 use App\Http\Requests\Concerns\BuildsDomainFiles;
-use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateCarModelRequest extends FormRequest
@@ -24,7 +23,7 @@ class UpdateCarModelRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, ValidationRule|array|string>
+     * @return array<string, string>
      */
     public function rules(): array
     {

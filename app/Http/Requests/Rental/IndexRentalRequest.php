@@ -6,9 +6,9 @@ namespace App\Http\Requests\Rental;
 
 use App\Core\Rental\Application\DTOs\FilterRentalDTO;
 use App\Core\Rental\Domain\Enums\RentalStatus;
-use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Enum;
 
 class IndexRentalRequest extends FormRequest
 {
@@ -18,7 +18,7 @@ class IndexRentalRequest extends FormRequest
     }
 
     /**
-     * @return array<string, ValidationRule|array|string>
+     * @return array<string, list<string|Enum>>
      */
     public function rules(): array
     {
