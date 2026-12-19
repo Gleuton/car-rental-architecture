@@ -10,9 +10,6 @@ use Illuminate\Support\ServiceProvider;
 
 class BrandServiceProvider extends ServiceProvider
 {
-    /**
-     * Register services.
-     */
     public function register(): void
     {
         $this->app->bind(

@@ -19,9 +19,6 @@ use Illuminate\Support\ServiceProvider;
 
 class CarServiceProvider extends ServiceProvider
 {
-    /**
-     * Register services.
-     */
     public function register(): void
     {
         $this->app->bind(
@@ -37,9 +34,6 @@ class CarServiceProvider extends ServiceProvider
         $this->app->bind(CarRentalsQueryInterface::class, EloquentCarRentalsQuery::class);
     }
 
-    /**
-     * Bootstrap services.
-     */
     public function boot(): void
     {
         Event::listen(CarPickedUp::class, [MarkCarAsRentedOnPickUp::class, 'handle']);

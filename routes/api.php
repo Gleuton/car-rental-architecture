@@ -11,7 +11,7 @@ use App\Http\Controllers\RentalController;
 use App\Http\Controllers\RentalLifecycleController;
 use Illuminate\Support\Facades\Route;
 
-Route::post('/login', [AuthController::class, 'login']);
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
 
 Route::group(['middleware' => 'auth:api'], static function () {
     Route::apiResource('clients', ClientController::class);
@@ -27,4 +27,4 @@ Route::group(['middleware' => 'auth:api'], static function () {
     Route::post('/logout', [AuthController::class, 'logout']);
 });
 
-Route::post('/refresh', [AuthController::class, 'refresh']);
+Route::post('/refresh', [AuthController::class, 'refresh'])->middleware('throttle:token-refresh');
