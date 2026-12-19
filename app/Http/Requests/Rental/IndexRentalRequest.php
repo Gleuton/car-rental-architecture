@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Rental;
 
+use App\Core\Rental\Application\DTOs\FilterRentalDTO;
 use App\Core\Rental\Domain\Enums\RentalStatus;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -43,5 +44,22 @@ class IndexRentalRequest extends FormRequest
             'direction' => $this->direction ?? 'asc',
             'per_page' => $this->per_page ?? 15,
         ]);
+    }
+
+    public function toDTO(): FilterRentalDTO
+    {
+        return new FilterRentalDTO(
+            startDateFrom: $this->input('start_date_from'),
+            startDateTo: $this->input('start_date_to'),
+            endDateFrom: $this->input('end_date_from'),
+            endDateTo: $this->input('end_date_to'),
+            status: RentalStatus::tryFrom($this->string('status')->toString()),
+            clientUuid: $this->input('client_uuid'),
+            carUuid: $this->input('car_uuid'),
+            orderBy: $this->string('order_by')->toString(),
+            direction: $this->string('direction')->toString(),
+            perPage: $this->integer('per_page'),
+            page: $this->integer('page', 1),
+        );
     }
 }

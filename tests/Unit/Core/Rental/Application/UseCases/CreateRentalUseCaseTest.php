@@ -21,7 +21,6 @@ use App\Core\Shared\Domain\Exceptions\SharedDomainException;
 use App\Core\Shared\Domain\Identity\UuidGeneratorInterface;
 use App\Core\Shared\Domain\ValueObjects\Money;
 use App\Core\Shared\Domain\ValueObjects\Uuid;
-use App\Http\Requests\Rental\StoreRentalRequest;
 use Tests\Fixtures\Transaction\TransactionManagerSpy;
 
 const TEST_CREATED_RENTAL_UUID = '44444444-4444-4444-8444-444444444444';
@@ -60,15 +59,21 @@ beforeEach(function () {
  */
 function createRentalDTO(array $overrides = []): CreateRentalDTO
 {
-    $request = StoreRentalRequest::create('/api/rentals', 'POST', array_merge([
+    $fields = array_merge([
         'car_uuid' => TEST_RENTAL_CAR_UUID,
         'client_uuid' => TEST_RENTAL_CLIENT_UUID,
         'day_price_cents' => 5000,
         'start_date' => '2026-03-09 10:00:00',
         'end_date' => '2026-03-19 10:00:00',
-    ], $overrides));
+    ], $overrides);
 
-    return CreateRentalDTO::fromRequest($request);
+    return new CreateRentalDTO(
+        carUuid: $fields['car_uuid'],
+        clientUuid: $fields['client_uuid'],
+        dayPriceCents: $fields['day_price_cents'],
+        startDate: $fields['start_date'],
+        endDate: $fields['end_date'],
+    );
 }
 
 it('creates a reservation with a generated uuid and the dto data', function () {

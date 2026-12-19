@@ -18,7 +18,6 @@ use App\Core\Rental\Domain\Roles\ExistsClientRole;
 use App\Core\Rental\Domain\Roles\NoOverlappingRentalRole;
 use App\Core\Rental\Domain\ValueObjects\RentalPeriod;
 use App\Core\Shared\Domain\ValueObjects\Money;
-use App\Http\Requests\Rental\UpdateRentalRequest;
 use Tests\Fixtures\Transaction\TransactionManagerSpy;
 
 const TEST_UPDATED_RENTAL_UUID = '77777777-7777-4777-8777-777777777777';
@@ -73,9 +72,14 @@ beforeEach(function () {
  */
 function updateRentalDTO(array $changedFields): UpdateRentalDTO
 {
-    $request = UpdateRentalRequest::create('/api/rentals/'.TEST_UPDATED_RENTAL_UUID, 'PUT', $changedFields);
-
-    return UpdateRentalDTO::fromRequest($request, TEST_UPDATED_RENTAL_UUID);
+    return new UpdateRentalDTO(
+        uuid: TEST_UPDATED_RENTAL_UUID,
+        carUuid: $changedFields['car_uuid'] ?? null,
+        clientUuid: $changedFields['client_uuid'] ?? null,
+        dayPriceCents: $changedFields['day_price_cents'] ?? null,
+        startDate: $changedFields['start_date'] ?? null,
+        endDate: $changedFields['end_date'] ?? null,
+    );
 }
 
 it('updates a rental successfully', function () {
@@ -138,8 +142,7 @@ it('answers not found for a malformed rental uuid without locking or reading any
     $this->carLock->shouldNotReceive('lockCarOfRental');
     $this->repository->shouldReceive('findByUuid')->never()->andReturn($this->existingRental);
 
-    $request = UpdateRentalRequest::create('/api/rentals/not-a-uuid', 'PUT', []);
-    $this->useCase->execute(UpdateRentalDTO::fromRequest($request, 'not-a-uuid'));
+    $this->useCase->execute(new UpdateRentalDTO('not-a-uuid', null, null, null, null, null));
 })->throws(RentalNotFoundException::class);
 
 it('locks the new car together with the car of the rental when the car changes', function () {

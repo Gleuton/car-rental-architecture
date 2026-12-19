@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Rental;
 
+use App\Core\Rental\Application\DTOs\CreateRentalDTO;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -31,5 +32,16 @@ class StoreRentalRequest extends FormRequest
             'end_date' => 'required|date_format:Y-m-d H:i:s',
             'day_price_cents' => 'required|integer|min:0',
         ];
+    }
+
+    public function toDTO(): CreateRentalDTO
+    {
+        return new CreateRentalDTO(
+            carUuid: $this->string('car_uuid')->toString(),
+            clientUuid: $this->string('client_uuid')->toString(),
+            dayPriceCents: $this->integer('day_price_cents'),
+            startDate: $this->string('start_date')->toString(),
+            endDate: $this->string('end_date')->toString(),
+        );
     }
 }
