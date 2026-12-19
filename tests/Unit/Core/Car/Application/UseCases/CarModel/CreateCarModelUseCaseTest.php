@@ -17,8 +17,6 @@ use App\Core\Shared\Domain\Storage\DomainFile;
 use App\Core\Shared\Domain\Storage\FileStorageInterface;
 use App\Core\Shared\Domain\Storage\StoredFile;
 use App\Core\Shared\Domain\ValueObjects\Uuid;
-use App\Http\Requests\CarModel\StoreCarModelRequest;
-use Illuminate\Http\UploadedFile;
 
 const TEST_CREATED_CAR_MODEL_UUID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 
@@ -42,21 +40,8 @@ beforeEach(function () {
 });
 
 it('creates a car model successfully', function () {
-    $file = UploadedFile::fake()->create('civic.png', 120);
-    $request = Mockery::mock(StoreCarModelRequest::class);
     $brandUuid = '11111111-1111-4111-8111-111111111111';
     $modelName = 'Civic';
-
-    $request->shouldReceive('file')
-        ->with('image')
-        ->andReturn($file);
-
-    $request->shouldReceive('input')->with('brand_uuid')->andReturn($brandUuid);
-    $request->shouldReceive('input')->with('name')->andReturn($modelName);
-    $request->shouldReceive('input')->with('doors_number')->andReturn(4);
-    $request->shouldReceive('input')->with('seats_number')->andReturn(5);
-    $request->shouldReceive('input')->with('airbags')->andReturn(true);
-    $request->shouldReceive('input')->with('abs')->andReturn(true);
 
     $this->existsBrand
         ->shouldReceive('validate')
@@ -68,7 +53,15 @@ it('creates a car model successfully', function () {
         ->with($modelName, $brandUuid)
         ->once();
 
-    $dto = CreateCarModelDTO::fromRequest($request);
+    $dto = new CreateCarModelDTO(
+        brandUuid: $brandUuid,
+        name: $modelName,
+        image: new DomainFile('civic.png', 'image/png', 'image-content'),
+        doorsNumber: 4,
+        seatsNumber: 5,
+        airbags: true,
+        abs: true,
+    );
 
     $storedFile = new StoredFile('car_models/civic_stored.png', '');
 
@@ -109,19 +102,7 @@ it('creates a car model successfully', function () {
 });
 
 it('creates a car model with invalid brand', function () {
-    $file = UploadedFile::fake()->create('civic.png', 120);
-    $request = Mockery::mock(StoreCarModelRequest::class);
     $brandUuid = '11111111-1111-4111-8111-111111111111';
-    $request->shouldReceive('file')
-        ->with('image')
-        ->andReturn($file);
-
-    $request->shouldReceive('input')->with('brand_uuid')->andReturn($brandUuid);
-    $request->shouldReceive('input')->with('name')->andReturn('Civic');
-    $request->shouldReceive('input')->with('doors_number')->andReturn(4);
-    $request->shouldReceive('input')->with('seats_number')->andReturn(5);
-    $request->shouldReceive('input')->with('airbags')->andReturn(true);
-    $request->shouldReceive('input')->with('abs')->andReturn(true);
 
     $this->existsBrand
         ->shouldReceive('validate')
@@ -131,26 +112,22 @@ it('creates a car model with invalid brand', function () {
 
     $this->uuidGenerator->shouldNotReceive('generate');
 
-    $dto = CreateCarModelDTO::fromRequest($request);
+    $dto = new CreateCarModelDTO(
+        brandUuid: $brandUuid,
+        name: 'Civic',
+        image: new DomainFile('civic.png', 'image/png', 'image-content'),
+        doorsNumber: 4,
+        seatsNumber: 5,
+        airbags: true,
+        abs: true,
+    );
 
     $this->useCase->execute($dto);
 })->throws(BrandDomainException::class, 'Brand not found', 4005);
 
 it('creates a car model when car model already exists', function () {
-    $file = UploadedFile::fake()->create('civic.png', 120);
-    $request = Mockery::mock(StoreCarModelRequest::class);
     $brandUuid = '11111111-1111-4111-8111-111111111111';
     $name = 'Civic';
-    $request->shouldReceive('file')
-        ->with('image')
-        ->andReturn($file);
-
-    $request->shouldReceive('input')->with('brand_uuid')->andReturn($brandUuid);
-    $request->shouldReceive('input')->with('name')->andReturn($name);
-    $request->shouldReceive('input')->with('doors_number')->andReturn(4);
-    $request->shouldReceive('input')->with('seats_number')->andReturn(5);
-    $request->shouldReceive('input')->with('airbags')->andReturn(true);
-    $request->shouldReceive('input')->with('abs')->andReturn(true);
 
     $this->existsBrand
         ->shouldReceive('validate')
@@ -165,7 +142,15 @@ it('creates a car model when car model already exists', function () {
 
     $this->uuidGenerator->shouldNotReceive('generate');
 
-    $dto = CreateCarModelDTO::fromRequest($request);
+    $dto = new CreateCarModelDTO(
+        brandUuid: $brandUuid,
+        name: $name,
+        image: new DomainFile('civic.png', 'image/png', 'image-content'),
+        doorsNumber: 4,
+        seatsNumber: 5,
+        airbags: true,
+        abs: true,
+    );
 
     $this->useCase->execute($dto);
 })->throws(
@@ -175,21 +160,8 @@ it('creates a car model when car model already exists', function () {
 );
 
 it('creates a car model with a wrong seats number', function (int $seatsNumber) {
-    $file = UploadedFile::fake()->create('civic.png', 120);
-    $request = Mockery::mock(StoreCarModelRequest::class);
     $brandUuid = '11111111-1111-4111-8111-111111111111';
     $name = 'Civic';
-
-    $request->shouldReceive('file')
-        ->with('image')
-        ->andReturn($file);
-
-    $request->shouldReceive('input')->with('brand_uuid')->andReturn($brandUuid);
-    $request->shouldReceive('input')->with('name')->andReturn($name);
-    $request->shouldReceive('input')->with('doors_number')->andReturn(4);
-    $request->shouldReceive('input')->with('seats_number')->andReturn($seatsNumber);
-    $request->shouldReceive('input')->with('airbags')->andReturn(true);
-    $request->shouldReceive('input')->with('abs')->andReturn(true);
 
     $this->existsBrand
         ->shouldReceive('validate')
@@ -201,7 +173,15 @@ it('creates a car model with a wrong seats number', function (int $seatsNumber) 
         ->with($name, $brandUuid)
         ->once();
 
-    $dto = CreateCarModelDTO::fromRequest($request);
+    $dto = new CreateCarModelDTO(
+        brandUuid: $brandUuid,
+        name: $name,
+        image: new DomainFile('civic.png', 'image/png', 'image-content'),
+        doorsNumber: 4,
+        seatsNumber: $seatsNumber,
+        airbags: true,
+        abs: true,
+    );
 
     $storedFile = new StoredFile('car_models/civic_stored.png', '');
 
@@ -230,21 +210,8 @@ it('creates a car model with a wrong seats number', function (int $seatsNumber) 
 ]);
 
 it('creates a car model with a wrong doors number', function (int $doorsNumber) {
-    $file = UploadedFile::fake()->create('civic.png', 120);
-    $request = Mockery::mock(StoreCarModelRequest::class);
     $brandUuid = '11111111-1111-4111-8111-111111111111';
     $name = 'Civic';
-
-    $request->shouldReceive('file')
-        ->with('image')
-        ->andReturn($file);
-
-    $request->shouldReceive('input')->with('brand_uuid')->andReturn($brandUuid);
-    $request->shouldReceive('input')->with('name')->andReturn($name);
-    $request->shouldReceive('input')->with('doors_number')->andReturn($doorsNumber);
-    $request->shouldReceive('input')->with('seats_number')->andReturn(7);
-    $request->shouldReceive('input')->with('airbags')->andReturn(true);
-    $request->shouldReceive('input')->with('abs')->andReturn(true);
 
     $this->existsBrand
         ->shouldReceive('validate')
@@ -256,7 +223,15 @@ it('creates a car model with a wrong doors number', function (int $doorsNumber) 
         ->with($name, $brandUuid)
         ->once();
 
-    $dto = CreateCarModelDTO::fromRequest($request);
+    $dto = new CreateCarModelDTO(
+        brandUuid: $brandUuid,
+        name: $name,
+        image: new DomainFile('civic.png', 'image/png', 'image-content'),
+        doorsNumber: $doorsNumber,
+        seatsNumber: 7,
+        airbags: true,
+        abs: true,
+    );
 
     $storedFile = new StoredFile('car_models/civic_stored.png', '');
 

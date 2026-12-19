@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Core\Car\Application\DTOs\CarModel\CarModelUuidDTO;
-use App\Core\Car\Application\DTOs\CarModel\CreateCarModelDTO;
-use App\Core\Car\Application\DTOs\CarModel\UpdateCarModelDTO;
 use App\Core\Car\Application\UseCases\CarModel\CreateCarModelUseCase;
 use App\Core\Car\Application\UseCases\CarModel\DeleteCarModelUseCase;
 use App\Core\Car\Application\UseCases\CarModel\FindCarModelByUuidUseCase;
@@ -45,8 +43,7 @@ class CarModelController extends Controller
      */
     public function store(StoreCarModelRequest $request): JsonResponse
     {
-        $carModelDTO = CreateCarModelDTO::fromRequest($request);
-        $carModel = $this->createCarModel->execute($carModelDTO);
+        $carModel = $this->createCarModel->execute($request->toDTO());
 
         return response()->json(['data' => CarModelResource::toArray($carModel)]);
     }
@@ -69,8 +66,7 @@ class CarModelController extends Controller
      */
     public function update(UpdateCarModelRequest $request, string $carModelUuid): JsonResponse
     {
-        $carModelDTO = UpdateCarModelDTO::fromRequest($request, $carModelUuid);
-        $carModel = $this->updateCarModel->execute($carModelDTO);
+        $carModel = $this->updateCarModel->execute($request->toDTO($carModelUuid));
 
         return response()->json(['data' => CarModelResource::toArray($carModel)]);
     }

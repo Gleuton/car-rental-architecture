@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\CarModel;
 
+use App\Core\Car\Application\DTOs\CarModel\CreateCarModelDTO;
+use App\Http\Requests\Concerns\BuildsDomainFiles;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreCarModelRequest extends FormRequest
 {
+    use BuildsDomainFiles;
+
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -33,5 +37,18 @@ class StoreCarModelRequest extends FormRequest
             'airbags' => 'required|boolean',
             'abs' => 'required|boolean',
         ];
+    }
+
+    public function toDTO(): CreateCarModelDTO
+    {
+        return new CreateCarModelDTO(
+            brandUuid: $this->string('brand_uuid')->toString(),
+            name: $this->string('name')->toString(),
+            image: $this->requiredDomainFile('image'),
+            doorsNumber: $this->integer('doors_number'),
+            seatsNumber: $this->integer('seats_number'),
+            airbags: $this->boolean('airbags'),
+            abs: $this->boolean('abs'),
+        );
     }
 }

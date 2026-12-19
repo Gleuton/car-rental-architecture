@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace App\Http\Requests\Brand;
 
 use App\Core\Car\Application\DTOs\Brand\UpdateBrandDTO;
-use App\Core\Shared\Domain\Storage\DomainFile;
-use App\Core\Shared\Infra\Adapters\LaravelUploadedFileAdapter;
+use App\Http\Requests\Concerns\BuildsDomainFiles;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Http\UploadedFile;
 
 class UpdateBrandRequest extends FormRequest
 {
+    use BuildsDomainFiles;
+
     public function authorize(): bool
     {
         return true;
@@ -34,18 +34,7 @@ class UpdateBrandRequest extends FormRequest
         return new UpdateBrandDTO(
             uuid: $brandUuid,
             name: $this->input('name'),
-            imageFile: $this->uploadedLogo(),
+            imageFile: $this->optionalDomainFile('image'),
         );
-    }
-
-    private function uploadedLogo(): ?DomainFile
-    {
-        $uploadedLogo = $this->file('image');
-
-        if (! $uploadedLogo instanceof UploadedFile) {
-            return null;
-        }
-
-        return LaravelUploadedFileAdapter::adapt($uploadedLogo);
     }
 }

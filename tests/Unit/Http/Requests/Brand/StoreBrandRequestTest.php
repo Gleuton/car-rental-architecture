@@ -16,3 +16,7 @@ it('maps the name and the uploaded logo to the create brand dto', function () {
         ->and($dto->image->mimeType)->toBe('image/png')
         ->and($dto->image->content)->toBe('logo-content');
 });
+
+it('refuses to build the dto without an uploaded logo', function () {
+    StoreBrandRequest::create('/api/brands', 'POST', ['name' => 'Fiat'])->toDTO();
+})->throws(UnexpectedValueException::class, 'The image upload is missing.');

@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace App\Http\Requests\Brand;
 
 use App\Core\Car\Application\DTOs\Brand\CreateBrandDTO;
-use App\Core\Shared\Infra\Adapters\LaravelUploadedFileAdapter;
+use App\Http\Requests\Concerns\BuildsDomainFiles;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Http\UploadedFile;
 
 class StoreBrandRequest extends FormRequest
 {
+    use BuildsDomainFiles;
+
     public function authorize(): bool
     {
         return true;
@@ -30,12 +31,9 @@ class StoreBrandRequest extends FormRequest
 
     public function toDTO(): CreateBrandDTO
     {
-        /** @var UploadedFile $uploadedLogo */
-        $uploadedLogo = $this->file('image');
-
         return new CreateBrandDTO(
             name: $this->string('name')->toString(),
-            image: LaravelUploadedFileAdapter::adapt($uploadedLogo),
+            image: $this->requiredDomainFile('image'),
         );
     }
 }
