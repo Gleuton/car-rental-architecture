@@ -1,11 +1,12 @@
-import { defineConfig, mergeConfig } from 'vitest/config';
+import { defineConfig } from 'vitest/config';
 import viteConfig from './vite.config.js';
 
-export default mergeConfig(viteConfig, defineConfig({
+export default defineConfig({
+    resolve: viteConfig.resolve,
     test: {
         include: ['tests/js/**/*.test.js'],
         environment: 'jsdom',
         restoreMocks: true,
         unstubGlobals: true,
     },
-}));
+});
