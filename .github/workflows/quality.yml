@@ -8,6 +8,7 @@ on:
 
 env:
   PHP_VERSION: '8.5'
+  NODE_VERSION: '22'
 
 jobs:
   static-analysis:
@@ -108,6 +109,25 @@ jobs:
 
       - name: Run Feature Tests
         run: XDEBUG_MODE=off vendor/bin/pest --testsuite=Feature
+
+  frontend-tests:
+    name: Frontend Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run Frontend Tests
+        run: npm test
 
   code-coverage:
     name: Code Coverage

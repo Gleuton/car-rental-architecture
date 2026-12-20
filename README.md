@@ -203,6 +203,11 @@ Para rodar mutation testing nativo do Pest apenas na suíte Unit:
 docker compose -f docker-compose.dev.yml exec locadora-app composer mutate:unit
 ```
 
+Os testes do frontend (Vitest) ficam em `tests/js` e rodam no container do Node:
+```bash
+docker compose -f docker-compose.dev.yml exec locadora-node npm test
+```
+
 
 ## 🧰 Autocomplete na IDE
 

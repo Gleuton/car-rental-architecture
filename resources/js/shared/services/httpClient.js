@@ -61,13 +61,9 @@ httpClient.interceptors.response.use(
         const refreshedToken = await refreshStoredToken();
 
         if (!refreshedToken) {
-            clearStoredToken();
             await redirectToLogin();
             return Promise.reject(error);
         }
-
-        originalRequest.headers = originalRequest.headers ?? {};
-        originalRequest.headers.Authorization = `Bearer ${refreshedToken}`;
 
         return httpClient(originalRequest);
     },

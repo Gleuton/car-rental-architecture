@@ -1,0 +1,43 @@
+import { mapRentalApiError, mapRentalDomainError } from '@modules/rental/errors/rentalApiErrorMapper.js';
+import { describeDomainErrorMapper } from '../../../support/describeDomainErrorMapper.js';
+
+describeDomainErrorMapper({
+    domain: 'rental',
+    mapDomainError: mapRentalDomainError,
+    mapApiError: mapRentalApiError,
+    appCodesByCode: {
+        INVALID_DATE_FORMAT: 7001,
+        INVALID_DATE_INTERVAL: 7002,
+        INVALID_INITIAL_KM: 7004,
+        INVALID_FINAL_KM: 7005,
+        FINAL_KM_LESS_THAN_INITIAL: 7006,
+        CAR_NOT_FOUND: 7007,
+        CLIENT_NOT_FOUND: 7008,
+        CAR_UNAVAILABLE: 7009,
+        CAR_ALREADY_RENTED_IN_PERIOD: 7010,
+        CANNOT_PICK_UP: 7011,
+        CANNOT_RETURN: 7012,
+        CANNOT_CANCEL: 7013,
+        CANNOT_EDIT: 7014,
+        CANNOT_DELETE_ACTIVE: 7015,
+        DRIVER_LICENSE_EXPIRED: 7016,
+    },
+    expectedMessages: {
+        INVALID_DATE_FORMAT: 'Data em formato inválido.',
+        INVALID_DATE_INTERVAL: 'A data de início deve ser anterior ou igual à de término.',
+        INVALID_INITIAL_KM: 'O km inicial deve ser zero ou positivo.',
+        INVALID_FINAL_KM: 'O km final deve ser zero ou positivo.',
+        FINAL_KM_LESS_THAN_INITIAL: 'O km final não pode ser menor que o km da retirada.',
+        CAR_NOT_FOUND: 'Carro não encontrado.',
+        CLIENT_NOT_FOUND: 'Cliente não encontrado.',
+        CAR_UNAVAILABLE: 'O carro não está no pátio para a retirada.',
+        CAR_ALREADY_RENTED_IN_PERIOD: 'O carro já está reservado ou em preparação nesse período (mínimo de 2h entre locações).',
+        CANNOT_PICK_UP: 'Só é possível retirar uma locação reservada.',
+        CANNOT_RETURN: 'Só é possível devolver uma locação em andamento.',
+        CANNOT_CANCEL: 'Só é possível cancelar uma locação reservada.',
+        CANNOT_EDIT: 'Só é possível editar uma locação reservada.',
+        CANNOT_DELETE_ACTIVE: 'Uma locação em andamento não pode ser excluída.',
+        DRIVER_LICENSE_EXPIRED: 'A CNH do cliente está vencida.',
+    },
+    genericMessage: 'Erro de regra de negócio da locação.',
+});
