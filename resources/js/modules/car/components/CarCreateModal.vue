@@ -3,6 +3,10 @@
 import {watch} from "vue";
 
 const props = defineProps({
+    modalId: {
+        type: String,
+        required: true,
+    },
     formPayload:{
         type: Object,
         required: true,
@@ -45,7 +49,7 @@ watch(brandUuid, () => {
     <button
         class="btn btn-primary"
         data-bs-toggle="modal"
-        data-bs-target="#formCadModel"
+        :data-bs-target="`#${modalId}`"
         type="button"
     >
         Cadastrar Carro
@@ -53,7 +57,7 @@ watch(brandUuid, () => {
 
     <modal-component
         title="Cadastrar Carro"
-        modalId="formCadModel"
+        :modal-id="modalId"
     >
         <template #body>
             <form @submit.prevent="">

@@ -46,16 +46,6 @@ class EloquentCarModelRepository implements CarModelRepositoryInterface
         return EloquentCarModel::query()->where('brand_uuid', $brandUuid)->exists();
     }
 
-    public function findByBrandUuid(string $brandUuid): CarModelCollection
-    {
-        $carModels = EloquentCarModel::query()
-            ->with('brand')
-            ->where('brand_uuid', $brandUuid)
-            ->get();
-
-        return new CarModelCollection($carModels->map(fn (EloquentCarModel $model) => $this->toDomainCarModel($model))->toArray());
-    }
-
     /**
      * @throws CarModelDomainException
      */

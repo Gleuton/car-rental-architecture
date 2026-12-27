@@ -29,8 +29,6 @@ class RentalController extends Controller
     ) {}
 
     /**
-     * Display a listing of the resource.
-     *
      * @throws SharedDomainException
      */
     public function index(IndexRentalRequest $request): JsonResponse
@@ -41,8 +39,6 @@ class RentalController extends Controller
     }
 
     /**
-     * Store a newly created resource in storage.
-     *
      * @throws SharedDomainException
      * @throws RentalDomainException
      */
@@ -54,8 +50,6 @@ class RentalController extends Controller
     }
 
     /**
-     * Display the specified resource.
-     *
      * @throws SharedDomainException
      */
     public function show(string $rental): JsonResponse
@@ -67,8 +61,6 @@ class RentalController extends Controller
     }
 
     /**
-     * Update the specified resource in storage.
-     *
      * @throws SharedDomainException
      * @throws RentalDomainException
      */
@@ -80,8 +72,6 @@ class RentalController extends Controller
     }
 
     /**
-     * Remove the specified resource from storage.
-     *
      * @throws RentalDomainException
      */
     public function destroy(string $rental): JsonResponse

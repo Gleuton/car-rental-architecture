@@ -67,9 +67,3 @@ it('iterates over the rentals in order', function () {
 
     expect(iterator_to_array($collection))->toBe([$this->firstRental, $this->secondRental]);
 });
-
-it('serializes to the list of rentals', function () {
-    $collection = new RentalCollection([$this->firstRental, $this->secondRental]);
-
-    expect($collection->jsonSerialize())->toBe([$this->firstRental, $this->secondRental]);
-});

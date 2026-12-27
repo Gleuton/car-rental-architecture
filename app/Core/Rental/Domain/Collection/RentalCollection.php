@@ -8,12 +8,11 @@ use App\Core\Rental\Domain\Entity\Rental;
 use App\Core\Shared\Domain\Collection\DomainCollectionInterface;
 use ArrayIterator;
 use InvalidArgumentException;
-use JsonSerializable;
 
 /**
  * @implements DomainCollectionInterface<Rental>
  */
-final class RentalCollection implements DomainCollectionInterface, JsonSerializable
+final class RentalCollection implements DomainCollectionInterface
 {
     /** @var list<Rental> */
     private array $items = [];
@@ -58,14 +57,6 @@ final class RentalCollection implements DomainCollectionInterface, JsonSerializa
     public function getIterator(): \Traversable
     {
         return new ArrayIterator($this->items);
-    }
-
-    /**
-     * @return list<Rental>
-     */
-    public function jsonSerialize(): array
-    {
-        return $this->items;
     }
 
     private function validateRental(mixed $rental): void

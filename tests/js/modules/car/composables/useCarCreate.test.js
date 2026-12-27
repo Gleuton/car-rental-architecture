@@ -21,10 +21,11 @@ afterEach(() => {
 });
 
 describe('useCarCreate', () => {
-    it('starts with an available car with no mileage', () => {
-        const { createFormPayload, isSubmittingCreateForm } = useCarCreate();
+    it('starts with an available car with no mileage and exposes the id of its modal', () => {
+        const { createFormPayload, createModalId, isSubmittingCreateForm } = useCarCreate();
 
         expect(createFormPayload).toEqual(defaultForm);
+        expect(createModalId).toBe('formCadCar');
         expect(isSubmittingCreateForm.value).toBe(false);
     });
 
@@ -47,7 +48,7 @@ describe('useCarCreate', () => {
     });
 
     it('restores the defaults, closes its modal and notifies the page after creating', async () => {
-        const modal = openBootstrapModal('formCadModel');
+        const modal = openBootstrapModal('formCadCar');
         const { createFormPayload, isSubmittingCreateForm, submitCreateForm } = useCarCreate({ onSuccess });
         Object.assign(createFormPayload, filledForm);
 
@@ -68,7 +69,7 @@ describe('useCarCreate', () => {
     });
 
     it('keeps the form open with the translated error when the creation fails', async () => {
-        const modal = openBootstrapModal('formCadModel');
+        const modal = openBootstrapModal('formCadCar');
         createCar.mockRejectedValue(domainConflict('car', 'ALREADY_EXISTS'));
         const { alertsCreateForm, createFormPayload, isSubmittingCreateForm, submitCreateForm } = useCarCreate({ onSuccess });
         Object.assign(createFormPayload, filledForm);

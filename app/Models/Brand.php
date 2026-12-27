@@ -12,7 +12,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
 /**
- * @property int $id
+ * @property string $uuid
  * @property string $name
  * @property string $image
  * @property Carbon|null $created_at

@@ -8,12 +8,11 @@ use App\Core\Client\Domain\Entity\Client;
 use App\Core\Shared\Domain\Collection\DomainCollectionInterface;
 use ArrayIterator;
 use InvalidArgumentException;
-use JsonSerializable;
 
 /**
  * @implements DomainCollectionInterface<Client>
  */
-final class ClientCollection implements DomainCollectionInterface, JsonSerializable
+final class ClientCollection implements DomainCollectionInterface
 {
     /** @var list<Client> */
     private array $items = [];
@@ -61,14 +60,6 @@ final class ClientCollection implements DomainCollectionInterface, JsonSerializa
     public function getIterator(): ArrayIterator
     {
         return new ArrayIterator($this->items);
-    }
-
-    /**
-     * @return list<Client>
-     */
-    public function jsonSerialize(): array
-    {
-        return $this->items;
     }
 
     private function validateClient(mixed $item): void

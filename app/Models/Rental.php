@@ -12,9 +12,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
 
 /**
- * @property int $id
- * @property int $car_id
- * @property int $client_id
+ * @property string $uuid
+ * @property string $car_uuid
+ * @property-read Car|null $car
+ * @property string $client_uuid
+ * @property-read Client|null $client
  * @property Carbon $start_date
  * @property Carbon $end_date
  * @property int $day_price_cents

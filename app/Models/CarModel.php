@@ -13,7 +13,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
 /**
- * @property int $id
  * @property string $brand_uuid
  * @property-read Brand|null $brand
  * @property string $uuid
