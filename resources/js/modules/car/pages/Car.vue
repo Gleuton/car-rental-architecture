@@ -57,6 +57,7 @@ watch(selectedBrandUuid, (brandUuid) => {
 });
 
 const {
+    createModalId,
     createFormPayload,
     submitCreateForm,
     isSubmittingCreateForm,
@@ -94,6 +95,7 @@ const {
 
                             <CarCreateModal
                                 v-model:brand-uuid="selectedBrandUuid"
+                                :modal-id="createModalId"
                                 :form-payload="createFormPayload"
                                 :submit-form="submitCreateForm"
                                 :is-submitting="isSubmittingCreateForm"

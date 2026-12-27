@@ -3,6 +3,8 @@ import { Modal } from 'bootstrap';
 import { createCar } from '@modules/car/services/carApi.js';
 import { mapCarApiError } from '@modules/car/errors/carApiErrorMapper.js';
 
+const CREATE_MODAL_ID = 'formCadCar';
+
 export function useCarCreate({ onSuccess } = {}) {
     const createFormPayload = reactive({
         car_model_uuid: null,
@@ -26,7 +28,7 @@ export function useCarCreate({ onSuccess } = {}) {
     }
 
     function closeModal() {
-        const modalElement = document.getElementById('formCadModel');
+        const modalElement = document.getElementById(CREATE_MODAL_ID);
         if (!modalElement) return;
         Modal.getOrCreateInstance(modalElement).hide();
     }
@@ -54,6 +56,7 @@ export function useCarCreate({ onSuccess } = {}) {
     }
 
     return {
+        createModalId: CREATE_MODAL_ID,
         createFormPayload,
         submitCreateForm,
         isSubmittingCreateForm,
