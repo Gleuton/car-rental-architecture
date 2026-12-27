@@ -26,9 +26,6 @@ class BrandController extends Controller
         private readonly DeleteBrandByUuidUseCase $deleteBrandByUuidUseCase
     ) {}
 
-    /**
-     * Display a listing of the resource.
-     */
     public function index(IndexBrandRequest $request): JsonResponse
     {
         $brands = $this->listBrandsUseCase->execute($request->toDTO());
@@ -37,8 +34,6 @@ class BrandController extends Controller
     }
 
     /**
-     * Store a newly created resource in storage.
-     *
      * @throws BrandDomainException
      */
     public function store(StoreBrandRequest $request): JsonResponse
@@ -48,9 +43,6 @@ class BrandController extends Controller
         return response()->json(['data' => BrandResource::BrandToArray($brand)], 201);
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show(string $brandUuid): JsonResponse
     {
         $brand = $this->findBrandByUuidUseCase->execute($brandUuid);
@@ -61,8 +53,6 @@ class BrandController extends Controller
     }
 
     /**
-     * Update the specified resource in storage.
-     *
      * @throws BrandDomainException
      */
     public function update(UpdateBrandRequest $request, string $brandUuid): JsonResponse
@@ -74,9 +64,6 @@ class BrandController extends Controller
         ]);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(string $brandUuid): JsonResponse
     {
         $this->deleteBrandByUuidUseCase->execute($brandUuid);

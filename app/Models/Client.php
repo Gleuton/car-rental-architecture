@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
 /**
- * @property int $id
+ * @property string $uuid
  * @property string $name
  * @property string $cpf
  * @property string $email

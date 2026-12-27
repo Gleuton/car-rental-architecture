@@ -27,9 +27,6 @@ class ClientController extends Controller
         private readonly UpdateClientUseCase $updateClientUseCase,
     ) {}
 
-    /**
-     * Display a listing of the resource.
-     */
     public function index(IndexClientRequest $request): JsonResponse
     {
         $clients = $this->listClientsUseCase->execute($request->toDTO());
@@ -38,8 +35,6 @@ class ClientController extends Controller
     }
 
     /**
-     * Store a newly created resource in storage.
-     *
      * @throws ClientDomainException
      */
     public function store(StoreClientRequest $request): JsonResponse
@@ -49,9 +44,6 @@ class ClientController extends Controller
         return response()->json(['data' => ClientResource::toArray($client)], 201);
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show(string $client): JsonResponse
     {
         $dto = ClientUuidDTO::fromUuid($client);
@@ -62,8 +54,6 @@ class ClientController extends Controller
     }
 
     /**
-     * Update the specified resource in storage.
-     *
      * @throws ClientDomainException
      */
     public function update(UpdateClientRequest $request, string $client): JsonResponse
@@ -73,9 +63,6 @@ class ClientController extends Controller
         return response()->json(['data' => ClientResource::toArray($updatedClient)]);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(string $client): JsonResponse
     {
         $dto = ClientUuidDTO::fromUuid($client);

@@ -27,9 +27,6 @@ class CarController extends Controller
         private readonly UpdateCarUseCase $updateCar,
     ) {}
 
-    /**
-     * Display a listing of the resource.
-     */
     public function index(IndexCarRequest $request): JsonResponse
     {
         $cars = $this->listCar->execute($request->toDTO());
@@ -38,8 +35,6 @@ class CarController extends Controller
     }
 
     /**
-     * Store a newly created resource in storage.
-     *
      * @throws CarDomainException
      */
     public function store(StoreCarRequest $request): JsonResponse
@@ -49,9 +44,6 @@ class CarController extends Controller
         return response()->json(['data' => CarResource::CarToArray($car)]);
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show(string $carUuid): JsonResponse
     {
         $carDto = CarUuidDTO::fromUuid($carUuid);
@@ -61,8 +53,6 @@ class CarController extends Controller
     }
 
     /**
-     * Update the specified resource in storage.
-     *
      * @throws CarDomainException
      */
     public function update(UpdateCarRequest $request, string $carUuid): JsonResponse
@@ -74,9 +64,6 @@ class CarController extends Controller
         ]);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(string $carUuid): JsonResponse
     {
         $carDto = CarUuidDTO::fromUuid($carUuid);

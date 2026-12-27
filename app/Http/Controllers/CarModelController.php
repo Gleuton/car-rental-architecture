@@ -28,9 +28,6 @@ class CarModelController extends Controller
         private readonly DeleteCarModelUseCase $deleteCarModel,
     ) {}
 
-    /**
-     * Display a listing of the resource.
-     */
     public function index(IndexCarModelRequest $request): JsonResponse
     {
         $carModels = $this->listCarModels->execute($request->toDTO());
@@ -38,9 +35,6 @@ class CarModelController extends Controller
         return response()->json(CarModelResource::paginateToArray($carModels));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(StoreCarModelRequest $request): JsonResponse
     {
         $carModel = $this->createCarModel->execute($request->toDTO());
@@ -48,9 +42,6 @@ class CarModelController extends Controller
         return response()->json(['data' => CarModelResource::toArray($carModel)]);
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show(string $carModelUuid): JsonResponse
     {
         $uuidDTO = CarModelUuidDTO::fromUuid($carModelUuid);
@@ -60,8 +51,6 @@ class CarModelController extends Controller
     }
 
     /**
-     * Update the specified resource in storage.
-     *
      * @throws BrandDomainException|CarModelDomainException
      */
     public function update(UpdateCarModelRequest $request, string $carModelUuid): JsonResponse
@@ -71,9 +60,6 @@ class CarModelController extends Controller
         return response()->json(['data' => CarModelResource::toArray($carModel)]);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(string $carModelUuid): JsonResponse
     {
         $uuidDTO = CarModelUuidDTO::fromUuid($carModelUuid);
