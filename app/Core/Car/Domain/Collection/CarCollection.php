@@ -8,12 +8,11 @@ use App\Core\Car\Domain\Entity\Car;
 use App\Core\Shared\Domain\Collection\DomainCollectionInterface;
 use ArrayIterator;
 use InvalidArgumentException;
-use JsonSerializable;
 
 /**
  * @implements DomainCollectionInterface<Car>
  */
-final class CarCollection implements DomainCollectionInterface, JsonSerializable
+final class CarCollection implements DomainCollectionInterface
 {
     /** @var list<Car> */
     private array $items = [];
@@ -58,14 +57,6 @@ final class CarCollection implements DomainCollectionInterface, JsonSerializable
     public function getIterator(): \Traversable
     {
         return new ArrayIterator($this->items);
-    }
-
-    /**
-     * @return list<Car>
-     */
-    public function jsonSerialize(): array
-    {
-        return $this->items;
     }
 
     private function validateCar(mixed $car): void
